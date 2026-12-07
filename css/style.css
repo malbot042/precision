@@ -102,15 +102,15 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .touch-help b { color: var(--accent); }
 .touch #touch { display: block; position: absolute; inset: 0; }
 
-/* botones redondos de icono: todos arriba, en una barra; abajo solo el disparo */
+/* botones redondos de icono: en una barra vertical a la izquierda; abajo solo el disparo */
 #touch button { pointer-events: auto; touch-action: none; display: grid; place-items: center; padding: 0; width: 46px; height: 46px; border-radius: 50%;
   color: #f1efe9; background: linear-gradient(180deg, rgba(58,63,69,0.78), rgba(22,24,27,0.78)); border: 1px solid rgba(255,255,255,0.22);
   box-shadow: 0 3px 10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   transition: transform .08s, background .12s, color .12s, border-color .12s; }
 #touch button:active { transform: scale(0.9); color: var(--accent); border-color: var(--accent); }
-#touch .tbar { position: absolute; top: calc(56px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
-  padding: 6px 8px; border-radius: 30px; background: rgba(0,0,0,0.28); }
-#touch .tsep { width: 1px; height: 26px; background: rgba(255,255,255,0.22); margin: 0 2px; }
+#touch .tbar { position: absolute; top: calc(64px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); display: flex; flex-direction: column; flex-wrap: wrap; align-items: center; gap: 8px;
+  max-height: calc(100vh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 8px 6px; border-radius: 30px; background: rgba(0,0,0,0.28); }
+#touch .tsep { height: 1px; width: 26px; background: rgba(255,255,255,0.22); margin: 2px 0; }
 /* estados activos: arma encarada / viendo la diana */
 #touch.aiming .tads, #touch.viewing .tview { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
 #touch .tfire { position: absolute; right: calc(22px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); width: 96px; height: 96px;
@@ -121,7 +121,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 /* viendo la diana solo quedan Pausa y Ver */
 #touch.viewing .tfire, #touch.viewing .tsep, #touch.viewing .tbar button:not(.tview):not([data-act=Escape]) { display: none; }
 .touch #keys { display: none; }
-.touch #weaponbox { right: auto; left: calc(16px + env(safe-area-inset-left)); bottom: calc(22px + env(safe-area-inset-bottom)); padding: 6px 12px; text-align: left; }
+.touch #weaponbox { right: calc(132px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); padding: 6px 12px; }
 .touch #wname { display: none; }
 .touch #ammo { font-size: 15px; } .touch #ammo b { font-size: 26px; }
 .touch.in-tutorial #touch { display: none; }
@@ -136,31 +136,31 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   h1 { font-size: 26px; }
   .optrow { flex-direction: column; align-items: flex-start; gap: 6px; }
   .opts { flex-wrap: wrap; justify-content: flex-start; }
-  #touch .tbar { top: calc(46px + env(safe-area-inset-top)); gap: 5px; padding: 5px 6px; }
-  #touch .tbar button { width: 38px; height: 38px; }
-  #touch .tbar svg { width: 21px; height: 21px; }
-  #touch .tsep { margin: 0; }
-}
-@media (max-width: 400px) {
-  #touch .tbar { gap: 4px; padding: 4px; }
-  #touch .tbar button { width: 34px; height: 34px; }
-  #touch .tbar svg { width: 19px; height: 19px; }
+  #touch .tbar { top: calc(50px + env(safe-area-inset-top)); gap: 6px; padding: 6px 5px; max-height: calc(100vh - 58px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  #touch .tbar button { width: 40px; height: 40px; }
+  #touch .tbar svg { width: 22px; height: 22px; }
 }
 /* muy estrecho (móvil en vertical): la barra de estado en dos líneas */
 @media (max-width: 600px) {
   #topbar { flex-wrap: wrap; justify-content: space-between; row-gap: 0; width: calc(100vw - 12px); }
   #score { order: 3; flex-basis: 100%; text-align: center; }
-  #touch .tbar { top: calc(68px + env(safe-area-inset-top)); }
+  #touch .tbar { top: calc(72px + env(safe-area-inset-top)); max-height: calc(100vh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 }
 /* vertical: el tutorial va abajo, a todo el ancho */
 @media (max-width: 700px) and (orientation: portrait) {
-  #tutorial { left: 3vw; top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); transform: none; width: 94vw; padding: 10px 14px 12px; }
-  #tutorial h2 { font-size: 18px; }
-  #tutorial p { min-height: 0; font-size: 14px; line-height: 1.4; }
+  /* como mucho el 36 % inferior: las miras quedan en el centro de la pantalla; si el texto no cabe, se desplaza */
+  #tutorial { left: 3vw; top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); transform: none; width: 94vw; padding: 8px 12px 10px;
+    max-height: 36vh; display: flex; flex-direction: column; }
+  #tutorial .thead { margin-bottom: 2px; }
+  #tutorial h2 { font-size: 16px; }
+  #tutorial p { flex: 1; min-height: 0; overflow: auto; margin-top: 4px; font-size: 13px; line-height: 1.35; }
+  #tutorial .btnrow { margin-top: 6px; }
+  #tutorial .btnrow button { padding: 6px 12px; }
 }
 /* apaisado y bajo (móvil tumbado): tutorial estrecho a la izquierda, con scroll si no cabe */
 @media (max-height: 520px) {
-  #tutorial { width: min(300px, 44vw); max-height: 96vh; overflow: auto; padding: 8px 12px 10px; left: calc(8px + env(safe-area-inset-left)); }
+  /* apaisado: columna a la izquierda que no llega al centro de la pantalla */
+  #tutorial { width: min(300px, 36vw); max-height: 96vh; overflow: auto; padding: 8px 12px 10px; left: calc(8px + env(safe-area-inset-left)); }
   #tutorial h2 { font-size: 16px; }
   #tutorial p { min-height: 0; font-size: 13px; line-height: 1.35; }
   #touch .tfire { width: 82px; height: 82px; }
