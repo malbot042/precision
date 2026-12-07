@@ -1,6 +1,6 @@
 // Tutorial guiado: cada paso explica una parte de la técnica (texto y, si se quiere, voz)
 // y coloca al tirador en la postura correspondiente para verla en la galería.
-import { EYE } from './shooter.js';
+import { EYE, HOLD_GAP } from './shooter.js';
 import { BLACK_RADIUS } from './target.js';
 import * as Audio from './audio.js';
 
@@ -40,13 +40,13 @@ const STEPS = [
   {
     title: 'Dónde apuntar',
     text: app => app.settings.hold === 'six'
-      ? 'El arma está centrada a pie de negro. Con las miras alineadas, sube el arma hasta que el círculo negro quede apoyado, entero, sobre la punta del guion, como una bola sobre un poste. No tapes el negro con las miras: si lo ves completo y las miras están alineadas, el disparo va al diez.'
+      ? 'El arma está centrada a pie de negro. Con las miras alineadas, sube el arma hasta que el círculo negro quede, entero, justo encima de la punta del guion, dejando ver entre los dos una línea fina de blanco. No tapes el negro con las miras ni lo toques con el guion: si lo ves completo, con esa línea de blanco, y las miras están alineadas, el disparo va al diez.'
       : 'El arma está centrada a centro. Con las miras alineadas, lleva la punta del guion al centro del círculo negro: el disparo va exactamente donde apunta la punta del guion. Las miras tapan la mitad inferior del negro.',
     ads: true, aim: 'hold',
   },
   {
     title: 'Respiración y cansancio',
-    text: () => 'Mientras mantienes el arma encarada, la respiración mueve las miras cada vez más. Y pasados unos seis segundos el brazo se cansa: el arma tiembla, como ves ahora, y las miras se desalinean solas. Una barra bajo los cartuchos marca el cansancio. No te eternices apuntando: si el disparo no sale pronto, baja el arma, descansa y vuelve a encarar.',
+    text: () => 'Mientras mantienes el arma encarada, la respiración mueve las miras cada vez más. Y pasados unos seis segundos el brazo se cansa: el arma tiembla, como ves ahora, y las miras se desalinean solas. La barra bajo los cartuchos lo marca: primero es verde y se va vaciando mientras apuntas, que es el tiempo en que aún estás bien; cuando se acaba, pasa a naranja y se va llenando con el cansancio, y al final se pone roja. No te eternices apuntando: si el disparo no sale pronto, baja el arma, descansa y vuelve a encarar.',
     ads: true, aim: 'hold', breath: true,
   },
   {
@@ -183,7 +183,8 @@ export class Tutorial {
       s.pitch = pitchTo(app.cardCenterY);
     } else if (step.aim === 'hold') {
       s.yaw = 0;
-      s.pitch = pitchTo(app.cardCenterY - (app.settings.hold === 'six' ? BLACK_RADIUS : 0));
+      // a pie de negro: bajo el círculo negro, dejando la línea de blanco
+      s.pitch = pitchTo(app.cardCenterY - (app.settings.hold === 'six' ? BLACK_RADIUS : 0)) - (app.settings.hold === 'six' ? HOLD_GAP : 0);
     } else {
       s.yaw = 0; s.pitch = 0;
     }

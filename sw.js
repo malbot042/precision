@@ -5,7 +5,7 @@
 //   y actualiza la caché con la respuesta; si la red falla, responde desde la caché.
 // - Al añadir o quitar archivos de la aplicación hay que actualizar ASSETS y subir CACHE,
 //   para que la instalación nueva sustituya a la anterior.
-const CACHE = 'precision-v1';
+const CACHE = 'precision-v2';
 const ASSETS = [
   './', 'index.html', 'tutorial.html', 'manifest.webmanifest',
   'css/style.css',
@@ -16,7 +16,7 @@ const ASSETS = [
   // imágenes de la guía (tutorial.html)
   'docs/escritorio-tiro.jpg', 'docs/escritorio-diana.jpg', 'docs/movil-tiro.jpg',
   'docs/guia-miras-alineadas.jpg', 'docs/guia-miras-desalineadas.jpg', 'docs/guia-pie-de-negro.jpg',
-  'docs/guia-centro.jpg', 'docs/guia-cansancio.jpg', 'docs/guia-tablero.jpg',
+  'docs/guia-centro.jpg', 'docs/guia-aguante.jpg', 'docs/guia-cansancio.jpg', 'docs/guia-tablero.jpg',
 ];
 
 self.addEventListener('install', e => {

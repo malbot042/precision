@@ -38,7 +38,9 @@ button.active { border-color: var(--accent); color: var(--accent); }
 #ammo { font-family: Consolas, monospace; font-size: 20px; }
 #ammo b { font-size: 34px; color: #fff; }
 .fatigue { height: 5px; margin-top: 6px; min-width: 90px; background: rgba(255,255,255,0.16); border-radius: 3px; overflow: hidden; }
-.fatigue i { display: block; height: 100%; width: 0; background: var(--accent); }
+.fatigue i { display: block; height: 100%; width: 100%; background: var(--green); }
+/* la misma barra: verde = aguante (se vacía); naranja = cansancio (se llena); roja desde el 60 % */
+.fatigue.tired i { background: #ff8c3a; }
 .fatigue.high i { background: var(--red); }
 #ammo .rl { font-size: 13px; color: var(--accent); }
 /* leyenda de ratón y teclado */

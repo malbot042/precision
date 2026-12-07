@@ -18,6 +18,10 @@ export const EYE = 1.65;          // altura de los ojos, de pie (m)
 const SENS = 1;            // sensibilidad del ratón
 const ARROW_SENS = 1;      // velocidad de apuntado con flechas
 const SIGHT_GAIN = 7;      // cuánto se exagera en pantalla la desalineación de las miras
+// Pie de negro: línea de blanco que se deja ver entre la punta del guion y el círculo negro (rad).
+// Es un ángulo, no una medida sobre la tarjeta, para que la línea se vea igual de fina a cualquier distancia
+// (1,2 mrad son 3 cm a 25 m y 1,2 cm a 10 m).
+export const HOLD_GAP = 0.0012;
 const HOLD_REST = 6;       // segundos de encare antes de empezar a cansarse
 const AIM_YAW = 0.3, AIM_PITCH = 0.25; // límites de la puntería (rad): no se puede girar a mirar la galería
 
@@ -96,13 +100,14 @@ export class Shooter {
   canFire() { return this.isAiming() && this.adsT >= 0.8 && !this.reloading; }
 
   // Centrado del arma: ángulo (rad) que el impacto sube sobre la punta del guion.
-  //  - «pie de negro»: se apunta al borde inferior del círculo negro (se ve entero sobre las miras) y el
-  //    disparo va al 10, así que sube un radio del negro a la distancia de la diana.
+  //  - «pie de negro»: se apunta justo por debajo del círculo negro, dejando ver una línea fina de blanco
+  //    entre el guion y el negro (HOLD_GAP), y el disparo va al 10: sube un radio del negro, a la distancia
+  //    de la diana, más esa línea.
   //  - «centro»: el disparo va donde apunta la punta del guion.
   holdOffset() {
     const { hold, distance } = this.app.settings;
     if (hold !== 'six') return 0;
-    return BLACK_RADIUS / Math.hypot(distance, EYE - this.app.cardCenterY);
+    return BLACK_RADIUS / Math.hypot(distance, EYE - this.app.cardCenterY) + HOLD_GAP;
   }
 
   // Corrige la alineación de las miras (rad): x a la derecha, y hacia arriba
@@ -329,9 +334,19 @@ export class Shooter {
     // FOV del arma: al apuntar se «acerca» para ver mejor alza y guion
     const vmFov = 55 + (this.model.userData.vmAds - 55) * this.adsT;
     if (Math.abs(this.vmCamera.fov - vmFov) > 0.01) { this.vmCamera.fov = vmFov; this.vmCamera.updateProjectionMatrix(); }
-    // indicador de cansancio
-    const pct = Math.round(this.fatigue * 100);
-    if (pct !== this.fatiguePct) { this.fatiguePct = pct; $('fatigue').style.width = pct + '%'; $('fatigue').parentElement.classList.toggle('high', pct >= 60); }
+    // Indicador de aguante y cansancio, en una sola barra:
+    //  - sin cansancio: verde, llena al encarar, y se vacía hacia atrás durante los HOLD_REST segundos de aguante;
+    //  - con cansancio: naranja, se llena con el cansancio, y roja desde el 60 %.
+    const tired = this.fatigue > 0;
+    const pct = Math.round((tired ? this.fatigue : 1 - Math.min(1, this.aimTime / HOLD_REST)) * 100);
+    const state = tired ? (pct >= 60 ? 'high' : 'tired') : '';
+    if (pct !== this.barPct || state !== this.barState) {
+      this.barPct = pct; this.barState = state;
+      const bar = $('fatigue');
+      bar.style.width = pct + '%';
+      bar.parentElement.classList.toggle('tired', state === 'tired');
+      bar.parentElement.classList.toggle('high', state === 'high');
+    }
   }
 
   // Coloca el arma ante la cámara: de la cadera a la línea de mira según adsT, con retroceso,

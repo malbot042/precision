@@ -24,14 +24,14 @@ Simulador web de tiro de **precisión con pistola .22 LR** en una galería cerra
 3. **Distancia**: la tarjeta se coloca a 1, 5, 10, 15, 20 o 25 m. Cambiarla pone tarjeta nueva.
 4. **Arma**: una sola, pistola de precisión .22 LR, cargador de 5, miras abiertas negras (alza en U y guion de poste). En pantalla solo aparece el calibre, sin marca ni modelo.
 5. **Centrado del arma** (opción):
-   - *Pie de negro*: con las miras alineadas y el círculo negro apoyado entero sobre el guion, el disparo va al 10. Se recalcula para cada distancia.
+   - *Pie de negro*: con las miras alineadas y el círculo negro entero sobre el guion, **dejando ver una línea fina de blanco entre los dos**, el disparo va al 10. Se recalcula para cada distancia.
    - *Centro*: el disparo va donde apunta la punta del guion.
 6. **Alineación de miras** (lo más importante del juego):
    - Cada vez que se encara, las miras suben desalineadas y hay que centrarlas.
    - Un desajuste **pequeño** debe bajar la puntuación a **cualquier** distancia.
    - Poner el guion sobre la diana con las miras mal alineadas **no** debe dar buena puntuación.
    - El salto del cañón tras cada disparo vuelve a desalinearlas.
-7. **Respiración y cansancio**: la respiración mueve las miras cada vez más mientras se mantiene el encare. A partir de unos 6 s el brazo se cansa: el arma tiembla y las miras se van solas. Cada disparo sin bajar el arma cansa más. Bajar el arma descansa. Hay una barra de cansancio junto a los cartuchos.
+7. **Respiración y cansancio**: la respiración mueve las miras cada vez más mientras se mantiene el encare. A partir de unos 6 s el brazo se cansa: el arma tiembla y las miras se van solas. Cada disparo sin bajar el arma cansa más. Bajar el arma descansa. Una sola barra junto a los cartuchos lo marca: primero **verde**, que se vacía hacia atrás mientras se apunta (el tiempo en que aún se está bien); al agotarse pasa a **naranja** y se llena con el cansancio, y es **roja** desde el 60 %. Al bajar el arma el cansancio baja y vuelve el verde.
 8. **Puntuación**: el anillo más alto que toque el agujero (radio 4,5 mm). 0 si da en la cartulina fuera de los anillos; «fuera» si no toca la tarjeta. **No hay Hit Factor ni tiempo.**
 9. **Tablero** (arriba, con aspecto de marcador): distancia y centrado, número de disparos, valor del último y total. Debajo, el **casillero**: filas de 10 casillas con la suma de cada fila; se ven la fila en curso y la anterior (solo la fila en curso en móvil). **Diana nueva** (T) limpia la tarjeta y pone el casillero a cero.
 10. **Menú**: se muestra al abrir. Botones «1. Practicar» y «2. Ver el tutorial», y tres opciones: centrado, distancia y voz del tutorial. **Esc** lo abre y lo cierra. No lleva sección de controles. Al pie, un aviso discreto de una línea: seguir antes el tutorial, con enlace a la guía con imágenes.
@@ -95,7 +95,7 @@ z = −1
 ```
 
 - **Dispersión**: 0,35 mrad de diámetro. Solo se dispara encarado (`canFire()`: encarando, `adsT ≥ 0,8` y sin recargar).
-- **`holdOffset()`**: `BLACK_RADIUS / hypot(distancia, EYE − alturaCentroDiana)` con pie de negro; 0 a centro.
+- **`holdOffset()`**: `BLACK_RADIUS / hypot(distancia, EYE − alturaCentroDiana) + HOLD_GAP` con pie de negro; 0 a centro. `HOLD_GAP = 1,2 mrad` es la línea de blanco entre guion y negro; es un ángulo para que se vea igual de fina a cualquier distancia (3 cm a 25 m).
 - **`sightLever()`**: radianes de disparo por radián de desalineación. Suma de:
   1. Lo que el guion se ve desplazado en pantalla: `SIGHT_GAIN · f / (adsDist + f) · tan(fovCámara/2) / tan(fovArma/2)`, con `f = slideLen − 0,014` (distancia del eje de giro al guion). Vale ≈ 4,3 con el zoom actual (se recalcula solo si cambian los campos de visión). **Sin esta parte, poner el guion sobre la diana compensa la desalineación** (fue un fallo real).
   2. Castigo: `(0,09 + 0,003·d) / (0,001·d)`, es decir, 9 cm + 0,3 cm por metro por cada mrad.
@@ -129,7 +129,7 @@ Resultado apuntando con el guion al pie del negro (medido):
 - Táctil: se activa con `matchMedia('(pointer: coarse)')` o al primer `touchstart` (`body.touch`). Sensibilidad del primer dedo: 0,12 × la del ratón. Toque de disparo: menos de 350 ms y menos de 14 px de recorrido.
 
 ### Sin conexión (`sw.js`)
-- Al instalarse precarga la lista `ASSETS` en la caché `precision-v1`.
+- Al instalarse precarga la lista `ASSETS` en la caché (`CACHE`, ahora `precision-v2`).
 - Cada petición GET del mismo origen va **primero a la red** (así, con conexión, siempre se sirve lo último) y actualiza la caché; si la red falla, responde desde la caché.
 - **Al añadir, quitar o renombrar un archivo que use la aplicación o la guía, actualizar `ASSETS`** y subir el nombre de `CACHE`. Las imágenes de `docs/` que solo usa el README no van en la lista.
 - El service worker solo se registra en HTTPS o en `localhost`. Los PNG del icono se generan a partir de `icons/icon.svg`.

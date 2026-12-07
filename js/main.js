@@ -131,7 +131,7 @@ class App {
     document.querySelectorAll('#opt-voice button').forEach(b => b.classList.toggle('active', (b.dataset.v === '1') === !!this.settings.voice));
     $('tut-audio').checked = !!this.settings.voice;
     $('hold-note').textContent = hold === 'six'
-      ? 'Apoya el círculo negro, entero, sobre la punta del guion.'
+      ? 'El círculo negro, entero, sobre la punta del guion, dejando ver una línea fina de blanco.'
       : 'Lleva la punta del guion al centro de la diana.';
   }
   // Crea los botones de opciones del menú
