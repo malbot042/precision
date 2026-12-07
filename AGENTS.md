@@ -21,6 +21,7 @@ Simulador web de tiro de **precisión con pistola .22 LR** en una galería cerra
 
 1. **Escenario**: galería cerrada de 17 × 35 × 2,5 m. El tirador está fijo en el origen, de pie (ojos a 1,65 m), mirando hacia −z. **No se mueve ni gira la cabeza**: sin encarar, la vista queda fija al frente. El arma solo se mueve con el arma encarada, dentro de ±0,3 rad en horizontal y ±0,25 rad en vertical, y solo entonces se puede disparar (el botón de disparo está apagado sin encarar).
 2. **Diana**: tarjeta de 50 × 50 cm, centro a **1,60 m** de altura, sin rótulos. Anillos 1–10 de 2,5 cm de ancho (el 10 tiene 2,5 cm de radio); negro hasta el anillo 7 (radio 10 cm). El soporte (estacas y base) va **detrás** de la tarjeta.
+   En la pared del fondo, a los lados de la diana, van dos logotipos (`img/`): Sports Center Gavarres a la izquierda y CIFE Group a la derecha. Deben leerse sin distraer: apagados, sin brillo propio y apartados 1,8 m del eje de la diana.
 3. **Distancia**: la tarjeta se coloca a 1, 5, 10, 15, 20 o 25 m. Cambiarla pone tarjeta nueva.
 4. **Arma**: una sola, pistola de precisión .22 LR, cargador de 5, miras abiertas negras (alza en U y guion de poste). En pantalla solo aparece el calibre, sin marca ni modelo.
 5. **Centrado del arma** (opción):
@@ -65,6 +66,7 @@ index.html        HUD (tablero, botonera, leyenda), menú y panel del tutorial
 manifest.webmanifest  aplicación instalable: nombre, iconos, pantalla completa
 sw.js             service worker: precarga la aplicación y la sirve sin conexión
 icons/            icon.svg y sus PNG de 192 y 512 px
+img/              logotipos de la pared del fondo
 tutorial.html     guía estática con texto e imágenes (sin JavaScript, estilos propios)
 css/style.css     estilos; las clases de estado están descritas en su cabecera
 js/main.js        App: render, opciones, entrada (ratón, teclado, táctil), tablero y casillero
@@ -72,7 +74,7 @@ js/shooter.js     Shooter: puntería, miras, disparo, retroceso, cansancio, reca
 js/tutorial.js    pasos del tutorial, voz y posturas de demostración
 js/weapon.js      datos de la pistola (PISTOL) y su modelo 3D procedural
 js/target.js      diana: textura, puntuación por anillos, agujeros
-js/range.js       galería: suelo, paredes, techo, luces, puesto de tiro
+js/range.js       galería: suelo, paredes, techo, luces, puesto de tiro, logotipos del fondo
 js/audio.js       sonido sintetizado con WebAudio (disparo, clic en vacío, recarga)
 docs/             capturas de pantalla del README y de la guía (guia-*.jpg)
 vendor/           three.js r187 y los addons RoundedBoxGeometry y RoomEnvironment (MIT)
@@ -129,7 +131,7 @@ Resultado apuntando con el guion al pie del negro (medido):
 - Táctil: se activa con `matchMedia('(pointer: coarse)')` o al primer `touchstart` (`body.touch`). Sensibilidad del primer dedo: 0,12 × la del ratón. Toque de disparo: menos de 350 ms y menos de 14 px de recorrido.
 
 ### Sin conexión (`sw.js`)
-- Al instalarse precarga la lista `ASSETS` en la caché (`CACHE`, ahora `precision-v2`).
+- Al instalarse precarga la lista `ASSETS` en la caché (`CACHE`, ahora `precision-v3`).
 - Cada petición GET del mismo origen va **primero a la red** (así, con conexión, siempre se sirve lo último) y actualiza la caché; si la red falla, responde desde la caché.
 - **Al añadir, quitar o renombrar un archivo que use la aplicación o la guía, actualizar `ASSETS`** y subir el nombre de `CACHE`. Las imágenes de `docs/` que solo usa el README no van en la lista.
 - El service worker solo se registra en HTTPS o en `localhost`. Los PNG del icono se generan a partir de `icons/icon.svg`.

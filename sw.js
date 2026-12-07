@@ -5,7 +5,7 @@
 //   y actualiza la caché con la respuesta; si la red falla, responde desde la caché.
 // - Al añadir o quitar archivos de la aplicación hay que actualizar ASSETS y subir CACHE,
 //   para que la instalación nueva sustituya a la anterior.
-const CACHE = 'precision-v2';
+const CACHE = 'precision-v3';
 const ASSETS = [
   './', 'index.html', 'tutorial.html', 'manifest.webmanifest',
   'css/style.css',
@@ -13,6 +13,7 @@ const ASSETS = [
   'vendor/three.module.js', 'vendor/three.core.js',
   'vendor/addons/environments/RoomEnvironment.js', 'vendor/addons/geometries/RoundedBoxGeometry.js',
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  'img/logo-sports-center.png', 'img/logo-cife.png', // logotipos de la pared del fondo
   // imágenes de la guía (tutorial.html)
   'docs/escritorio-tiro.jpg', 'docs/escritorio-diana.jpg', 'docs/movil-tiro.jpg',
   'docs/guia-miras-alineadas.jpg', 'docs/guia-miras-desalineadas.jpg', 'docs/guia-pie-de-negro.jpg',

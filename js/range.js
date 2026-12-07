@@ -112,6 +112,22 @@ export function buildRange(scene, gal = GALLERY) {
   arrow.position.y = 0.013;
   g.add(arrow);
 
+  // Logotipos en la pared del fondo, a los lados de la diana. Van algo apagados y sin brillo propio (los ilumina
+  // la galería) para que se lean sin distraer; no entran en shootables: la bala los atraviesa y da en la pared.
+  // Cada uno: archivo, ancho/alto de la imagen, alto en metros y lado (-1 izquierda, 1 derecha).
+  const GAP = 1.8; // del eje de la diana al borde interior de cada logotipo (m)
+  const loader = new THREE.TextureLoader();
+  for (const [file, aspect, h, side] of [['img/logo-sports-center.png', 117 / 142, 1.3, -1], ['img/logo-cife.png', 287 / 128, 1.05, 1]]) {
+    const tex = loader.load(file);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const w = h * aspect;
+    const logo = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+      new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0.85, roughness: 0.95 }));
+    logo.position.set(side * (GAP + w / 2), 1.55, minZ + 0.01);
+    g.add(logo);
+  }
+
   scene.add(g);
   return { group: g, shootables };
 }
