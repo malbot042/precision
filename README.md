@@ -2,7 +2,7 @@
 
 🎯 **Jugar online:** https://malbot042.github.io/precision/
 
-Copia reducida del stage **PRECISIÓN** de [Gun Shop](https://github.com/malbot042/gun-shop): solo la galería, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**. Sin armería, editor, stages ni otros blancos.
+Simulador web de tiro de precisión: una galería cerrada, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**. Práctica libre, en escritorio y en móvil.
 
 ![Puesto de tiro en escritorio: arma encarada, botonera a la izquierda y tablero con el casillero arriba](docs/escritorio-tiro.jpg)
 

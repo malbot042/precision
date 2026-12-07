@@ -128,4 +128,4 @@ Resultado apuntando con el guion al pie del negro (medido):
 - JavaScript sin dependencias nuevas ni paso de compilación; nada de frameworks.
 - Los valores de ajuste (desalineación, cansancio, sensibilidades) son estimaciones afinadas a mano: si se cambian, medir el efecto en la puntuación a 1, 10 y 25 m.
 - Al cambiar controles o HUD, actualizar a la vez el tutorial (`STEPS` en `js/tutorial.js`), el `README.md` y sus capturas de `docs/`.
-- Este proyecto nació como copia reducida del stage «PRECISIÓN» de Gun Shop. Ya no queda código de aquello que no se use aquí (armería, otros blancos, stages, series, cronómetro, Hit Factor): no reintroducirlo.
+- Fuera de alcance, no añadir: otras armas, otros blancos, series cronometradas, cronómetro o Hit Factor.
