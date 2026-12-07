@@ -10,6 +10,8 @@ export const EYE = 1.65;          // altura de los ojos, de pie (m)
 const SENS = 1;            // sensibilidad del ratón
 const ARROW_SENS = 1;      // velocidad de apuntado con flechas
 export const SERIES = 10;  // disparos de una serie
+const SIGHT_GAIN = 5;      // cuánto se exagera en pantalla la desalineación de las miras
+const HOLD_REST = 6;       // segundos de encare antes de empezar a cansarse
 
 function makeSpriteTex(inner, outer) {
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -36,6 +38,10 @@ export class Shooter {
     this.kick = 0;
     this.sightAdj = { x: 0, y: 0 }; // desalineación de miras (deriva/alza), se corrige con WASD
     this.aimTime = 0;               // tiempo continuo apuntando (para la respiración)
+    this.fatigue = 0;               // cansancio 0-1: sube al mantener el encare y con cada disparo sin bajar el arma
+    this.wasAiming = false;
+    this.driftAng = 0;              // dirección hacia la que se van las miras con el cansancio
+    this.demo = false;              // tutorial: sin desalineación ni cansancio automáticos
     this.reloading = null;
     this.lastShot = -1;
     this.time = 0;
@@ -91,6 +97,12 @@ export class Shooter {
     this.sightAdj.y = THREE.MathUtils.clamp(this.sightAdj.y + dy, -lim, lim);
   }
 
+  // Desalinea las miras una cantidad (rad) en una dirección al azar
+  misalign(amount) {
+    const a = Math.random() * Math.PI * 2;
+    this.adjustSights(Math.cos(a) * amount, Math.sin(a) * amount);
+  }
+
   currentZoom() { return 1 + (this.weapon.zoom - 1) * this.adsT; }
   isAiming() { return this.ads || this.adsHold; }
 
@@ -107,7 +119,8 @@ export class Shooter {
   // ---------------- Disparo ----------------
   fire() {
     const w = this.weapon;
-    if (this.run.state === 'ready') { this.app.toast('¡Espera al pitido!'); return; }
+    if (this.run.state === 'ready') { this.app.toast('¡Espera al «Ya»!'); return; }
+    if (this.run.state === 'stopped') return; // «Alto»: ya no se dispara
     if (this.reloading) return;
     if (this.time - this.lastShot < w.minInterval) return;
     if (this.mag <= 0) { Audio.dryClick(); this.app.toast('Vacío — R para recargar'); return; }
@@ -151,10 +164,9 @@ export class Shooter {
     // desplazamiento residual leve: la mira no vuelve exactamente al mismo punto
     this.pitch = THREE.MathUtils.clamp(this.pitch + dp * 0.2, -1.45, 1.45);
     this.yaw += dy * 0.2;
-    // pequeña desalineación de miras por el salto del cañón
-    const sal = 0.03;
-    this.sightAdj.x = THREE.MathUtils.clamp(this.sightAdj.x + (Math.random() - 0.5) * kickForce * 0.04, -sal, sal);
-    this.sightAdj.y = THREE.MathUtils.clamp(this.sightAdj.y + (Math.random() - 0.5) * kickForce * 0.04, -sal, sal);
+    // el salto del cañón desalinea las miras, más cuanto más cansado; y cada disparo sin bajar el arma cansa
+    this.misalign((0.0004 + Math.random() * 0.0005) * (1 + 1.5 * this.fatigue));
+    if (!this.demo) this.fatigue = Math.min(1, this.fatigue + 0.2);
     this.kick = 1;
     this.flash.visible = true;
     this.flash.material.rotation = Math.random() * Math.PI;
@@ -193,23 +205,26 @@ export class Shooter {
 
   makeReady() {
     if (this.run.state === 'running') { this.finishRun(); return; }
-    if (this.run.state === 'ready') return;
+    if (this.run.state === 'ready' || this.run.state === 'stopped') return;
     resetTarget(this.app.target);
     this.app.last = null;
     this.yaw = this.pitch = 0;
     this.recoilPitch = this.recoilYaw = 0;
+    this.fatigue = 0;
     this.mag = this.weapon.capacity;
     this.reloading = null;
     this.run.state = 'ready';
     this.run.shots = 0;
-    this.app.setRunMsg('¿Preparado?... Standby');
-    const delay = 1500 + Math.random() * 2500;
+    // Órdenes de galería: «Atención»… «¡Ya!» (con pitido) y empieza a contar el tiempo
+    this.app.command('Atención');
+    const delay = 2000 + Math.random() * 2500;
     this.run.timer = setTimeout(() => {
       this.run.state = 'running';
       this.run.t0 = performance.now();
       this.run.lastShot = 0;
       Audio.timerBeep();
-      this.app.setRunMsg('');
+      this.app.command('¡Ya!');
+      this.run.timer = setTimeout(() => this.app.setRunMsg(''), 900);
     }, delay);
     this.updateHUD();
   }
@@ -218,12 +233,25 @@ export class Shooter {
   finishRun() {
     clearTimeout(this.autoFinish);
     if (this.run.state !== 'running') return;
-    this.run.state = 'free';
+    clearTimeout(this.run.timer);
+    this.run.state = 'stopped';
     const time = this.run.lastShot || (performance.now() - this.run.t0) / 1000;
     const best = [...this.app.target.hits].sort((a, b) => b - a).slice(0, SERIES);
     const miss = SERIES - best.length;
     const points = Math.max(0, best.reduce((s, v) => s + v, 0) - miss * 10);
-    this.app.showResults({ time, best, miss, points, shots: this.run.shots });
+    const result = { time, best, miss, points, shots: this.run.shots };
+    // Órdenes de galería: «¡Alto!»… «Descarguen», y después el resultado
+    this.ads = false;
+    this.app.command('¡Alto!');
+    this.run.timer = setTimeout(() => {
+      this.app.command('Descarguen');
+      this.run.timer = setTimeout(() => {
+        this.run.state = 'free';
+        this.app.setRunMsg('');
+        this.app.showResults(result);
+        this.updateHUD();
+      }, 1600);
+    }, 1300);
     this.updateHUD();
   }
 
@@ -247,16 +275,33 @@ export class Shooter {
     if (keys.has('ArrowDown')) this.pitch = Math.max(-1.45, this.pitch - aimSpeed * dt);
 
     // Al apuntar, WASD ajusta la alineación de las miras (alza/deriva)
-    if (this.isAiming()) {
-      const step = 0.00022 * ARROW_SENS * dt * 60;
-      if (keys.has('KeyW')) this.sightAdj.y += step;
-      if (keys.has('KeyS')) this.sightAdj.y -= step;
-      if (keys.has('KeyD')) this.sightAdj.x += step;
-      if (keys.has('KeyA')) this.sightAdj.x -= step;
-      const lim = 0.03;
-      this.sightAdj.x = THREE.MathUtils.clamp(this.sightAdj.x, -lim, lim);
-      this.sightAdj.y = THREE.MathUtils.clamp(this.sightAdj.y, -lim, lim);
+    // (W sube el guion, S lo baja, D lo lleva a la derecha y A a la izquierda)
+    const aiming = this.isAiming();
+    if (aiming) {
+      const step = 0.0025 * ARROW_SENS * dt;
+      this.adjustSights(
+        ((keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0)) * step,
+        ((keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0)) * step);
     }
+
+    // Encarar y cansancio
+    if (!this.demo) {
+      // cada vez que se encara, las miras suben desalineadas (más si se está cansado): hay que centrarlas
+      if (aiming && !this.wasAiming) {
+        this.sightAdj.x = this.sightAdj.y = 0;
+        this.misalign((0.0008 + Math.random() * 0.0008) * (1 + 0.6 * this.fatigue));
+      }
+      if (aiming) {
+        // pasado un tiempo de encare el brazo se cansa: las miras se van solas y el arma tiembla
+        if (this.aimTime > HOLD_REST) this.fatigue = Math.min(1, this.fatigue + dt / 10);
+        this.driftAng += (Math.random() - 0.5) * dt * 4;
+        const drift = 0.0005 * this.fatigue * dt;
+        this.adjustSights(Math.cos(this.driftAng) * drift, Math.sin(this.driftAng) * drift);
+      } else {
+        this.fatigue = Math.max(0, this.fatigue - dt * 0.3); // bajar el arma descansa
+      }
+    }
+    this.wasAiming = aiming;
 
     // Encare (ADS)
     const adsTarget = this.isAiming() && !this.reloading ? 1 : 0;
@@ -286,11 +331,15 @@ export class Shooter {
     const breathK = Math.min(1, this.aimTime / 6);
     const breathP = Math.sin(this.time * 1.7) * 0.0006 * breathK;
     const breathY = Math.sin(this.time * 0.85 + 0.8) * 0.0003 * breathK;
+    // temblor del brazo cansado: rápido e irregular, crece con el cansancio
+    const trem = 0.0011 * this.fatigue * Math.min(1, this.adsT * 2);
+    const tremP = (Math.sin(this.time * 23.1) + Math.sin(this.time * 37.7 + 1.3)) * 0.5 * trem;
+    const tremY = (Math.sin(this.time * 19.3 + 0.7) + Math.sin(this.time * 41.9)) * 0.5 * trem;
 
     // Cámara
     this.camera.position.set(this.pos.x, EYE, this.pos.z);
     this.camera.rotation.order = 'YXZ';
-    this.camera.rotation.set(this.pitch + this.recoilPitch + breathP, this.yaw + this.recoilYaw + breathY, 0);
+    this.camera.rotation.set(this.pitch + this.recoilPitch + breathP + tremP, this.yaw + this.recoilYaw + breathY + tremY, 0);
     const fov = BASE_FOV / this.currentZoom();
     if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
 
@@ -312,6 +361,9 @@ export class Shooter {
     const vmFov = 55 + (this.model.userData.vmAds - 55) * this.adsT;
     if (Math.abs(this.vmCamera.fov - vmFov) > 0.01) { this.vmCamera.fov = vmFov; this.vmCamera.updateProjectionMatrix(); }
     if (this.run.state === 'running') $('timer').textContent = ((performance.now() - this.run.t0) / 1000).toFixed(2);
+    // indicador de cansancio
+    const pct = Math.round(this.fatigue * 100);
+    if (pct !== this.fatiguePct) { this.fatiguePct = pct; $('fatigue').style.width = pct + '%'; $('fatigue').parentElement.classList.toggle('high', pct >= 60); }
   }
 
   updateViewModel() {
@@ -320,14 +372,15 @@ export class Shooter {
     const hip = new THREE.Vector3(0.14, -0.15 - S, -0.4);
     const ads = new THREE.Vector3(0, -S, -ud.adsDist);
     const p = hip.lerp(ads, this.adsT);
-    // desalineación de miras visible al apuntar
-    p.x += this.sightAdj.x * this.adsT * 2.0;
-    p.y += this.sightAdj.y * this.adsT * 2.0;
     // retroceso visual
     p.z += this.kick * 0.035;
     p.y += this.kick * 0.01;
     let rx = this.kick * 0.22;
     let ry = (1 - this.adsT) * 0.04;
+    // desalineación de miras: el arma gira sobre el alza, que sigue ante el ojo, y el guion se va hacia
+    // donde irá el disparo (guion a la derecha o alto → disparo a la derecha o alto). Exagerada para verla.
+    rx += this.sightAdj.y * SIGHT_GAIN * this.adsT;
+    ry -= this.sightAdj.x * SIGHT_GAIN * this.adsT;
     // recarga
     if (this.reloading) {
       const c = Math.sin(Math.min(1, this.reloading.t / this.reloading.dur) * Math.PI);
@@ -343,7 +396,7 @@ export class Shooter {
     const w = this.weapon;
     $('ammo').innerHTML = `<b>${this.mag}</b> / ${w.capacity}${this.reloading ? ' <span class="rl">recargando…</span>' : ''}`;
     $('wname').textContent = w.caliber;
-    if (this.run.state !== 'running') $('timer').textContent = this.run.state === 'ready' ? 'STANDBY' : 'LIBRE';
+    if (this.run.state !== 'running') $('timer').textContent = { ready: 'ATENCIÓN', stopped: 'ALTO' }[this.run.state] || 'LIBRE';
     this.app.updateScore();
   }
 }

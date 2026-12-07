@@ -20,12 +20,13 @@ python3 -m http.server 9001
 - **Galería cerrada** de 17 × 35 × 2,5 m con el puesto de tiro marcado en el suelo.
 - **Diana**: tarjeta de 50 × 50 cm sobre estacas, con anillos 1–10 (negro hasta el 7). El agujero puntúa el anillo superior si toca su línea.
 - **Arma**: pistola de precisión .22 LR, cargador de 5, miras abiertas (alza en U y guion).
-- **Puntería**: al encarar, el arma se acerca para alinear alza y guion. La respiración mueve la mira cada vez más mientras se mantiene el encare, y cada disparo deja un salto de cañón y una pequeña desalineación de miras que se corrige con WASD.
+- **Puntería**: al encarar, el arma se acerca para ver alza y guion, y las miras suben **desalineadas**: hay que centrar el guion en la ranura y enrasarlo con el alza (WASD, o el segundo dedo en móvil) antes de disparar. El disparo se va hacia donde se va el guion.
+- **Respiración y cansancio**: la respiración mueve la mira cada vez más mientras se mantiene el encare. Pasados unos 6 s el brazo se cansa: el arma tiembla y las miras se desalinean solas. Cada disparo seguido sin bajar el arma también cansa y desalinea más las miras. Bajar el arma descansa (unos 3 s). Una barra bajo los cartuchos marca el cansancio.
 - **Centrado del arma** (opciones): a **pie de negro** (se alinean las miras y se apoya el círculo negro, entero, sobre la punta del guion; el disparo va al 10) o a **centro** (el disparo va donde apunta la punta del guion). El pie de negro se ajusta a la distancia elegida, así que sirve igual a 5 que a 25 m.
 - **Distancia de la tarjeta** (opciones): 1, 5, 10, 15, 20 o 25 m. El tirador no se mueve del puesto: se acerca o se aleja la tarjeta. Al cambiarla se pone una tarjeta nueva.
 - **Menú inicial**: al abrir la aplicación se ajustan las opciones y se elige entre **1. Practicar** y **2. Ver el tutorial**.
 - **Tutorial**: 10 pasos con texto y voz opcional (síntesis de voz del navegador, en español), con Anterior / Siguiente (o flechas ← →) y Salir (Esc). En cada paso el arma se coloca sola para mostrar lo que se explica: encarar, miras alineadas y desalineadas, cómo alinearlas, dónde apuntar según el centrado elegido, la respiración, el disparo y la revisión de la diana.
-- **Serie cronometrada**: Enter → «¿Preparado?… Standby» → pitido → 10 disparos. El tiempo se para en el último. Cuentan los 10 mejores impactos y cada disparo que falte resta 10. Se guarda un récord por distancia en el navegador.
+- **Serie cronometrada**: Enter → «Atención»… «¡Ya!» (con pitido) → 10 disparos → «¡Alto!», «Descarguen» y el resultado. Las órdenes se muestran en pantalla y, con la voz activada en las opciones, también se oyen. El tiempo se para en el último. Cuentan los 10 mejores impactos y cada disparo que falte resta 10. Se guarda un récord por distancia en el navegador.
 
 ## Controles
 

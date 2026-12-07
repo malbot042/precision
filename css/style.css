@@ -35,8 +35,16 @@ button.active { border-color: var(--accent); color: var(--accent); }
 #wname { font-weight: 700; font-size: 17px; }
 #ammo { font-family: Consolas, monospace; font-size: 20px; }
 #ammo b { font-size: 34px; color: #fff; }
+.fatigue { height: 5px; margin-top: 6px; min-width: 90px; background: rgba(255,255,255,0.16); border-radius: 3px; overflow: hidden; }
+.fatigue i { display: block; height: 100%; width: 0; background: var(--accent); }
+.fatigue.high i { background: var(--red); }
 #ammo .rl { font-size: 13px; color: var(--accent); }
-#keys { position: absolute; left: 20px; bottom: 20px; font-size: 12px; color: rgba(255,255,255,0.7); background: rgba(0,0,0,0.4); padding: 6px 10px; border-radius: 6px; max-width: 46vw; }
+/* leyenda de ratón y teclado */
+#keys { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 18px; align-items: center; white-space: nowrap;
+  font-size: 13px; color: rgba(255,255,255,0.85); background: rgba(0,0,0,0.42); padding: 8px 16px; border-radius: 22px; }
+#keys span { display: flex; align-items: center; gap: 5px; }
+#keys svg { width: 18px; height: 18px; color: var(--accent); }
+kbd { font: 600 11px/1 "JetBrains Mono", Consolas, monospace; color: #e8e6e1; background: #2a2f34; border: 1px solid #4a5058; border-bottom-width: 2px; border-radius: 4px; padding: 3px 5px; }
 #runmsg { position: absolute; top: 30%; width: 100%; text-align: center; font-size: 42px; font-weight: 800; color: #fff; text-shadow: 0 2px 8px #000; opacity: 0; transition: opacity .2s; }
 #runmsg.on { opacity: 1; }
 #hitpop { position: absolute; left: 50%; top: calc(50% + 40px); transform: translateX(-50%); font-weight: 800; font-size: 22px; opacity: 0; white-space: nowrap; text-shadow: 0 1px 4px #000; }
@@ -78,7 +86,7 @@ table.keys td:first-child { color: var(--accent); white-space: nowrap; }
 #tutorial .btnrow { justify-content: space-between; margin-top: 10px; }
 #tutorial button:disabled { opacity: 0.35; cursor: default; }
 .chk { display: flex; align-items: center; gap: 6px; color: var(--text); cursor: pointer; }
-.in-tutorial #keys, .in-tutorial #hint, .in-tutorial #weaponbox { display: none; }
+.in-tutorial #keys, .in-tutorial #hint { display: none; }
 
 /* Resultados */
 .big { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; text-align: center; margin-bottom: 10px; }
@@ -92,7 +100,7 @@ table.keys td:first-child { color: var(--accent); white-space: nowrap; }
 /* ---------- Pantalla táctil ---------- */
 #game canvas { touch-action: none; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
-#touch, .touch-help { display: none; }
+.touch-help { display: none; }
 svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .touch table.keys { display: none; }
 .touch .touch-help { display: block; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; }
@@ -100,13 +108,18 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .touch-help li svg { color: var(--accent); width: 22px; height: 22px; }
 .touch-help li.gesto { padding-left: 32px; }
 .touch-help b { color: var(--accent); }
-.touch #touch { display: block; position: absolute; inset: 0; }
+#touch { position: absolute; inset: 0; }
 
-/* botones redondos de icono: en una barra vertical a la izquierda; abajo solo el disparo */
-#touch button { pointer-events: auto; touch-action: none; display: grid; place-items: center; padding: 0; width: 46px; height: 46px; border-radius: 50%;
+/* botones redondos de icono: en una barra vertical a la izquierda (en escritorio, con su tecla);
+   en pantalla táctil, además, el botón de disparo abajo */
+#touch button { position: relative; pointer-events: auto; touch-action: none; display: grid; place-items: center; padding: 0; width: 46px; height: 46px; border-radius: 50%;
   color: #f1efe9; background: linear-gradient(180deg, rgba(58,63,69,0.78), rgba(22,24,27,0.78)); border: 1px solid rgba(255,255,255,0.22);
   box-shadow: 0 3px 10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   transition: transform .08s, background .12s, color .12s, border-color .12s; }
+#touch button:hover { color: var(--accent); }
+#touch button kbd { position: absolute; right: -9px; bottom: -5px; min-width: 18px; text-align: center; pointer-events: none; }
+.touch #touch kbd, body:not(.touch) #touch .tfire { display: none; }
+body:not(.touch) #touch .tbar { gap: 12px; padding: 10px 14px 12px 8px; }
 #touch button:active { transform: scale(0.9); color: var(--accent); border-color: var(--accent); }
 #touch .tbar { position: absolute; top: calc(64px + env(safe-area-inset-top)); left: calc(8px + env(safe-area-inset-left)); display: flex; flex-direction: column; flex-wrap: wrap; align-items: center; gap: 8px;
   max-height: calc(100vh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); padding: 8px 6px; border-radius: 30px; background: rgba(0,0,0,0.28); }
@@ -124,9 +137,10 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
 .touch #weaponbox { right: calc(132px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); padding: 6px 12px; }
 .touch #wname { display: none; }
 .touch #ammo { font-size: 15px; } .touch #ammo b { font-size: 26px; }
-.touch.in-tutorial #touch { display: none; }
+.in-tutorial #touch { display: none; }
 
 /* ---------- Pantallas pequeñas ---------- */
+@media (max-width: 1100px) { #keys { display: none; } }
 @media (max-width: 820px) {
   #topbar { top: 8px; gap: 10px; padding: 5px 10px; font-size: 13px; max-width: 98vw; }
   #score { font-size: 12px; } #score b { font-size: 13px; }
@@ -151,6 +165,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   /* como mucho el 36 % inferior: las miras quedan en el centro de la pantalla; si el texto no cabe, se desplaza */
   #tutorial { left: 3vw; top: auto; bottom: calc(8px + env(safe-area-inset-bottom)); transform: none; width: 94vw; padding: 8px 12px 10px;
     max-height: 36vh; display: flex; flex-direction: column; }
+  .in-tutorial #weaponbox { display: none; }
   #tutorial .thead { margin-bottom: 2px; }
   #tutorial h2 { font-size: 16px; }
   #tutorial p { flex: 1; min-height: 0; overflow: auto; margin-top: 4px; font-size: 13px; line-height: 1.35; }

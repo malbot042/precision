@@ -27,13 +27,13 @@ const STEPS = [
   },
   {
     title: 'Miras desalineadas',
-    text: () => 'Ahora las miras están desalineadas: el guion ya no está centrado en la ranura ni enrasa con el alza. Con las miras así, el disparo no va donde apunta el guion, y el error crece con la distancia: un desvío que apenas se nota en las miras saca el impacto del negro a 25 metros.',
-    ads: true, aim: 'wall', adj: [0.0016, 0.0012],
+    text: () => 'Cada vez que encaras, las miras suben desalineadas, como ahora: el guion está corrido a la derecha de la ranura y más bajo que el alza. El disparo se va hacia donde se va el guion: a la derecha y bajo. Y el error crece con la distancia: un desvío que apenas se nota en las miras saca el impacto del negro a 25 metros.',
+    ads: true, aim: 'wall', adj: [0.0009, -0.0007],
   },
   {
     title: 'Alinear las miras',
-    text: app => (app.touch ? 'Con el arma encarada, y sin levantar el dedo con el que apuntas, apoya un segundo dedo y arrástralo: corrige la alineación en vertical y en horizontal.' : 'Con el arma encarada, las teclas W, A, S y D corrigen la alineación: W y S en vertical, A y D en horizontal.') + ' Hazlo poco a poco hasta ver otra vez el guion centrado en la ranura y enrasado con el alza. Fíjate en cómo se corrige. Alinea siempre las miras antes de llevarlas a la diana.',
-    ads: true, aim: 'wall', adj: [0.0016, 0.0012], align: true,
+    text: app => (app.touch ? 'Con el arma encarada, y sin levantar el dedo con el que apuntas, apoya un segundo dedo y arrástralo: el guion se mueve hacia donde arrastras.' : 'Con el arma encarada, las teclas W, A, S y D mueven el guion: W lo sube, S lo baja, A lo lleva a la izquierda y D a la derecha.') + ' Hazlo poco a poco hasta ver otra vez el guion centrado en la ranura y enrasado con el alza. Fíjate en cómo se corrige. Alinea siempre las miras antes de llevarlas a la diana.',
+    ads: true, aim: 'wall', adj: [0.0009, -0.0007], align: true,
   },
   {
     title: 'Dónde apuntar',
@@ -43,13 +43,13 @@ const STEPS = [
     ads: true, aim: 'hold',
   },
   {
-    title: 'La respiración',
-    text: () => 'Mientras mantienes el arma encarada, la respiración mueve las miras, y el movimiento crece con el tiempo: a los seis segundos es máximo, como ves ahora. No te eternices apuntando. Si el disparo no sale pronto, baja el arma, descansa y vuelve a encarar: la respiración empieza de cero.',
+    title: 'Respiración y cansancio',
+    text: () => 'Mientras mantienes el arma encarada, la respiración mueve las miras cada vez más. Y pasados unos seis segundos el brazo se cansa: el arma tiembla, como ves ahora, y las miras se desalinean solas. Una barra bajo los cartuchos marca el cansancio. No te eternices apuntando: si el disparo no sale pronto, baja el arma, descansa y vuelve a encarar.',
     ads: true, aim: 'hold', breath: true,
   },
   {
     title: 'El disparo',
-    text: app => `Con las miras alineadas y en su sitio, dispara con ${app.touch ? 'el botón rojo de abajo, o con un toque corto de un tercer dedo' : 'el botón izquierdo del ratón o con la tecla F'}. El salto del cañón mueve el arma y deja las miras un poco desalineadas: antes del siguiente disparo, vuelve a alinearlas con ${app.touch ? 'el segundo dedo' : 'W, A, S y D'} y a colocar el arma en la diana.`,
+    text: app => `Con las miras alineadas y en su sitio, dispara con ${app.touch ? 'el botón rojo de abajo, o con un toque corto de un tercer dedo' : 'el botón izquierdo del ratón o con la tecla F'}. El salto del cañón mueve el arma y desalinea las miras: antes del siguiente disparo, vuelve a alinearlas con ${app.touch ? 'el segundo dedo' : 'W, A, S y D'}. Cada disparo seguido sin bajar el arma cansa, y cansado todo cuesta más: baja el arma entre disparos para descansar.`,
     ads: true, aim: 'hold', fire: true,
   },
   {
@@ -62,7 +62,7 @@ const STEPS = [
     text: app => (app.touch
       ? 'El cargador lleva cinco cartuchos: recarga con el botón del cargador. El botón de la flecha circular pone una diana nueva. Con las dos flechas acercas o alejas la tarjeta. Y con el cronómetro empiezas una serie cronometrada de diez disparos:'
       : 'El cargador lleva cinco cartuchos: recarga con R. La tecla T pone una diana nueva. Con Q y E, o con la rueda del ratón, acercas o alejas la tarjeta. Y con Enter empiezas una serie cronometrada de diez disparos:')
-      + ' espera al pitido, y el tiempo se para en el último disparo. Ya puedes practicar.',
+      + ' a la orden de «Atención» prepárate, y dispara cuando oigas «Ya». El tiempo se para en el último disparo, y la serie termina con «Alto, descarguen». Ya puedes practicar.',
   },
 ];
 
@@ -79,8 +79,7 @@ export class Tutorial {
     const chk = $('tut-audio');
     chk.parentElement.classList.toggle('hidden', !this.canSpeak);
     chk.onchange = () => {
-      app.settings.voice = chk.checked;
-      app.optionsChanged();
+      app.setVoice(chk.checked);
       if (chk.checked) this.speak(); else speechSynthesis.cancel();
     };
   }
@@ -95,6 +94,7 @@ export class Tutorial {
     $('tutorial').classList.remove('hidden');
     document.body.classList.add('in-tutorial');
     app.shooter.resetTarget();
+    app.shooter.demo = true;
     $('tut-audio').checked = !!app.settings.voice;
     this.go(0);
   }
@@ -105,6 +105,8 @@ export class Tutorial {
     this.active = false;
     app.viewing = false;
     s.ads = false;
+    s.demo = false;
+    s.fatigue = 0;
     s.yaw = s.pitch = 0;
     s.sightAdj.x = s.sightAdj.y = 0;
     s.mag = s.weapon.capacity;
@@ -175,6 +177,7 @@ export class Tutorial {
     }
     // respiración: quieta salvo en su paso, donde va al máximo
     s.aimTime = step.breath ? 6 : 0;
+    s.fatigue = step.breath ? 0.8 : 0;
     // las miras se alinean solas, despacio, tras una pausa
     if (step.align && this.t > 2.5) {
       const k = Math.exp(-dt * 0.9);

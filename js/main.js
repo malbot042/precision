@@ -108,12 +108,15 @@ class App {
     this.toast(`Tarjeta a ${DISTANCES[i]} m`);
   }
   setHold(h) { this.settings.hold = h; this.optionsChanged(); }
+  setVoice(on) { this.settings.voice = on; if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); this.optionsChanged(); }
   optionsChanged() {
     save(SETTINGS_KEY, this.settings);
     const { distance, hold } = this.settings;
     $('stagename').textContent = `Precisión ${distance} m · ${HOLDS[hold]}`;
     document.querySelectorAll('#opt-dist button').forEach(b => b.classList.toggle('active', +b.dataset.d === distance));
     document.querySelectorAll('#opt-hold button').forEach(b => b.classList.toggle('active', b.dataset.h === hold));
+    document.querySelectorAll('#opt-voice button').forEach(b => b.classList.toggle('active', (b.dataset.v === '1') === !!this.settings.voice));
+    $('tut-audio').checked = !!this.settings.voice;
     $('hold-note').textContent = hold === 'six'
       ? 'Pie de negro: alinea las miras y apoya el círculo negro, entero, sobre la punta del guion. El disparo va al 10.'
       : 'Centro: alinea las miras y lleva la punta del guion al centro de la diana. El disparo va donde apunta el guion.';
@@ -123,6 +126,7 @@ class App {
     $('opt-hold').innerHTML = Object.entries(HOLDS).map(([k, v]) => `<button data-h="${k}">A ${v}</button>`).join('');
     document.querySelectorAll('#opt-dist button').forEach(b => b.onclick = () => this.setDistance(+b.dataset.d));
     document.querySelectorAll('#opt-hold button').forEach(b => b.onclick = () => this.setHold(b.dataset.h));
+    document.querySelectorAll('#opt-voice button').forEach(b => b.onclick = () => this.setVoice(b.dataset.v === '1'));
   }
 
   // ---------------- HUD ----------------
@@ -132,6 +136,18 @@ class App {
     el.classList.add('on');
     clearTimeout(this.toastT);
     this.toastT = setTimeout(() => el.classList.remove('on'), 1400);
+  }
+  // Orden de galería: en pantalla y, si la voz está activada, hablada
+  command(text) { this.setRunMsg(text); this.say(text); }
+  say(text) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    if (!this.settings.voice) return;
+    const u = new SpeechSynthesisUtterance(text.replace(/[¡!«»]/g, ''));
+    u.lang = 'es-ES';
+    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('es'));
+    if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
   }
   setRunMsg(msg) { $('runmsg').textContent = msg; $('runmsg').classList.toggle('on', !!msg); }
 
