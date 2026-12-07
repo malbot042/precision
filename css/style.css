@@ -69,8 +69,6 @@ h3 { margin: 16px 0 8px; font-size: 15px; color: var(--accent); }
 .btnrow.start button { flex: 1; padding: 12px; font-size: 16px; }
 .btnrow { display: flex; gap: 8px; margin-top: 14px; }
 table { border-collapse: collapse; width: 100%; }
-table.keys td { padding: 4px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
-table.keys td:first-child { color: var(--accent); white-space: nowrap; }
 
 /* ---------- Tutorial ---------- */
 /* a la izquierda, junto a la botonera, para no tapar ni las miras ni la diana (ambas en el centro de la pantalla) */
@@ -90,14 +88,7 @@ table.keys td:first-child { color: var(--accent); white-space: nowrap; }
 /* ---------- Pantalla táctil ---------- */
 #game canvas { touch-action: none; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
-.touch-help { display: none; }
 svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.touch table.keys { display: none; }
-.touch .touch-help { display: block; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; }
-.touch-help li { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
-.touch-help li svg { color: var(--accent); width: 22px; height: 22px; }
-.touch-help li.gesto { padding-left: 32px; }
-.touch-help b { color: var(--accent); }
 #touch { position: absolute; inset: 0; }
 
 /* botones redondos de icono: en una barra vertical a la izquierda (en escritorio, con su tecla);
@@ -187,3 +178,4 @@ body:not(.touch) #touch .tbar { gap: 12px; padding: 10px 14px 12px 8px; }
   .shots span { min-width: 23px; font-size: 12px; padding: 4px 2px; }
 }
 #hud.viewing #keys { display: none; }
+.touch .esc-note { display: none; }

@@ -62,8 +62,8 @@ const STEPS = [
   {
     title: 'Cargador, diana nueva y distancia',
     text: app => (app.touch
-      ? 'El cargador lleva cinco cartuchos: recarga con el botón del cargador. El botón de la flecha circular pone una diana nueva y deja el casillero a cero. Con las dos flechas acercas o alejas la tarjeta. Y el primer botón hace una pausa y vuelve al menú.'
-      : 'El cargador lleva cinco cartuchos: recarga con R, el botón del cargador. T, la flecha circular, pone una diana nueva y deja el casillero a cero. Con Q y E, las dos flechas, o con la rueda del ratón, acercas o alejas la tarjeta. Y Escape, el primer botón, hace una pausa y vuelve al menú.')
+      ? 'El cargador lleva cinco cartuchos: recarga con el botón del cargador. El botón de la flecha circular pone una diana nueva y deja el casillero a cero. Con las dos flechas acercas o alejas la tarjeta. Y el primer botón abre el menú.'
+      : 'El cargador lleva cinco cartuchos: recarga con R, el botón del cargador. T, la flecha circular, pone una diana nueva y deja el casillero a cero. Con Q y E, las dos flechas, o con la rueda del ratón, acercas o alejas la tarjeta. Y Escape, el primer botón, abre el menú, y lo cierra para seguir.')
       + ' Ya puedes practicar.',
     hl: ['KeyR', 'KeyT', 'KeyQ', 'KeyE', 'Escape'],
   },

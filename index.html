@@ -26,7 +26,7 @@
     <!-- Controles táctiles (solo en pantallas táctiles) -->
     <div id="touch">
       <div class="tbar">
-        <button data-act="Escape" aria-label="Pausa" title="Pausa"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg><kbd>Esc</kbd></button>
+        <button data-act="Escape" aria-label="Menú" title="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg><kbd>Esc</kbd></button>
         <button data-act="KeyT" aria-label="Diana nueva y casillero a cero" title="Diana nueva y casillero a cero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v5h-5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><kbd>T</kbd></button>
         <button data-act="KeyV" class="tview" aria-label="Ver la diana de cerca" title="Ver la diana de cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><kbd>V</kbd></button>
         <span class="tsep"></span>
@@ -46,39 +46,13 @@
   <div id="menu" class="overlay">
     <div class="panel">
       <h1>PRECISIÓN <span>.22 LR · galería olímpica</span></h1>
-      <p class="muted">Pistola .22 LR · diana olímpica ISSF de 25 m · práctica libre con casillero de disparos.</p>
+      <p class="muted">Práctica libre de tiro de precisión. <span class="esc-note"><kbd>Esc</kbd> abre y cierra este menú.</span></p>
       <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
       <h3>Opciones</h3>
       <div class="optrow"><span>Centrado del arma</span><div id="opt-hold" class="opts"></div></div>
       <p id="hold-note" class="muted small"></p>
       <div class="optrow"><span>Distancia de la tarjeta</span><div id="opt-dist" class="opts"></div></div>
-      <p class="muted small">El tirador no se mueve del puesto: se acerca o se aleja la tarjeta. Al cambiar la distancia se pone una tarjeta nueva.</p>
       <div class="optrow"><span>Voz del tutorial</span><div id="opt-voice" class="opts"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
-      <h3>Controles</h3>
-      <ul class="touch-help">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3.2" fill="currentColor" stroke="none"/><path d="M3 21V12h5.5v5h7v-5H21v9z" fill="currentColor" stroke="none"/><rect x="10.9" y="9.5" width="2.2" height="7.5" fill="currentColor" stroke="none"/></svg><span><b>Encarar</b>: sube o baja el arma.</span></li>
-        <li class="gesto"><span><b>Un dedo, arrastrar</b>: mueve el arma (más fino con el arma encarada).</span></li>
-        <li class="gesto"><span><b>Segundo dedo, arrastrar</b> (sin levantar el primero): alinea alza y guion.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><span><b>Disparar</b>: el botón de abajo, o un toque corto con un tercer dedo.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9h7v10.5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/><path d="M8.5 13h7M8.5 16.5h7M12 6.5V2M9.5 4.5L12 2l2.5 2.5"/></svg><span><b>Recargar</b>: cargador de 5.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v5h-5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><span><b>Diana nueva</b>: tarjeta limpia y casillero a cero.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="3.5"/><circle cx="12" cy="5.5" r="1" fill="currentColor" stroke="none"/><path d="M12 11.5v9M7.5 16.5l4.5 4.5 4.5-4.5"/></svg><span><b>Acercar</b> la tarjeta.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="3.5"/><circle cx="12" cy="5.5" r="1" fill="currentColor" stroke="none"/><path d="M12 21.5v-9M7.5 17l4.5-4.5 4.5 4.5"/></svg><span><b>Alejar</b> la tarjeta.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><span><b>Ver la diana</b> de cerca.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg><span><b>Pausa</b>: vuelve a este menú.</span></li>
-      </ul>
-      <table class="keys">
-        <tr><td>Ratón / Flechas</td><td>Apuntar</td></tr>
-        <tr><td>Clic der. (mantener) / Z</td><td>Encarar las miras</td></tr>
-        <tr><td>WASD (apuntando)</td><td>Alinear las miras (alza/deriva)</td></tr>
-        <tr><td>Clic izq. / F</td><td>Disparar</td></tr>
-        <tr><td>R</td><td>Recargar (cargador de 5)</td></tr>
-        <tr><td>T</td><td>Diana nueva y casillero a cero</td></tr>
-        <tr><td>Q / E · rueda</td><td>Acercar / alejar la tarjeta</td></tr>
-        <tr><td>V</td><td>Ver la diana de cerca</td></tr>
-        <tr><td>Esc</td><td>Pausa</td></tr>
-      </table>
-      <p class="muted small">Casillero: arriba se apunta el valor de cada disparo (anillos 1–10; 0 en la cartulina sin puntuar; ✕ fuera de la tarjeta) y el total. Con «Diana nueva» se pone una tarjeta limpia y el casillero vuelve a cero.</p>
     </div>
   </div>
 

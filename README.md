@@ -26,7 +26,7 @@ python3 -m http.server 9001
 - **Respiración y cansancio**: la respiración mueve la mira cada vez más mientras se mantiene el encare. Pasados unos 6 s el brazo se cansa: el arma tiembla y las miras se desalinean solas. Cada disparo seguido sin bajar el arma también cansa y desalinea más las miras. Bajar el arma descansa (unos 3 s). Una barra bajo los cartuchos marca el cansancio.
 - **Centrado del arma** (opciones): a **pie de negro** (se alinean las miras y se apoya el círculo negro, entero, sobre la punta del guion; el disparo va al 10) o a **centro** (el disparo va donde apunta la punta del guion). El pie de negro se ajusta a la distancia elegida, así que sirve igual a 5 que a 25 m.
 - **Distancia de la tarjeta** (opciones): 1, 5, 10, 15, 20 o 25 m. El tirador no se mueve del puesto: se acerca o se aleja la tarjeta. Al cambiarla se pone una tarjeta nueva.
-- **Menú inicial**: al abrir la aplicación se ajustan las opciones y se elige entre **1. Practicar** y **2. Ver el tutorial**.
+- **Menú**: al abrir la aplicación se ajustan las opciones (centrado, distancia y voz del tutorial) y se elige entre **1. Practicar** y **2. Ver el tutorial**. **Esc** lo abre y lo cierra en cualquier momento.
 - **Casillero**: bajo el marcador se apunta una casilla por disparo, en orden, con su valor (anillos 1–10; 0 en la cartulina sin puntuar; ✕ fuera de la tarjeta), junto al número de disparos y el total. **Diana nueva** (T) pone una tarjeta limpia y deja el casillero a cero. No hay series ni cronómetro: es práctica libre.
 - **Tutorial**: 10 pasos con texto y voz opcional (síntesis de voz del navegador, en español), con Anterior / Siguiente (o flechas ← →) y Salir (Esc). En cada paso el arma se coloca sola para mostrar lo que se explica y se iluminan en la botonera los botones de los que se habla: encarar, miras alineadas y desalineadas, cómo alinearlas, dónde apuntar según el centrado elegido, la respiración y el cansancio, el disparo, la revisión de la diana y el casillero.
 
@@ -36,7 +36,7 @@ A la izquierda hay una **botonera** de iconos, cada uno con su tecla; abajo, una
 
 | Botón | Tecla / ratón | Acción |
 |---|---|---|
-| Pausa | Esc | Vuelve al menú |
+| Menú | Esc | Abre el menú; Esc otra vez lo cierra y sigue la práctica |
 | Diana nueva | T | Tarjeta limpia y casillero a cero |
 | Ojo | V | Ver la diana de cerca |
 | Flecha abajo / arriba | Q / E · rueda | Acercar / alejar la tarjeta |

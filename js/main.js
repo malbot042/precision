@@ -120,8 +120,8 @@ class App {
     document.querySelectorAll('#opt-voice button').forEach(b => b.classList.toggle('active', (b.dataset.v === '1') === !!this.settings.voice));
     $('tut-audio').checked = !!this.settings.voice;
     $('hold-note').textContent = hold === 'six'
-      ? 'Pie de negro: alinea las miras y apoya el círculo negro, entero, sobre la punta del guion. El disparo va al 10.'
-      : 'Centro: alinea las miras y lleva la punta del guion al centro de la diana. El disparo va donde apunta el guion.';
+      ? 'Apoya el círculo negro, entero, sobre la punta del guion.'
+      : 'Lleva la punta del guion al centro de la diana.';
   }
   bindOptions() {
     $('opt-dist').innerHTML = DISTANCES.map(d => `<button data-d="${d}">${d} m</button>`).join('');
@@ -193,7 +193,7 @@ class App {
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === canvas;
       $('hint').classList.toggle('hidden', this.locked);
-      if (!this.locked && !this.paused) this.pause(); // Esc libera el ratón → pausa
+      if (!this.locked && !this.paused) { this.pause(); this.escT = performance.now(); } // Esc libera el ratón → menú
     });
     canvas.addEventListener('mousedown', e => {
       if (this.paused || this.touch) return;
@@ -211,7 +211,11 @@ class App {
 
     addEventListener('keydown', e => {
       if (this.tutorial.active) { this.tutorial.onKey(e); return; }
-      if (this.paused) return;
+      if (this.paused) {
+        // Esc con el menú abierto lo cierra y sigue la práctica (salvo que sea la misma pulsación que lo abrió)
+        if (e.code === 'Escape' && !e.repeat && performance.now() - (this.escT || 0) > 400) this.play();
+        return;
+      }
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
       this.keys.add(e.code);
       if (e.repeat) return;
@@ -228,7 +232,7 @@ class App {
     const sh = this.shooter;
     if (this.paused) return;
     if (code === 'KeyV') { this.viewing = !this.viewing; sh.ads = false; this.syncTouch(); return; }
-    if (code === 'Escape') { this.pause(); return; }
+    if (code === 'Escape') { this.pause(); this.escT = performance.now(); return; }
     if (this.viewing) return;
     switch (code) {
       case 'KeyF': sh.fire(); break;
