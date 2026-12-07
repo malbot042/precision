@@ -335,8 +335,7 @@ export class Shooter {
   updateHUD() {
     const w = this.weapon;
     $('ammo').innerHTML = `<b>${this.mag}</b> / ${w.capacity}${this.reloading ? ' <span class="rl">recargando…</span>' : ''}`;
-    $('wname').textContent = `${w.brand} ${w.model}`;
-    $('wsub').textContent = `${w.caliber} · ${w.sightName}`;
+    $('wname').textContent = w.caliber;
     if (this.run.state !== 'running') $('timer').textContent = this.run.state === 'ready' ? 'STANDBY' : 'LIBRE';
     this.app.updateScore();
   }

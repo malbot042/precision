@@ -13,11 +13,11 @@ const $ = id => document.getElementById(id);
 const STEPS = [
   {
     title: 'El puesto de tiro',
-    text: app => `Estás en el puesto de tiro de una galería olímpica, con una pistola de precisión del .22 y la diana a ${app.settings.distance} metros. No puedes moverte del puesto: lo único que cambia es la distancia de la tarjeta. Con el ratón, o con las flechas, mueves el arma para apuntar.`,
+    text: app => `Estás en el puesto de tiro de una galería olímpica, con una pistola de precisión del .22 y la diana a ${app.settings.distance} metros. No puedes moverte del puesto: lo único que cambia es la distancia de la tarjeta. ${app.touch ? 'Arrastrando el dedo por la pantalla' : 'Con el ratón, o con las flechas,'} mueves el arma para apuntar.`,
   },
   {
     title: 'Encarar el arma',
-    text: () => 'Mantén pulsado el botón derecho del ratón, o pulsa la tecla Z, para encarar: el arma sube a la altura de los ojos y ves las miras. Sin encarar, el disparo sale muy disperso; para ser preciso hay que disparar siempre con el arma encarada.',
+    text: app => (app.touch ? 'Toca el botón Encarar' : 'Mantén pulsado el botón derecho del ratón, o pulsa la tecla Z,') + ' para encarar: el arma sube a la altura de los ojos y ves las miras. Sin encarar, el disparo sale muy disperso; para ser preciso hay que disparar siempre con el arma encarada.',
     ads: true, aim: 'wall',
   },
   {
@@ -32,7 +32,7 @@ const STEPS = [
   },
   {
     title: 'Alinear las miras',
-    text: () => 'Con el arma encarada, las teclas W, A, S y D corrigen la alineación: W y S en vertical, A y D en horizontal. Pulsa poco a poco hasta ver otra vez el guion centrado en la ranura y enrasado con el alza. Fíjate en cómo se corrige. Alinea siempre las miras antes de llevarlas a la diana.',
+    text: app => (app.touch ? 'Con el arma encarada aparece una cruceta abajo a la izquierda que corrige la alineación, en vertical y en horizontal.' : 'Con el arma encarada, las teclas W, A, S y D corrigen la alineación: W y S en vertical, A y D en horizontal.') + ' Pulsa poco a poco hasta ver otra vez el guion centrado en la ranura y enrasado con el alza. Fíjate en cómo se corrige. Alinea siempre las miras antes de llevarlas a la diana.',
     ads: true, aim: 'wall', adj: [0.0016, 0.0012], align: true,
   },
   {
@@ -49,17 +49,20 @@ const STEPS = [
   },
   {
     title: 'El disparo',
-    text: () => 'Con las miras alineadas y en su sitio, dispara con el botón izquierdo del ratón o con la tecla F. El salto del cañón mueve el arma y deja las miras un poco desalineadas: antes del siguiente disparo, vuelve a alinearlas con W, A, S y D y a colocar el arma en la diana.',
+    text: app => `Con las miras alineadas y en su sitio, dispara con ${app.touch ? 'el botón Disparar' : 'el botón izquierdo del ratón o con la tecla F'}. El salto del cañón mueve el arma y deja las miras un poco desalineadas: antes del siguiente disparo, vuelve a alinearlas con ${app.touch ? 'la cruceta' : 'W, A, S y D'} y a colocar el arma en la diana.`,
     ads: true, aim: 'hold', fire: true,
   },
   {
     title: 'Ver la diana',
-    text: () => 'Pulsa V para ver la diana de cerca y comprobar tus impactos, y V otra vez para volver al puesto. Los anillos valen de uno a diez, y si el agujero toca la línea de un anillo cuenta el de más valor. Arriba ves siempre el número de impactos, el total y el valor del último disparo.',
+    text: app => (app.touch ? 'Toca Ver diana para verla de cerca y comprobar tus impactos, y otra vez para volver al puesto.' : 'Pulsa V para ver la diana de cerca y comprobar tus impactos, y V otra vez para volver al puesto.') + ' Los anillos valen de uno a diez, y si el agujero toca la línea de un anillo cuenta el de más valor. Arriba ves siempre el número de impactos, el total y el valor del último disparo.',
     view: true,
   },
   {
     title: 'Cargador, series y distancia',
-    text: () => 'El cargador lleva cinco cartuchos: recarga con R. La tecla T pone una diana nueva. Con Q y E, o con la rueda del ratón, acercas o alejas la tarjeta. Y con Enter empiezas una serie cronometrada de diez disparos: espera al pitido, y el tiempo se para en el último disparo. Ya puedes practicar.',
+    text: app => (app.touch
+      ? 'El cargador lleva cinco cartuchos: recarga con el botón Recargar. Diana nueva pone una tarjeta limpia. Con los botones menos y más metros acercas o alejas la tarjeta. Y con Serie empiezas una serie cronometrada de diez disparos:'
+      : 'El cargador lleva cinco cartuchos: recarga con R. La tecla T pone una diana nueva. Con Q y E, o con la rueda del ratón, acercas o alejas la tarjeta. Y con Enter empiezas una serie cronometrada de diez disparos:')
+      + ' espera al pitido, y el tiempo se para en el último disparo. Ya puedes practicar.',
   },
 ];
 

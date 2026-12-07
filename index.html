@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Galería de precisión — 25 m</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/style.css">
@@ -14,10 +14,32 @@
   <!-- HUD -->
   <div id="hud" class="hidden">
     <div id="topbar"><span id="stagename"></span><span id="score"></span><span id="timer">LIBRE</span></div>
-    <div id="weaponbox"><div id="wname"></div><div id="wsub"></div><div id="ammo"></div></div>
+    <div id="weaponbox"><div id="wname"></div><div id="ammo"></div></div>
     <div id="keys">Enter: empezar/terminar serie · T: diana nueva · Q/E o rueda: acercar/alejar la tarjeta · R: recargar · Z/Clic der.: apuntar · WASD (apuntando): alinear miras · V: ver la diana · Esc: pausa</div>
     <div id="runmsg"></div>
     <div id="hitpop"></div>
+    <!-- Controles táctiles (solo en pantallas táctiles) -->
+    <div id="touch">
+      <div class="tbar">
+        <button data-act="Escape" aria-label="Pausa">❚❚</button>
+        <button data-act="Enter">Serie</button>
+        <button data-act="KeyT">Diana nueva</button>
+        <button data-act="KeyQ" aria-label="Acercar la tarjeta">− m</button>
+        <button data-act="KeyE" aria-label="Alejar la tarjeta">+ m</button>
+        <button data-act="KeyV" class="tview">Ver diana</button>
+      </div>
+      <div class="tpad" aria-label="Alinear las miras">
+        <button data-hold="KeyW" class="up">▲</button>
+        <button data-hold="KeyA" class="left">◀</button>
+        <button data-hold="KeyD" class="right">▶</button>
+        <button data-hold="KeyS" class="down">▼</button>
+      </div>
+      <div class="tright">
+        <button data-act="KeyR">Recargar</button>
+        <button data-act="KeyZ" class="tads">Encarar</button>
+        <button data-act="KeyF" class="tfire">Disparar</button>
+      </div>
+    </div>
     <div id="hint">Haz clic para capturar el ratón (o juega con flechas + F para disparar)</div>
   </div>
   <div id="toast"></div>
@@ -26,7 +48,7 @@
   <div id="menu" class="overlay">
     <div class="panel">
       <h1>PRECISIÓN <span>.22 LR · galería olímpica</span></h1>
-      <p class="muted">Pardini SP New · diana olímpica ISSF de 25 m · series de 10 disparos.</p>
+      <p class="muted">Pistola .22 LR · diana olímpica ISSF de 25 m · series de 10 disparos.</p>
       <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
       <h3>Opciones</h3>
       <div class="optrow"><span>Centrado del arma</span><div id="opt-hold" class="opts"></div></div>
@@ -34,6 +56,13 @@
       <div class="optrow"><span>Distancia de la tarjeta</span><div id="opt-dist" class="opts"></div></div>
       <p class="muted small">El tirador no se mueve del puesto: se acerca o se aleja la tarjeta. Al cambiar la distancia se pone una tarjeta nueva.</p>
       <h3>Controles</h3>
+      <ul class="touch-help">
+        <li><b>Arrastrar el dedo</b> por la pantalla: apuntar (más fino con el arma encarada).</li>
+        <li><b>Encarar</b>: sube o baja el arma. Con el arma encarada aparece la <b>cruceta</b> para alinear las miras.</li>
+        <li><b>Disparar</b> y <b>Recargar</b> (cargador de 5).</li>
+        <li><b>Serie</b>: empieza o termina una serie cronometrada. <b>Diana nueva</b>: tarjeta limpia.</li>
+        <li><b>− m / + m</b>: acercar o alejar la tarjeta. <b>Ver diana</b>: verla de cerca.</li>
+      </ul>
       <table class="keys">
         <tr><td>Ratón / Flechas</td><td>Apuntar</td></tr>
         <tr><td>Clic der. (mantener) / Z</td><td>Encarar las miras</td></tr>

@@ -5,7 +5,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 // recoil: salto del cañón (rad) · recover: velocidad de recuperación · spread: dispersión propia (mrad)
 // minInterval / reload: segundos · zoom: acercamiento al apuntar · holeR: radio del agujero (m)
 export const PISTOL = {
-  brand: 'Pardini', model: 'SP New (precisión olímpica)', caliber: '.22 LR', sightName: 'Miras abiertas (alza y guion)',
+  caliber: '.22 LR',
   capacity: 5, minInterval: 0.14, recoil: 0.008, recover: 0.95, spread: 0.35, reload: 1.8, zoom: 1.25, holeR: 0.0045, loud: 0.35,
   look: { slide: 0x2a2c30, frame: 0x2a2c30, grips: 0x5a3a22, slideLen: 0.245 },
 };

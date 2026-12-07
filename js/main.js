@@ -161,7 +161,7 @@ class App {
       <div class="big"><div><small>Tiempo</small><b>${r.time.toFixed(2)} s</b></div><div><small>Puntos</small><b>${r.points} / ${SERIES * 10}</b></div></div>
       ${isRecord ? `<p class="record">¡Nuevo récord personal a ${this.settings.distance} m!</p>` : prev ? `<p class="muted">Récord a ${this.settings.distance} m: ${prev.points} puntos en ${prev.time.toFixed(2)} s</p>` : ''}
       <div class="shots">${shots.map(s => `<span class="${s === 'M' ? 'zM' : s >= 9 ? 'zA' : s >= 7 ? 'zC' : 'zD'}">${s}</span>`).join('')}</div>
-      <p class="muted">${this.shooter.weapon.brand} ${this.shooter.weapon.model} · ${this.settings.distance} m · a ${HOLDS[this.settings.hold]} · ${r.shots} disparos${r.miss ? ` · ${r.miss} sin puntuar (−10 cada uno)` : ''}</p>`;
+      <p class="muted">${this.shooter.weapon.caliber} · ${this.settings.distance} m · a ${HOLDS[this.settings.hold]} · ${r.shots} disparos${r.miss ? ` · ${r.miss} sin puntuar (−10 cada uno)` : ''}</p>`;
   }
 
   // ---------------- Entrada ----------------
@@ -171,12 +171,14 @@ class App {
     $('menu').classList.add('hidden');
     $('results').classList.add('hidden');
     $('hud').classList.remove('hidden');
-    $('hint').classList.toggle('hidden', !!document.pointerLockElement);
-    this.renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
+    $('hint').classList.toggle('hidden', this.touch || !!document.pointerLockElement);
+    if (!this.touch) this.renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
+    this.syncTouch();
   }
   pause() {
     this.paused = true;
     this.keys.clear();
+    this.viewing = false;
     this.shooter.adsHold = false;
     $('hud').classList.add('hidden');
     $('menu').classList.remove('hidden');
@@ -199,7 +201,7 @@ class App {
       if (!this.locked && !this.paused) this.pause(); // Esc libera el ratón → pausa
     });
     canvas.addEventListener('mousedown', e => {
-      if (this.paused) return;
+      if (this.paused || this.touch) return;
       Audio.initAudio();
       if (!this.locked) { canvas.requestPointerLock?.()?.catch?.(() => {}); return; }
       if (this.viewing) return;
@@ -219,21 +221,82 @@ class App {
       this.keys.add(e.code);
       if (e.repeat) return;
       Audio.initAudio();
-      if (e.code === 'KeyV') { this.viewing = !this.viewing; sh.ads = false; return; }
-      if (e.code === 'Escape') { this.pause(); return; }
-      if (this.viewing) return;
-      switch (e.code) {
-        case 'KeyF': sh.fire(); break;
-        case 'KeyR': sh.startReload(); break;
-        case 'KeyZ': sh.ads = !sh.ads; break;
-        case 'Enter': sh.makeReady(); break;
-        case 'KeyQ': this.stepDistance(-1); break;
-        case 'KeyE': this.stepDistance(1); break;
-        case 'KeyT': sh.resetTarget(); this.toast('Diana nueva'); break;
-      }
+      this.act(e.code);
     });
     addEventListener('keyup', e => this.keys.delete(e.code));
     addEventListener('blur', () => this.keys.clear());
+    this.bindTouch();
+  }
+
+  // Acciones del tirador, por código de tecla (las usan el teclado y los botones táctiles)
+  act(code) {
+    const sh = this.shooter;
+    if (this.paused) return;
+    if (code === 'KeyV') { this.viewing = !this.viewing; sh.ads = false; this.syncTouch(); return; }
+    if (code === 'Escape') { this.pause(); return; }
+    if (this.viewing) return;
+    switch (code) {
+      case 'KeyF': sh.fire(); break;
+      case 'KeyR': sh.startReload(); break;
+      case 'KeyZ': sh.ads = !sh.ads; break;
+      case 'Enter': sh.makeReady(); break;
+      case 'KeyQ': this.stepDistance(-1); break;
+      case 'KeyE': this.stepDistance(1); break;
+      case 'KeyT': sh.resetTarget(); this.toast('Diana nueva'); break;
+    }
+    this.syncTouch();
+  }
+
+  // ---------------- Pantalla táctil ----------------
+  // Sin ratón ni teclado: arrastrar el dedo por la pantalla apunta y los botones hacen de teclas.
+  setTouch(on) {
+    this.touch = on;
+    document.body.classList.toggle('touch', on);
+    if (on) $('hint').classList.add('hidden');
+  }
+  syncTouch() {
+    $('touch').classList.toggle('aiming', this.shooter.ads && !this.viewing);
+    $('touch').classList.toggle('viewing', this.viewing);
+  }
+  bindTouch() {
+    const canvas = this.renderer.domElement;
+    const sh = this.shooter;
+    this.setTouch(matchMedia('(pointer: coarse)').matches);
+    addEventListener('touchstart', () => { if (!this.touch) this.setTouch(true); }, { passive: true });
+
+    // Arrastrar: apuntar. Con el arma encarada el movimiento es más fino.
+    let finger = null, lx = 0, ly = 0;
+    canvas.addEventListener('touchstart', e => {
+      e.preventDefault();
+      if (finger != null) return;
+      const t = e.changedTouches[0];
+      finger = t.identifier; lx = t.clientX; ly = t.clientY;
+    }, { passive: false });
+    canvas.addEventListener('touchmove', e => {
+      e.preventDefault();
+      for (const t of e.changedTouches) {
+        if (t.identifier !== finger) continue;
+        const k = sh.isAiming() ? 0.12 : 0.6;
+        if (!this.paused && !this.viewing) sh.look((t.clientX - lx) * k, (t.clientY - ly) * k);
+        lx = t.clientX; ly = t.clientY;
+      }
+    }, { passive: false });
+    const end = e => { for (const t of e.changedTouches) if (t.identifier === finger) finger = null; };
+    canvas.addEventListener('touchend', end);
+    canvas.addEventListener('touchcancel', end);
+
+    // Botones: data-act = acción de una pulsación · data-hold = tecla que se mantiene (cruceta de miras)
+    document.querySelectorAll('#touch [data-act]').forEach(b => b.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      Audio.initAudio();
+      this.act(b.dataset.act);
+    }));
+    document.querySelectorAll('#touch [data-hold]').forEach(b => {
+      const code = b.dataset.hold;
+      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); this.keys.add(code); });
+      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => this.keys.delete(code));
+    });
+    $('touch').addEventListener('contextmenu', e => e.preventDefault());
   }
 
   onResize() {

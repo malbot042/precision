@@ -2,7 +2,7 @@
 
 🎯 **Jugar online:** https://malbot042.github.io/precision/
 
-Copia reducida del stage **PRECISIÓN** de [Gun Shop](https://github.com/malbot042/gun-shop): solo la galería, la diana olímpica **ISSF de 25 m** y la pistola **Pardini SP New .22 LR**. Sin armería, editor, stages ni otros blancos.
+Copia reducida del stage **PRECISIÓN** de [Gun Shop](https://github.com/malbot042/gun-shop): solo la galería, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**. Sin armería, editor, stages ni otros blancos.
 
 Hecha con HTML + JavaScript + [three.js](https://threejs.org) (incluido en `vendor/`, sin dependencias externas ni build).
 
@@ -19,7 +19,7 @@ python3 -m http.server 9001
 
 - **Galería cerrada** de 17 × 35 × 2,5 m con el puesto de tiro marcado en el suelo.
 - **Diana**: tarjeta de 50 × 50 cm sobre estacas, con anillos 1–10 (negro hasta el 7). El agujero puntúa el anillo superior si toca su línea.
-- **Arma**: Pardini SP New .22 LR, cargador de 5, miras abiertas (alza en U y guion).
+- **Arma**: pistola de precisión .22 LR, cargador de 5, miras abiertas (alza en U y guion).
 - **Puntería**: al encarar, el arma se acerca para alinear alza y guion. La respiración mueve la mira cada vez más mientras se mantiene el encare, y cada disparo deja un salto de cañón y una pequeña desalineación de miras que se corrige con WASD.
 - **Centrado del arma** (opciones): a **pie de negro** (se alinean las miras y se apoya el círculo negro, entero, sobre la punta del guion; el disparo va al 10) o a **centro** (el disparo va donde apunta la punta del guion). El pie de negro se ajusta a la distancia elegida, así que sirve igual a 5 que a 25 m.
 - **Distancia de la tarjeta** (opciones): 1, 5, 10, 15, 20 o 25 m. El tirador no se mueve del puesto: se acerca o se aleja la tarjeta. Al cambiarla se pone una tarjeta nueva.
@@ -41,6 +41,8 @@ python3 -m http.server 9001
 | Q / E · rueda | Acercar / alejar la tarjeta |
 | V | Ver la diana de cerca |
 | Esc | Pausa |
+
+En **móvil o tablet** (pantalla táctil) no hay teclado ni ratón: se apunta arrastrando el dedo por la pantalla (más fino con el arma encarada) y hay botones para Encarar, Disparar, Recargar, Serie, Diana nueva, acercar/alejar la tarjeta y Ver diana. Con el arma encarada aparece una cruceta para alinear las miras.
 
 ## Estructura
 
