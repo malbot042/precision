@@ -4,6 +4,8 @@
 
 Copia reducida del stage **PRECISIÓN** de [Gun Shop](https://github.com/malbot042/gun-shop): solo la galería, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**. Sin armería, editor, stages ni otros blancos.
 
+![Puesto de tiro en escritorio: arma encarada, botonera a la izquierda y casillero arriba](docs/escritorio-tiro.jpg)
+
 Hecha con HTML + JavaScript + [three.js](https://threejs.org) (incluido en `vendor/`, sin dependencias externas ni build).
 
 ## Ejecutar
@@ -20,42 +22,62 @@ python3 -m http.server 9001
 - **Galería cerrada** de 17 × 35 × 2,5 m con el puesto de tiro marcado en el suelo.
 - **Diana**: tarjeta de 50 × 50 cm sobre estacas, con anillos 1–10 (negro hasta el 7). El agujero puntúa el anillo superior si toca su línea.
 - **Arma**: pistola de precisión .22 LR, cargador de 5, miras abiertas (alza en U y guion).
-- **Puntería**: al encarar, el arma se acerca para ver alza y guion, y las miras suben **desalineadas**: hay que centrar el guion en la ranura y enrasarlo con el alza (WASD, o el segundo dedo en móvil) antes de disparar. El disparo se va hacia donde se va el guion.
+- **Puntería**: al encarar, el arma se acerca para ver alza y guion, y las miras suben **desalineadas**: hay que centrar el guion en la ranura y enrasarlo con el alza (WASD, o el segundo dedo en móvil) antes de disparar. El disparo se va hacia donde se va el guion, y más allá: un desajuste pequeño ya baja la puntuación a cualquier distancia (a 10 m, el guion a media luz del centro es un 8 o un 9; tocando el lado de la ranura, un 6). Poner el guion sobre la diana no compensa unas miras mal alineadas.
 - **Respiración y cansancio**: la respiración mueve la mira cada vez más mientras se mantiene el encare. Pasados unos 6 s el brazo se cansa: el arma tiembla y las miras se desalinean solas. Cada disparo seguido sin bajar el arma también cansa y desalinea más las miras. Bajar el arma descansa (unos 3 s). Una barra bajo los cartuchos marca el cansancio.
 - **Centrado del arma** (opciones): a **pie de negro** (se alinean las miras y se apoya el círculo negro, entero, sobre la punta del guion; el disparo va al 10) o a **centro** (el disparo va donde apunta la punta del guion). El pie de negro se ajusta a la distancia elegida, así que sirve igual a 5 que a 25 m.
 - **Distancia de la tarjeta** (opciones): 1, 5, 10, 15, 20 o 25 m. El tirador no se mueve del puesto: se acerca o se aleja la tarjeta. Al cambiarla se pone una tarjeta nueva.
 - **Menú inicial**: al abrir la aplicación se ajustan las opciones y se elige entre **1. Practicar** y **2. Ver el tutorial**.
-- **Tutorial**: 10 pasos con texto y voz opcional (síntesis de voz del navegador, en español), con Anterior / Siguiente (o flechas ← →) y Salir (Esc). En cada paso el arma se coloca sola para mostrar lo que se explica: encarar, miras alineadas y desalineadas, cómo alinearlas, dónde apuntar según el centrado elegido, la respiración, el disparo y la revisión de la diana.
-- **Serie cronometrada**: Enter → «Atención»… «¡Ya!» (con pitido) → 10 disparos → «¡Alto!», «Descarguen» y el resultado. Las órdenes se muestran en pantalla y, con la voz activada en las opciones, también se oyen. El tiempo se para en el último. Cuentan los 10 mejores impactos y cada disparo que falte resta 10. Se guarda un récord por distancia en el navegador.
+- **Casillero**: bajo el marcador se apunta una casilla por disparo, en orden, con su valor (anillos 1–10; 0 en la cartulina sin puntuar; ✕ fuera de la tarjeta), junto al número de disparos y el total. **Diana nueva** (T) pone una tarjeta limpia y deja el casillero a cero. No hay series ni cronómetro: es práctica libre.
+- **Tutorial**: 10 pasos con texto y voz opcional (síntesis de voz del navegador, en español), con Anterior / Siguiente (o flechas ← →) y Salir (Esc). En cada paso el arma se coloca sola para mostrar lo que se explica y se iluminan en la botonera los botones de los que se habla: encarar, miras alineadas y desalineadas, cómo alinearlas, dónde apuntar según el centrado elegido, la respiración y el cansancio, el disparo, la revisión de la diana y el casillero.
 
-## Controles
+## Escritorio
 
-| | |
+A la izquierda hay una **botonera** de iconos, cada uno con su tecla; abajo, una leyenda con los controles del ratón y del teclado. Con el ratón capturado se juega con ratón y teclas; los botones se pueden pulsar cuando el ratón está libre.
+
+| Botón | Tecla / ratón | Acción |
+|---|---|---|
+| Pausa | Esc | Vuelve al menú |
+| Diana nueva | T | Tarjeta limpia y casillero a cero |
+| Ojo | V | Ver la diana de cerca |
+| Flecha abajo / arriba | Q / E · rueda | Acercar / alejar la tarjeta |
+| Cargador | R | Recargar (cargador de 5) |
+| Miras | Clic der. (mantener) / Z | Encarar las miras |
+| — | Ratón / flechas | Apuntar |
+| — | WASD (apuntando) | Alinear las miras (alza/deriva) |
+| — | Clic izq. / F | Disparar |
+
+| Menú y opciones | Ver la diana |
 |---|---|
-| Ratón / flechas | Apuntar |
-| Clic der. (mantener) / Z | Encarar las miras |
-| WASD (apuntando) | Alinear las miras (alza/deriva) |
-| Clic izq. / F | Disparar |
-| R | Recargar |
-| Enter | Empezar / terminar una serie |
-| T | Diana nueva (práctica) |
-| Q / E · rueda | Acercar / alejar la tarjeta |
-| V | Ver la diana de cerca |
-| Esc | Pausa |
+| ![Menú inicial con las opciones](docs/escritorio-menu.jpg) | ![Diana de cerca con los impactos y el casillero](docs/escritorio-diana.jpg) |
 
-En **móvil o tablet** (pantalla táctil) no hay teclado ni ratón: con el arma encarada, un dedo arrastrando mueve el arma, un segundo dedo arrastrando (sin levantar el primero) alinea alza y guion, y un toque corto de un tercer dedo dispara. Abajo solo queda el botón de disparo; el resto son botones de icono en una barra superior: pausa, serie, diana nueva, ver la diana, acercar/alejar la tarjeta, recargar y encarar.
+![Tutorial en escritorio: paso de las miras desalineadas](docs/escritorio-tutorial.jpg)
+
+## Móvil y tablet
+
+En pantalla táctil no hay teclado ni ratón. La misma botonera queda en vertical a la izquierda (pausa, diana nueva, ver la diana, acercar, alejar, recargar y encarar) y abajo a la derecha está el botón rojo de disparo. El resto se hace con gestos sobre la pantalla:
+
+| Gesto | Acción |
+|---|---|
+| Un dedo, arrastrar | Mueve el arma (más fino con el arma encarada) |
+| Segundo dedo, arrastrar (sin levantar el primero) | Alinea alza y guion |
+| Tercer dedo, toque corto · botón rojo | Dispara |
+
+| Puesto de tiro | Ver la diana | Menú |
+|---|---|---|
+| ![Móvil: arma encarada, botonera y botón de disparo](docs/movil-tiro.jpg) | ![Móvil: diana de cerca](docs/movil-diana.jpg) | ![Móvil: menú y opciones](docs/movil-menu.jpg) |
 
 ## Estructura
 
 ```
 index.html        UI y HUD
 css/style.css
-js/main.js        app, render, entrada, HUD y resultados
-js/shooter.js     tirador: puntería, disparo, retroceso, recarga y serie
+js/main.js        app, render, entrada, HUD y casillero
+js/shooter.js     tirador: puntería, disparo, retroceso y recarga
 js/tutorial.js    tutorial guiado (pasos, voz y posturas de demostración)
 js/weapon.js      datos de la pistola y su modelo 3D
 js/target.js      diana de precisión: textura, anillos e impactos
 js/range.js       galería de tiro
 js/audio.js       sonido sintetizado (WebAudio)
+docs/             capturas de pantalla del README
 vendor/           three.js r187 + addons RoomEnvironment y RoundedBoxGeometry (MIT)
 ```

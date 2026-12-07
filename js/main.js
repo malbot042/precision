@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildRange } from './range.js';
 import { createTarget, CARD } from './target.js';
-import { Shooter, SERIES } from './shooter.js';
+import { Shooter } from './shooter.js';
 import { Tutorial } from './tutorial.js';
 import * as Audio from './audio.js';
 
@@ -12,7 +12,6 @@ const DISTANCES = [1, 5, 10, 15, 20, 25]; // distancias a las que se puede coloc
 const HOLDS = { six: 'pie de negro', center: 'centro' };
 const CENTER_HEIGHT = 1.6;                    // altura del centro de la diana (m)
 const CARD_HEIGHT = CENTER_HEIGHT - CARD.h / 2; // altura del borde inferior de la tarjeta (m)
-const RECORD_KEY = 'precision.records';
 const SETTINGS_KEY = 'precision.settings';
 const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
@@ -23,7 +22,7 @@ class App {
     this.locked = false;
     this.viewing = false; // vista de cerca de la diana
     this.last = null;     // valor del último disparo
-    this.records = load(RECORD_KEY, {}); // récord por distancia
+    this.shots = [];      // casillero: valor de cada disparo desde la última diana nueva (null = fuera de la tarjeta)
     this.settings = Object.assign({ distance: 25, hold: 'six', voice: true }, load(SETTINGS_KEY, {}));
     if (!DISTANCES.includes(this.settings.distance)) this.settings.distance = 25;
     if (!HOLDS[this.settings.hold]) this.settings.hold = 'six';
@@ -91,15 +90,18 @@ class App {
     this.targetGroup.position.z = -d;
     this.targetGroup.updateMatrixWorld(true);
     this.placeViewCam();
-    this.shooter.resetTarget(); // tarjeta nueva; cancela la serie en curso
+    this.shooter.resetTarget(); // tarjeta nueva y casillero a cero
     this.optionsChanged();
   }
   // Cámara de «ver la diana»: a la distancia justa para que la tarjeta quepa entera, también en vertical
   placeViewCam() {
     const t = Math.tan(THREE.MathUtils.degToRad(this.viewCam.fov / 2));
-    const back = (CARD.w / 2 + 0.04) / (t * Math.min(1, this.viewCam.aspect));
-    this.viewCam.position.set(0, this.cardCenterY, -this.settings.distance + back);
-    this.viewCam.lookAt(0, this.cardCenterY, -this.settings.distance);
+    // en apaisado la tarjeta ocupa el alto: se deja sitio arriba para el marcador y el casillero
+    const wide = this.viewCam.aspect >= 1;
+    const back = (CARD.w / 2 + 0.04) / (t * (wide ? 0.85 : this.viewCam.aspect));
+    const y = this.cardCenterY + (wide ? 0.11 * back * t : 0);
+    this.viewCam.position.set(0, y, -this.settings.distance + back);
+    this.viewCam.lookAt(0, y, -this.settings.distance);
   }
   stepDistance(dir) {
     const i = DISTANCES.indexOf(this.settings.distance) + dir;
@@ -137,53 +139,27 @@ class App {
     clearTimeout(this.toastT);
     this.toastT = setTimeout(() => el.classList.remove('on'), 1400);
   }
-  // Orden de galería: en pantalla y, si la voz está activada, hablada
-  command(text) { this.setRunMsg(text); this.say(text); }
-  say(text) {
-    if (!('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    if (!this.settings.voice) return;
-    const u = new SpeechSynthesisUtterance(text.replace(/[¡!«»]/g, ''));
-    u.lang = 'es-ES';
-    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('es'));
-    if (voice) u.voice = voice;
-    speechSynthesis.speak(u);
-  }
-  setRunMsg(msg) { $('runmsg').textContent = msg; $('runmsg').classList.toggle('on', !!msg); }
-
   // Tras cada disparo. ring: null (fuera de la tarjeta), 0 (en la cartulina, sin puntuar) o 1-10.
   shotFired(ring) {
     this.last = ring;
+    this.shots.push(ring);
     if (ring == null) return;
     const el = $('hitpop');
     el.innerHTML = `<span class="${ring >= 9 ? 'zA' : ring >= 7 ? 'zC' : ring >= 1 ? 'zD' : 'zH'}">${ring}</span>`;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   }
 
+  // Marcador y casillero: una casilla por disparo, en el orden en que se han hecho
   updateScore() {
-    const hits = this.target.hits;
-    const total = hits.reduce((s, v) => s + v, 0);
-    $('score').innerHTML = `Impactos <b>${hits.length}</b> · Total <b>${total}</b> · Último <b>${this.last ?? '—'}</b>`;
-  }
-
-  showResults(r) {
-    if (document.pointerLockElement) document.exitPointerLock();
-    this.paused = true;
-    $('hud').classList.add('hidden');
-    $('menu').classList.add('hidden');
-    $('results').classList.remove('hidden');
-    const prev = this.records[this.settings.distance];
-    const isRecord = r.points > 0 && (!prev || r.points > prev.points || (r.points === prev.points && r.time < prev.time));
-    if (isRecord) {
-      this.records[this.settings.distance] = { points: r.points, time: r.time };
-      save(RECORD_KEY, this.records);
-    }
-    const shots = [...r.best.map(String), ...Array(r.miss).fill('M')];
-    $('res-body').innerHTML = `
-      <div class="big"><div><small>Tiempo</small><b>${r.time.toFixed(2)} s</b></div><div><small>Puntos</small><b>${r.points} / ${SERIES * 10}</b></div></div>
-      ${isRecord ? `<p class="record">¡Nuevo récord personal a ${this.settings.distance} m!</p>` : prev ? `<p class="muted">Récord a ${this.settings.distance} m: ${prev.points} puntos en ${prev.time.toFixed(2)} s</p>` : ''}
-      <div class="shots">${shots.map(s => `<span class="${s === 'M' ? 'zM' : s >= 9 ? 'zA' : s >= 7 ? 'zC' : 'zD'}">${s}</span>`).join('')}</div>
-      <p class="muted">${this.shooter.weapon.caliber} · ${this.settings.distance} m · a ${HOLDS[this.settings.hold]} · ${r.shots} disparos${r.miss ? ` · ${r.miss} sin puntuar (−10 cada uno)` : ''}</p>`;
+    const shots = this.shots;
+    const total = shots.reduce((s, v) => s + (v || 0), 0);
+    $('score').innerHTML = `Disparos <b>${shots.length}</b> · Total <b>${total}</b> · Último <b>${shots.length ? this.last ?? '✕' : '—'}</b>`;
+    const MAX = 40; // casillas visibles; las anteriores se resumen en «+n»
+    const cls = v => v == null ? 'zM' : v >= 9 ? 'zA' : v >= 7 ? 'zC' : v >= 1 ? 'zD' : 'zH';
+    const el = $('tally');
+    el.innerHTML = (shots.length > MAX ? `<span class="more">+${shots.length - MAX}</span>` : '')
+      + shots.slice(-MAX).map(v => `<span class="${cls(v)}">${v ?? '✕'}</span>`).join('');
+    el.classList.toggle('hidden', !shots.length);
   }
 
   // ---------------- Entrada ----------------
@@ -191,7 +167,6 @@ class App {
     Audio.initAudio();
     this.paused = false;
     $('menu').classList.add('hidden');
-    $('results').classList.add('hidden');
     $('hud').classList.remove('hidden');
     $('hint').classList.toggle('hidden', this.touch || !!document.pointerLockElement);
     if (!this.touch) this.renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
@@ -213,8 +188,6 @@ class App {
     this.paused = true;
     $('btn-play').onclick = () => this.play();
     $('btn-tutorial').onclick = () => this.tutorial.start();
-    $('res-close').onclick = () => this.play();
-    $('res-again').onclick = () => { this.play(); sh.makeReady(); };
 
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('pointerlockchange', () => {
@@ -261,10 +234,9 @@ class App {
       case 'KeyF': sh.fire(); break;
       case 'KeyR': sh.startReload(); break;
       case 'KeyZ': sh.ads = !sh.ads; break;
-      case 'Enter': sh.makeReady(); break;
       case 'KeyQ': this.stepDistance(-1); break;
       case 'KeyE': this.stepDistance(1); break;
-      case 'KeyT': sh.resetTarget(); this.toast('Diana nueva'); break;
+      case 'KeyT': sh.resetTarget(); this.toast('Diana nueva: casillero a cero'); break;
     }
     this.syncTouch();
   }
@@ -279,6 +251,7 @@ class App {
   syncTouch() {
     $('touch').classList.toggle('aiming', this.shooter.ads && !this.viewing);
     $('touch').classList.toggle('viewing', this.viewing);
+    $('hud').classList.toggle('viewing', this.viewing); // de cerca se quita la leyenda de teclas
   }
   bindTouch() {
     const canvas = this.renderer.domElement;
@@ -310,7 +283,7 @@ class App {
           const k = sh.isAiming() ? 0.12 : 0.6;
           sh.look(dx * k, dy * k);
         } else if (f.role === 1 && sh.isAiming()) {
-          sh.adjustSights(dx * 0.00002, -dy * 0.00002);
+          sh.adjustSights(dx * 0.00001, -dy * 0.00001);
         }
       }
     }, { passive: false });

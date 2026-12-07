@@ -10,15 +10,17 @@ const $ = id => document.getElementById(id);
 //   ads: arma encarada · aim: 'wall' (pared del fondo, junto a la diana), 'hold' (punto de puntería
 //   según el centrado elegido) o nada (al frente) · adj: desalineación de miras [x, y] · align: la
 //   corrige sola al cabo de un momento · breath: respiración al máximo · fire: dispara · view: diana de cerca
+//   hl: botones de la botonera (por su data-act) que se iluminan durante el paso
 const STEPS = [
   {
     title: 'El puesto de tiro',
-    text: app => `Estás en el puesto de tiro de una galería olímpica, con una pistola de precisión del .22 y la diana a ${app.settings.distance} metros. No puedes moverte del puesto: lo único que cambia es la distancia de la tarjeta. ${app.touch ? 'Arrastrando el dedo por la pantalla' : 'Con el ratón, o con las flechas,'} mueves el arma para apuntar.`,
+    text: app => `Estás en el puesto de tiro de una galería olímpica, con una pistola de precisión del .22 y la diana a ${app.settings.distance} metros. No puedes moverte del puesto: lo único que cambia es la distancia de la tarjeta. ${app.touch ? 'Arrastrando el dedo por la pantalla' : 'Con el ratón, o con las flechas,'} mueves el arma para apuntar. A la izquierda tienes la barra de botones${app.touch ? ', y abajo a la derecha el botón rojo de disparo' : ': cada uno lleva escrita su tecla, y abajo hay una leyenda con los controles del ratón y del teclado'}. Los botones que se van explicando se iluminan.`,
+    hl: ['Escape', 'KeyT', 'KeyV', 'KeyQ', 'KeyE', 'KeyR', 'KeyZ', 'KeyF'],
   },
   {
     title: 'Encarar el arma',
-    text: app => (app.touch ? 'Toca el botón de las miras, el último de la barra de arriba,' : 'Mantén pulsado el botón derecho del ratón, o pulsa la tecla Z,') + ' para encarar: el arma sube a la altura de los ojos y ves las miras. Sin encarar, el disparo sale muy disperso; para ser preciso hay que disparar siempre con el arma encarada.',
-    ads: true, aim: 'wall',
+    text: app => (app.touch ? 'Toca el botón de las miras, el último de la barra de la izquierda,' : 'Mantén pulsado el botón derecho del ratón, o pulsa la tecla Z, que es el botón de las miras, el último de la barra,') + ' para encarar: el arma sube a la altura de los ojos y ves las miras. Sin encarar, el disparo sale muy disperso; para ser preciso hay que disparar siempre con el arma encarada.',
+    ads: true, aim: 'wall', hl: ['KeyZ'],
   },
   {
     title: 'Las miras: alza y guion',
@@ -27,13 +29,13 @@ const STEPS = [
   },
   {
     title: 'Miras desalineadas',
-    text: () => 'Cada vez que encaras, las miras suben desalineadas, como ahora: el guion está corrido a la derecha de la ranura y más bajo que el alza. El disparo se va hacia donde se va el guion: a la derecha y bajo. Y el error crece con la distancia: un desvío que apenas se nota en las miras saca el impacto del negro a 25 metros.',
-    ads: true, aim: 'wall', adj: [0.0009, -0.0007],
+    text: () => 'Cada vez que encaras, las miras suben desalineadas, como ahora: el guion está corrido a la derecha de la ranura y más bajo que el alza. El disparo se va hacia donde se va el guion: a la derecha y bajo. Un desvío pequeño en las miras ya baja la puntuación, y cuanto más lejos está la diana, más: a 25 metros, uno que apenas se nota saca el impacto del diez.',
+    ads: true, aim: 'wall', adj: [0.0007, -0.0006],
   },
   {
     title: 'Alinear las miras',
     text: app => (app.touch ? 'Con el arma encarada, y sin levantar el dedo con el que apuntas, apoya un segundo dedo y arrástralo: el guion se mueve hacia donde arrastras.' : 'Con el arma encarada, las teclas W, A, S y D mueven el guion: W lo sube, S lo baja, A lo lleva a la izquierda y D a la derecha.') + ' Hazlo poco a poco hasta ver otra vez el guion centrado en la ranura y enrasado con el alza. Fíjate en cómo se corrige. Alinea siempre las miras antes de llevarlas a la diana.',
-    ads: true, aim: 'wall', adj: [0.0009, -0.0007], align: true,
+    ads: true, aim: 'wall', adj: [0.0007, -0.0006], align: true,
   },
   {
     title: 'Dónde apuntar',
@@ -49,20 +51,21 @@ const STEPS = [
   },
   {
     title: 'El disparo',
-    text: app => `Con las miras alineadas y en su sitio, dispara con ${app.touch ? 'el botón rojo de abajo, o con un toque corto de un tercer dedo' : 'el botón izquierdo del ratón o con la tecla F'}. El salto del cañón mueve el arma y desalinea las miras: antes del siguiente disparo, vuelve a alinearlas con ${app.touch ? 'el segundo dedo' : 'W, A, S y D'}. Cada disparo seguido sin bajar el arma cansa, y cansado todo cuesta más: baja el arma entre disparos para descansar.`,
-    ads: true, aim: 'hold', fire: true,
+    text: app => `Con las miras alineadas y en su sitio, dispara con ${app.touch ? 'el botón rojo de abajo a la derecha, o con un toque corto de un tercer dedo' : 'el botón izquierdo del ratón o con la tecla F'}. El salto del cañón mueve el arma y desalinea las miras: antes del siguiente disparo, vuelve a alinearlas con ${app.touch ? 'el segundo dedo' : 'W, A, S y D'}. Cada disparo seguido sin bajar el arma cansa, y cansado todo cuesta más: baja el arma entre disparos para descansar.`,
+    ads: true, aim: 'hold', fire: true, hl: ['KeyF'],
   },
   {
     title: 'Ver la diana',
-    text: app => (app.touch ? 'Toca el botón del ojo para ver la diana de cerca y comprobar tus impactos, y otra vez para volver al puesto.' : 'Pulsa V para ver la diana de cerca y comprobar tus impactos, y V otra vez para volver al puesto.') + ' Los anillos valen de uno a diez, y si el agujero toca la línea de un anillo cuenta el de más valor. Arriba ves siempre el número de impactos, el total y el valor del último disparo.',
-    view: true,
+    text: app => (app.touch ? 'Toca el botón del ojo para ver la diana de cerca y comprobar tus impactos, y otra vez para volver al puesto.' : 'Pulsa V, el botón del ojo, para ver la diana de cerca y comprobar tus impactos, y V otra vez para volver al puesto.') + ' Los anillos valen de uno a diez, y si el agujero toca la línea de un anillo cuenta el de más valor. Arriba tienes el casillero: una casilla con el valor de cada disparo, en orden, junto al número de disparos y el total. Una equis es un disparo fuera de la tarjeta.',
+    view: true, hl: ['KeyV'],
   },
   {
-    title: 'Cargador, series y distancia',
+    title: 'Cargador, diana nueva y distancia',
     text: app => (app.touch
-      ? 'El cargador lleva cinco cartuchos: recarga con el botón del cargador. El botón de la flecha circular pone una diana nueva. Con las dos flechas acercas o alejas la tarjeta. Y con el cronómetro empiezas una serie cronometrada de diez disparos:'
-      : 'El cargador lleva cinco cartuchos: recarga con R. La tecla T pone una diana nueva. Con Q y E, o con la rueda del ratón, acercas o alejas la tarjeta. Y con Enter empiezas una serie cronometrada de diez disparos:')
-      + ' a la orden de «Atención» prepárate, y dispara cuando oigas «Ya». El tiempo se para en el último disparo, y la serie termina con «Alto, descarguen». Ya puedes practicar.',
+      ? 'El cargador lleva cinco cartuchos: recarga con el botón del cargador. El botón de la flecha circular pone una diana nueva y deja el casillero a cero. Con las dos flechas acercas o alejas la tarjeta. Y el primer botón hace una pausa y vuelve al menú.'
+      : 'El cargador lleva cinco cartuchos: recarga con R, el botón del cargador. T, la flecha circular, pone una diana nueva y deja el casillero a cero. Con Q y E, las dos flechas, o con la rueda del ratón, acercas o alejas la tarjeta. Y Escape, el primer botón, hace una pausa y vuelve al menú.')
+      + ' Ya puedes practicar.',
+    hl: ['KeyR', 'KeyT', 'KeyQ', 'KeyE', 'Escape'],
   },
 ];
 
@@ -113,6 +116,8 @@ export class Tutorial {
     s.resetTarget();
     $('tutorial').classList.add('hidden');
     document.body.classList.remove('in-tutorial');
+    document.querySelectorAll('#touch button.hl').forEach(b => b.classList.remove('hl'));
+    app.syncTouch();
     if (practice) app.play();
     else { $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); }
   }
@@ -137,6 +142,9 @@ export class Tutorial {
     s.sightAdj.x = step.adj ? step.adj[0] : 0;
     s.sightAdj.y = step.adj ? step.adj[1] : 0;
     s.updateHUD();
+    app.syncTouch();
+    // ilumina en la botonera los botones de los que habla el paso
+    document.querySelectorAll('#touch button').forEach(b => b.classList.toggle('hl', !!step.hl?.includes(b.dataset.act)));
     this.speak();
   }
 
