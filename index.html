@@ -11,10 +11,21 @@
 <body>
   <div id="game"></div>
 
-  <!-- HUD -->
+  <!-- HUD: tablero, cartuchos, leyenda de teclas, botonera y avisos. Visible en práctica y tutorial -->
   <div id="hud" class="hidden">
-    <div id="top"><div id="topbar"><span id="stagename"></span><span id="score"></span></div><div id="tally" class="shots hidden" title="Casillero: valor de cada disparo"></div></div>
+    <!-- Tablero: distancia, disparos, último y total, y debajo el casillero en filas de 10 -->
+    <div id="board">
+      <div class="stats">
+        <div><small id="b-hold"></small><b id="b-dist"></b></div>
+        <div><small>Disparos</small><b id="b-shots">0</b></div>
+        <div><small>Último</small><b id="b-last">–</b></div>
+        <div class="total"><small>Total</small><b id="b-total">0</b></div>
+      </div>
+      <div id="tally" title="Casillero: valor de cada disparo, en filas de 10 con su suma"></div>
+    </div>
+    <!-- Calibre, cartuchos y barra de cansancio -->
     <div id="weaponbox"><div id="wname"></div><div id="ammo"></div><div class="fatigue" title="Cansancio"><i id="fatigue"></i></div></div>
+    <!-- Leyenda de ratón y teclado (solo escritorio ancho) -->
     <div id="keys">
       <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><kbd>Clic izq.</kbd><kbd>F</kbd> Disparar</span>
       <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3.2" fill="currentColor" stroke="none"/><path d="M3 21V12h5.5v5h7v-5H21v9z" fill="currentColor" stroke="none"/><rect x="10.9" y="9.5" width="2.2" height="7.5" fill="currentColor" stroke="none"/></svg><kbd>Clic der.</kbd><kbd>Z</kbd> Encarar</span>
@@ -22,8 +33,9 @@
       <span><kbd>Ratón</kbd><kbd>← ↑ ↓ →</kbd> Apuntar</span>
       <span><kbd>Rueda</kbd> Distancia</span>
     </div>
-    <div id="hitpop"></div>
-    <!-- Controles táctiles (solo en pantallas táctiles) -->
+    <div id="hitpop"></div><!-- valor del disparo, junto a las miras -->
+    <!-- Botonera: cada botón lanza App.act(data-act). En escritorio lleva la tecla (kbd) y no se ve el de disparo;
+         en táctil se ocultan las teclas. El tutorial ilumina los botones con la clase .hl -->
     <div id="touch">
       <div class="tbar">
         <button data-act="Escape" aria-label="Menú" title="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg><kbd>Esc</kbd></button>
@@ -42,7 +54,7 @@
   </div>
   <div id="toast"></div>
 
-  <!-- Inicio / pausa -->
+  <!-- Menú: inicio y pausa (Esc lo abre y lo cierra) -->
   <div id="menu" class="overlay">
     <div class="panel">
       <h1>PRECISIÓN <span>.22 LR · galería olímpica</span></h1>
@@ -56,7 +68,7 @@
     </div>
   </div>
 
-  <!-- Tutorial -->
+  <!-- Tutorial: panel de texto; el contenido lo pone js/tutorial.js -->
   <div id="tutorial" class="hidden">
     <div class="thead">
       <span id="tut-step"></span>

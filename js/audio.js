@@ -3,6 +3,8 @@ let ctx = null;
 let master = null;
 let noiseBuf = null;
 
+// Crea el contexto de audio (o lo reanuda). Hay que llamarlo desde un gesto del usuario: los
+// navegadores no dejan sonar nada antes. Prepara también 1,5 s de ruido blanco para los efectos.
 export function initAudio() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -15,6 +17,7 @@ export function initAudio() {
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
 
+// Ráfaga de ruido filtrado con envolvente (golpes, cuerpo del disparo, chasquidos)
 function noise(start, dur, { freq = 3000, q = 0.7, type = 'lowpass', gain = 1, attack = 0.001 }) {
   const src = ctx.createBufferSource();
   src.buffer = noiseBuf;
@@ -29,6 +32,7 @@ function noise(start, dur, { freq = 3000, q = 0.7, type = 'lowpass', gain = 1, a
   src.stop(start + dur + 0.05);
 }
 
+// Tono con envolvente y, si se da endFreq, barrido de frecuencia
 function tone(start, freq, dur, { type = 'sine', gain = 0.3, attack = 0.002, endFreq = null }) {
   const o = ctx.createOscillator();
   o.type = type;
@@ -54,16 +58,13 @@ export function gunshot(loud = 1) {
   noise(t + 0.09, 0.6, { freq: base * 0.4, gain: 0.18 * loud, attack: 0.02 }); // eco de la galería
 }
 
-export function timerBeep() {
-  if (!ctx) return;
-  tone(ctx.currentTime, 3100, 0.45, { type: 'square', gain: 0.18, attack: 0.005 });
-}
-
+// Percutor en vacío (cargador sin cartuchos)
 export function dryClick() {
   if (!ctx) return;
   noise(ctx.currentTime, 0.03, { freq: 5000, type: 'bandpass', q: 4, gain: 0.4 });
 }
 
+// Recarga: stage 0 al sacar el cargador, 1 al terminar
 export function reloadSound(stage = 0) {
   if (!ctx) return;
   const t = ctx.currentTime;

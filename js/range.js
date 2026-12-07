@@ -1,9 +1,10 @@
 // Galería de tiro cerrada: suelo, techo, paredes, iluminación y puesto de tiro.
 import * as THREE from 'three';
 
-// Dimensiones interiores (m). El tirador está en z = 0 mirando hacia -z; la diana, a 25 m.
+// Dimensiones interiores (m). El tirador está en z = 0 mirando hacia -z; la diana se coloca entre 1 y 25 m (z = -1 … -25).
 export const GALLERY = { width: 17, height: 2.5, backZ: 5, frontZ: -30, floorColor: '#b5aa96', wallColor: '#d8d2c8', backColor: '#cfc8bc' };
 
+// Textura a partir de un canvas dibujado por draw(ctx, w, h), repetible
 function canvasTex(w, h, draw, repeat) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
@@ -36,7 +37,8 @@ function uniformTex(hex, repeatX = 6, repeatY = 6) {
   }, [repeatX, repeatY]);
 }
 
-// Construye la galería y la añade a la escena. Devuelve { group, shootables }.
+// Construye la galería y la añade a la escena. Devuelve { group, shootables }: shootables son las mallas
+// contra las que se traza el disparo (userData.hit.kind = 'hard' levanta polvo).
 export function buildRange(scene, gal = GALLERY) {
   const g = new THREE.Group();
   const shootables = [];

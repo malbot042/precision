@@ -1,4 +1,10 @@
-// Galería de precisión 25 m — punto de entrada: render, entrada y HUD.
+// Galería de precisión 25 m — punto de entrada: render, opciones, entrada (ratón, teclado y táctil) y HUD.
+//
+// Estados de la aplicación:
+//   - menú (paused = true): se ven las opciones; Esc o «Practicar» pasan a la práctica.
+//   - práctica (paused = false): el tirador responde a la entrada; `viewing` muestra la diana de cerca.
+//   - tutorial (tutorial.active): la entrada queda bloqueada y el tutorial mueve el arma.
+// Todas las acciones del tirador pasan por act(código de tecla), que comparten teclado y botonera.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildRange } from './range.js';
@@ -13,6 +19,7 @@ const HOLDS = { six: 'pie de negro', center: 'centro' };
 const CENTER_HEIGHT = 1.6;                    // altura del centro de la diana (m)
 const CARD_HEIGHT = CENTER_HEIGHT - CARD.h / 2; // altura del borde inferior de la tarjeta (m)
 const SETTINGS_KEY = 'precision.settings';
+// localStorage con tolerancia a fallos (modo privado, cuota…)
 const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
 
@@ -103,18 +110,22 @@ class App {
     this.viewCam.position.set(0, y, -this.settings.distance + back);
     this.viewCam.lookAt(0, y, -this.settings.distance);
   }
+  // Acerca (-1) o aleja (+1) la tarjeta un paso de DISTANCES
   stepDistance(dir) {
     const i = DISTANCES.indexOf(this.settings.distance) + dir;
     if (i < 0 || i >= DISTANCES.length) return;
     this.setDistance(DISTANCES[i]);
     this.toast(`Tarjeta a ${DISTANCES[i]} m`);
   }
+  // Centrado del arma ('six' = pie de negro, 'center') y voz del tutorial
   setHold(h) { this.settings.hold = h; this.optionsChanged(); }
   setVoice(on) { this.settings.voice = on; if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); this.optionsChanged(); }
+  // Guarda las opciones y las refleja en el tablero y en los botones del menú
   optionsChanged() {
     save(SETTINGS_KEY, this.settings);
     const { distance, hold } = this.settings;
-    $('stagename').textContent = `Precisión ${distance} m · ${HOLDS[hold]}`;
+    $('b-dist').textContent = `${distance} m`;
+    $('b-hold').textContent = `A ${HOLDS[hold]}`;
     document.querySelectorAll('#opt-dist button').forEach(b => b.classList.toggle('active', +b.dataset.d === distance));
     document.querySelectorAll('#opt-hold button').forEach(b => b.classList.toggle('active', b.dataset.h === hold));
     document.querySelectorAll('#opt-voice button').forEach(b => b.classList.toggle('active', (b.dataset.v === '1') === !!this.settings.voice));
@@ -123,6 +134,7 @@ class App {
       ? 'Apoya el círculo negro, entero, sobre la punta del guion.'
       : 'Lleva la punta del guion al centro de la diana.';
   }
+  // Crea los botones de opciones del menú
   bindOptions() {
     $('opt-dist').innerHTML = DISTANCES.map(d => `<button data-d="${d}">${d} m</button>`).join('');
     $('opt-hold').innerHTML = Object.entries(HOLDS).map(([k, v]) => `<button data-h="${k}">A ${v}</button>`).join('');
@@ -132,6 +144,7 @@ class App {
   }
 
   // ---------------- HUD ----------------
+  // Aviso breve bajo el tablero
   toast(msg) {
     const el = $('toast');
     el.textContent = msg;
@@ -149,20 +162,28 @@ class App {
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   }
 
-  // Marcador y casillero: una casilla por disparo, en el orden en que se han hecho
+  // Tablero: disparos, último y total, y el casillero en filas de 10 disparos con la suma de cada fila.
+  // Se ven la fila en curso y la anterior (en móvil vertical, solo la fila en curso).
   updateScore() {
     const shots = this.shots;
-    const total = shots.reduce((s, v) => s + (v || 0), 0);
-    $('score').innerHTML = `Disparos <b>${shots.length}</b> · Total <b>${total}</b> · Último <b>${shots.length ? this.last ?? '✕' : '—'}</b>`;
-    const MAX = 40; // casillas visibles; las anteriores se resumen en «+n»
     const cls = v => v == null ? 'zM' : v >= 9 ? 'zA' : v >= 7 ? 'zC' : v >= 1 ? 'zD' : 'zH';
-    const el = $('tally');
-    el.innerHTML = (shots.length > MAX ? `<span class="more">+${shots.length - MAX}</span>` : '')
-      + shots.slice(-MAX).map(v => `<span class="${cls(v)}">${v ?? '✕'}</span>`).join('');
-    el.classList.toggle('hidden', !shots.length);
+    const sum = a => a.reduce((s, v) => s + (v || 0), 0);
+    $('b-shots').textContent = shots.length;
+    $('b-total').textContent = sum(shots);
+    const last = $('b-last');
+    last.textContent = shots.length ? this.last ?? '✕' : '–';
+    last.className = shots.length ? cls(this.last) : '';
+    const cur = Math.max(0, Math.ceil(shots.length / 10) - 1); // fila en curso (la última con algún disparo)
+    const row = (r, prev) => {
+      const part = shots.slice(r * 10, r * 10 + 10);
+      const cells = Array.from({ length: 10 }, (_, i) => i < part.length ? `<span class="${cls(part[i])}">${part[i] ?? '✕'}</span>` : '<span></span>').join('');
+      return `<div class="row${prev ? ' prev' : ''}"><i>${r + 1}</i>${cells}<b>${part.length ? sum(part) : ''}</b></div>`;
+    };
+    $('tally').innerHTML = (cur > 0 ? row(cur - 1, true) : '') + row(cur, false);
   }
 
   // ---------------- Entrada ----------------
+  // Del menú a la práctica; en escritorio intenta capturar el ratón
   play() {
     Audio.initAudio();
     this.paused = false;
@@ -172,6 +193,7 @@ class App {
     if (!this.touch) this.renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
     this.syncTouch();
   }
+  // De la práctica al menú
   pause() {
     this.paused = true;
     this.keys.clear();
@@ -182,6 +204,7 @@ class App {
     $('btn-play').textContent = 'Seguir practicando';
   }
 
+  // Ratón (captura de puntero), rueda y teclado
   bindInput() {
     const canvas = this.renderer.domElement;
     const sh = this.shooter;
@@ -252,11 +275,13 @@ class App {
     document.body.classList.toggle('touch', on);
     if (on) $('hint').classList.add('hidden');
   }
+  // Refleja en la botonera el estado de encare y de «ver la diana»
   syncTouch() {
     $('touch').classList.toggle('aiming', this.shooter.ads && !this.viewing);
     $('touch').classList.toggle('viewing', this.viewing);
     $('hud').classList.toggle('viewing', this.viewing); // de cerca se quita la leyenda de teclas
   }
+  // Gestos sobre el lienzo y pulsaciones de la botonera
   bindTouch() {
     const canvas = this.renderer.domElement;
     const sh = this.shooter;
@@ -311,6 +336,7 @@ class App {
     $('touch').addEventListener('contextmenu', e => e.preventDefault());
   }
 
+  // Ajusta render y cámaras al tamaño de la ventana
   onResize() {
     const w = innerWidth, h = innerHeight;
     this.renderer.setSize(w, h);
@@ -318,6 +344,7 @@ class App {
     this.placeViewCam();
   }
 
+  // Bucle de render: primero la galería y, encima, el arma (escena aparte, sin profundidad compartida)
   frame() {
     this.timer.update();
     const dt = Math.min(0.05, this.timer.getDelta());
@@ -334,4 +361,4 @@ class App {
   }
 }
 
-window.app = new App();
+window.app = new App(); // expuesto a propósito: sirve para depurar y para las pruebas desde la consola

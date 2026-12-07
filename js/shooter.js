@@ -1,17 +1,26 @@
 // Tirador en primera persona: puntería, arma, disparo, retroceso y recarga.
+//
+// Modelo de puntería (todo en radianes):
+//   - yaw/pitch: hacia dónde mira la cámara (ratón, flechas o primer dedo).
+//   - sightAdj: desalineación de alza y guion. Sube distinta de cero cada vez que se encara, se mueve
+//     con el salto del cañón y con el cansancio, y el tirador la corrige (WASD o segundo dedo).
+//   - El disparo sale en la dirección de la cámara + sightAdj · sightLever() + holdOffset() + dispersión.
+//   - En pantalla el arma gira sightAdj · SIGHT_GAIN sobre el alza: el guion se ve ir hacia donde irá el disparo.
+// El arma se dibuja en una escena aparte (vmScene/vmCamera) encima de la galería.
 import * as THREE from 'three';
 import { PISTOL, buildPistol } from './weapon.js';
 import { hitTarget, resetTarget, BLACK_RADIUS } from './target.js';
 import * as Audio from './audio.js';
 
 const $ = id => document.getElementById(id);
-const BASE_FOV = 75;
+const BASE_FOV = 75;       // campo de visión sin encarar (grados)
 export const EYE = 1.65;          // altura de los ojos, de pie (m)
 const SENS = 1;            // sensibilidad del ratón
 const ARROW_SENS = 1;      // velocidad de apuntado con flechas
 const SIGHT_GAIN = 7;      // cuánto se exagera en pantalla la desalineación de las miras
 const HOLD_REST = 6;       // segundos de encare antes de empezar a cansarse
 
+// Textura radial para los sprites de polvo y fogonazo
 function makeSpriteTex(inner, outer) {
   const c = document.createElement('canvas'); c.width = c.height = 64;
   const ctx = c.getContext('2d');
@@ -30,22 +39,21 @@ export class Shooter {
     this.app = app;
     this.camera = app.camera;
     this.weapon = PISTOL;
-    this.pos = new THREE.Vector3(0, 0, 0);
     this.yaw = 0; this.pitch = 0;
     this.recoilPitch = 0; this.recoilYaw = 0;
-    this.ads = false; this.adsHold = false; this.adsT = 0;
-    this.kick = 0;
+    this.ads = false; this.adsHold = false; this.adsT = 0; // encare: conmutado (Z/botón), mantenido (clic der.) y transición 0-1
+    this.kick = 0;                  // retroceso visual del arma 0-1
     this.sightAdj = { x: 0, y: 0 }; // desalineación de miras (deriva/alza), se corrige con WASD
     this.aimTime = 0;               // tiempo continuo apuntando (para la respiración)
     this.fatigue = 0;               // cansancio 0-1: sube al mantener el encare y con cada disparo sin bajar el arma
     this.wasAiming = false;
     this.driftAng = 0;              // dirección hacia la que se van las miras con el cansancio
     this.demo = false;              // tutorial: sin desalineación ni cansancio automáticos
-    this.reloading = null;
-    this.lastShot = -1;
+    this.reloading = null;          // { t, dur } mientras se recarga
+    this.lastShot = -1;             // instante del último disparo (cadencia)
     this.time = 0;
-    this.mag = PISTOL.capacity;
-    this.effects = [];
+    this.mag = PISTOL.capacity;     // cartuchos en el cargador
+    this.effects = [];              // sprites de polvo en curso
     this.raycaster = new THREE.Raycaster();
     this.raycaster.far = 450;
 
@@ -71,6 +79,7 @@ export class Shooter {
     this.updateHUD();
   }
 
+  // Mueve la puntería (dx, dy en píxeles de ratón); más fino cuanto más zoom
   look(dx, dy) {
     const s = SENS * 0.0022 / Math.max(1, this.currentZoom() * 0.85);
     this.yaw -= dx * s;
@@ -120,9 +129,11 @@ export class Shooter {
     this.adjustSights(Math.cos(a) * amount, Math.sin(a) * amount);
   }
 
+  // Zoom de la cámara según el encare, y si el tirador quiere encarar
   currentZoom() { return 1 + (this.weapon.zoom - 1) * this.adsT; }
   isAiming() { return this.ads || this.adsHold; }
 
+  // Empieza la recarga (dura weapon.reload segundos); baja el arma mientras tanto
   startReload() {
     const w = this.weapon;
     if (this.reloading || this.mag >= w.capacity) return;
@@ -134,6 +145,8 @@ export class Shooter {
   }
 
   // ---------------- Disparo ----------------
+  // Dispara: comprueba cadencia y cartuchos, traza el disparo contra la galería y la diana,
+  // puntúa, y aplica retroceso, salto de miras y cansancio
   fire() {
     const w = this.weapon;
     if (this.reloading) return;
@@ -193,6 +206,7 @@ export class Shooter {
     this.updateHUD();
   }
 
+  // Sprite que crece y se desvanece (polvo del impacto en suelo o pared)
   spawnEffect(point, tex, size, life) {
     const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
     s.position.copy(point);
@@ -210,6 +224,8 @@ export class Shooter {
   }
 
   // ---------------- Bucle ----------------
+  // Un fotograma: entrada por teclado, encare, cansancio, retroceso, recarga, respiración, cámara y efectos.
+  // keys: conjunto de códigos de tecla pulsados (vacío si la entrada está bloqueada)
   update(dt, keys) {
     this.time += dt;
     const w = this.weapon;
@@ -284,7 +300,7 @@ export class Shooter {
     const tremY = (Math.sin(this.time * 19.3 + 0.7) + Math.sin(this.time * 41.9)) * 0.5 * trem;
 
     // Cámara
-    this.camera.position.set(this.pos.x, EYE, this.pos.z);
+    this.camera.position.set(0, EYE, 0); // el tirador no se mueve del puesto
     this.camera.rotation.order = 'YXZ';
     this.camera.rotation.set(this.pitch + this.recoilPitch + breathP + tremP, this.yaw + this.recoilYaw + breathY + tremY, 0);
     const fov = BASE_FOV / this.currentZoom();
@@ -312,6 +328,8 @@ export class Shooter {
     if (pct !== this.fatiguePct) { this.fatiguePct = pct; $('fatigue').style.width = pct + '%'; $('fatigue').parentElement.classList.toggle('high', pct >= 60); }
   }
 
+  // Coloca el arma ante la cámara: de la cadera a la línea de mira según adsT, con retroceso,
+  // desalineación de miras y gesto de recarga
   updateViewModel() {
     const ud = this.model.userData;
     const S = ud.sightLine;
@@ -338,6 +356,7 @@ export class Shooter {
     this.holder.rotation.set(rx, ry, 0);
   }
 
+  // Cartuchos y calibre, y refresca el tablero
   updateHUD() {
     const w = this.weapon;
     $('ammo').innerHTML = `<b>${this.mag}</b> / ${w.capacity}${this.reloading ? ' <span class="rl">recargando…</span>' : ''}`;

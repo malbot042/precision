@@ -1,3 +1,10 @@
+/* Galería de precisión — estilos del HUD, el menú, el tutorial y la botonera.
+   Clases de estado que pone el JavaScript:
+     body.touch        pantalla táctil (sin teclado ni ratón): se ocultan las teclas y aparece el botón de disparo
+     body.in-tutorial  tutorial abierto: la botonera se ve pero no responde
+     #hud.viewing      diana de cerca · #touch.aiming / #touch.viewing  botón activo en amarillo
+     .hl               botón iluminado por el tutorial
+   Colores de puntuación: .zA 9-10 · .zC 7-8 · .zD 1-6 · .zH 0 (cartulina) · .zM fuera de la tarjeta */
 :root {
   --bg: rgba(16, 18, 20, 0.92);
   --panel: #1b1e21;
@@ -26,10 +33,6 @@ button.active { border-color: var(--accent); color: var(--accent); }
 
 /* ---------- HUD ---------- */
 #hud { position: fixed; inset: 0; pointer-events: none; }
-#topbar { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 16px; align-items: center;
-  background: rgba(0,0,0,0.55); padding: 6px 16px; border-radius: 8px; font-size: 15px; white-space: nowrap; }
-#score { color: var(--muted); font-size: 13px; }
-#score b { color: var(--text); font-size: 15px; }
 #weaponbox { position: absolute; right: 20px; bottom: 20px; text-align: right; background: rgba(0,0,0,0.5); padding: 10px 16px; border-radius: 8px; }
 #wname { font-weight: 700; font-size: 17px; }
 #ammo { font-family: Consolas, monospace; font-size: 20px; }
@@ -49,7 +52,7 @@ kbd { font: 600 11px/1 "JetBrains Mono", Consolas, monospace; color: #e8e6e1; ba
 @keyframes pop { 0% { opacity: 1; transform: translate(-50%, 0) scale(1.3); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -18px) scale(1); } }
 .zH { color: #888; } .zA { color: var(--green); } .zC { color: var(--accent); } .zD { color: #ff8c3a; } .zM { color: var(--red); }
 #hint { position: absolute; top: 24%; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.6); padding: 6px 14px; border-radius: 6px; font-size: 14px; white-space: nowrap; }
-#toast { position: fixed; top: 104px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.75); padding: 8px 18px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50; }
+#toast { position: fixed; top: 150px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.75); padding: 8px 18px; border-radius: 6px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 50; }
 #toast.on { opacity: 1; }
 
 /* ---------- Paneles ---------- */
@@ -58,7 +61,6 @@ kbd { font: 600 11px/1 "JetBrains Mono", Consolas, monospace; color: #e8e6e1; ba
 h1 { margin: 0 0 6px; font-size: 34px; letter-spacing: 3px; }
 h1 span { display: block; font-size: 15px; letter-spacing: 6px; color: var(--accent); font-weight: 500; }
 h2 { margin: 0; }
-.phead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
 h3 { margin: 16px 0 8px; font-size: 15px; color: var(--accent); }
 .optrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0 4px; }
 .optrow > span { flex: none; }
@@ -127,8 +129,6 @@ body:not(.touch) #touch .tbar { gap: 12px; padding: 10px 14px 12px 8px; }
 /* ---------- Pantallas pequeñas ---------- */
 @media (max-width: 1100px) { #keys { display: none; } }
 @media (max-width: 820px) {
-  #topbar { top: 8px; gap: 10px; padding: 5px 10px; font-size: 13px; max-width: 98vw; }
-  #score { font-size: 12px; } #score b { font-size: 13px; }
   .panel { padding: 16px; }
   h1 { font-size: 26px; }
   .optrow { flex-direction: column; align-items: flex-start; gap: 6px; }
@@ -139,9 +139,6 @@ body:not(.touch) #touch .tbar { gap: 12px; padding: 10px 14px 12px 8px; }
 }
 /* muy estrecho (móvil en vertical): la barra de estado en dos líneas */
 @media (max-width: 600px) {
-  #topbar { flex-wrap: wrap; justify-content: space-between; row-gap: 0; width: calc(100vw - 12px); }
-  #score { order: 3; flex-basis: 100%; text-align: center; }
-  #touch .tbar { top: calc(72px + env(safe-area-inset-top)); max-height: calc(100vh - 80px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 }
 /* vertical: el tutorial va abajo, a todo el ancho */
 @media (max-width: 700px) and (orientation: portrait) {
@@ -166,16 +163,51 @@ body:not(.touch) #touch .tbar { gap: 12px; padding: 10px 14px 12px 8px; }
   #touch .tfire { width: 82px; height: 82px; }
 }
 
-/* Marcador y casillero: una casilla por disparo bajo el marcador */
-#top { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: 98vw; }
-#top #topbar { position: static; transform: none; }
-.shots { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; max-width: min(620px, 96vw); }
-.shots span { min-width: 27px; text-align: center; font-weight: 700; font-size: 14px; line-height: 1; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 5px; padding: 5px 3px; }
-.shots .more { color: var(--muted); font-weight: 600; }
-@media (max-width: 820px) {
-  #top { top: 8px; gap: 4px; }
-  .shots { gap: 3px; }
-  .shots span { min-width: 23px; font-size: 12px; padding: 4px 2px; }
+/* ---------- Tablero: marcador con aspecto de tablero de galería ---------- */
+#board { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 12px);
+  padding: 7px; border-radius: 10px; border: 1px solid #454b52;
+  background: linear-gradient(180deg, #2a2e33, #15171a);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -2px 0 rgba(0,0,0,0.5);
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
+/* cada dato es una ventanilla negra con su rótulo y la cifra iluminada */
+#board .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+#board .stats div, #tally .row span, #tally .row b { background: #050607; border-radius: 4px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(255,255,255,0.05); }
+#board .stats div { padding: 4px 12px 3px; text-align: center; min-width: 84px; }
+#board .stats small { display: block; font: 600 10px/1.3 system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+#board .stats b { display: block; font-size: 26px; line-height: 1.15; font-weight: 700; color: var(--accent); text-shadow: 0 0 10px rgba(242,179,29,0.45); white-space: nowrap; }
+#board .stats .total b { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.35); }
+#board .stats b.zA { color: var(--green); text-shadow: 0 0 10px rgba(80,200,120,0.45); }
+#board .stats b.zD { color: #ff8c3a; } #board .stats b.zH { color: #888; text-shadow: none; } #board .stats b.zM { color: var(--red); text-shadow: 0 0 10px rgba(230,70,70,0.45); }
+/* casillero: filas de 10 casillas, con el número de fila delante y la suma detrás */
+#tally { margin-top: 5px; display: grid; gap: 3px; }
+#tally .row { display: grid; grid-template-columns: 16px repeat(10, 1fr) 44px; gap: 3px; align-items: stretch; }
+#tally .row i { align-self: center; font: 600 10px/1 system-ui, sans-serif; color: var(--muted); text-align: center; }
+#tally .row span, #tally .row b { height: 24px; line-height: 24px; text-align: center; font-size: 14px; font-weight: 700; }
+#tally .row b { color: #fff; margin-left: 3px; }
+#tally .row.prev { opacity: 0.6; }
+@media (max-width: 600px) {
+  #board { top: calc(6px + env(safe-area-inset-top)); padding: 5px; width: calc(100vw - 12px); }
+  #board .stats { gap: 4px; }
+  #board .stats div { padding: 3px 2px 2px; min-width: 0; }
+  #board .stats small { font-size: 8.5px; letter-spacing: 0.06em; }
+  #board .stats b { font-size: 21px; }
+  #tally { margin-top: 4px; }
+  #tally .row { grid-template-columns: 12px repeat(10, 1fr) 36px; gap: 2px; }
+  #tally .row span, #tally .row b { height: 22px; line-height: 22px; font-size: 13px; }
+  #tally .row.prev { display: none; }
+  #toast { top: 108px; }
+  #touch .tbar { top: calc(98px + env(safe-area-inset-top)); max-height: calc(100vh - 106px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+}
+/* móvil apaisado: tablero compacto y a la izquierda, junto a la botonera, sin tapar las miras ni el tutorial */
+@media (max-height: 520px) and (orientation: landscape) {
+  #board { top: 6px; left: calc(112px + env(safe-area-inset-left)); transform: none; padding: 5px; }
+  #board .stats div { padding: 2px 5px; min-width: 52px; }
+  #tally .row { grid-template-columns: 12px repeat(10, 1fr) 34px; gap: 2px; }
+  #tutorial { width: min(280px, 31vw); }
+  #board .stats small { font-size: 8.5px; }
+  #board .stats b { font-size: 19px; }
+  #tally .row span, #tally .row b { height: 20px; line-height: 20px; font-size: 12px; }
+  #tally .row.prev { display: none; }
 }
 #hud.viewing #keys { display: none; }
 .touch .esc-note { display: none; }

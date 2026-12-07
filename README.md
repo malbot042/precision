@@ -4,7 +4,7 @@
 
 Copia reducida del stage **PRECISIÓN** de [Gun Shop](https://github.com/malbot042/gun-shop): solo la galería, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**. Sin armería, editor, stages ni otros blancos.
 
-![Puesto de tiro en escritorio: arma encarada, botonera a la izquierda y casillero arriba](docs/escritorio-tiro.jpg)
+![Puesto de tiro en escritorio: arma encarada, botonera a la izquierda y tablero con el casillero arriba](docs/escritorio-tiro.jpg)
 
 Hecha con HTML + JavaScript + [three.js](https://threejs.org) (incluido en `vendor/`, sin dependencias externas ni build).
 
@@ -27,7 +27,7 @@ python3 -m http.server 9001
 - **Centrado del arma** (opciones): a **pie de negro** (se alinean las miras y se apoya el círculo negro, entero, sobre la punta del guion; el disparo va al 10) o a **centro** (el disparo va donde apunta la punta del guion). El pie de negro se ajusta a la distancia elegida, así que sirve igual a 5 que a 25 m.
 - **Distancia de la tarjeta** (opciones): 1, 5, 10, 15, 20 o 25 m. El tirador no se mueve del puesto: se acerca o se aleja la tarjeta. Al cambiarla se pone una tarjeta nueva.
 - **Menú**: al abrir la aplicación se ajustan las opciones (centrado, distancia y voz del tutorial) y se elige entre **1. Practicar** y **2. Ver el tutorial**. **Esc** lo abre y lo cierra en cualquier momento.
-- **Casillero**: bajo el marcador se apunta una casilla por disparo, en orden, con su valor (anillos 1–10; 0 en la cartulina sin puntuar; ✕ fuera de la tarjeta), junto al número de disparos y el total. **Diana nueva** (T) pone una tarjeta limpia y deja el casillero a cero. No hay series ni cronómetro: es práctica libre.
+- **Tablero**: arriba, con aspecto de marcador, se ven la distancia y el centrado, el número de disparos, el valor del último y el total. Debajo va el **casillero**: filas de 10 casillas con el valor de cada disparo (anillos 1–10; 0 en la cartulina sin puntuar; ✕ fuera de la tarjeta) y la suma de la fila. Se ven la fila en curso y la anterior (en móvil, solo la fila en curso). **Diana nueva** (T) pone una tarjeta limpia y deja el casillero a cero. No hay series ni cronómetro: es práctica libre.
 - **Tutorial**: 10 pasos con texto y voz opcional (síntesis de voz del navegador, en español), con Anterior / Siguiente (o flechas ← →) y Salir (Esc). En cada paso el arma se coloca sola para mostrar lo que se explica y se iluminan en la botonera los botones de los que se habla: encarar, miras alineadas y desalineadas, cómo alinearlas, dónde apuntar según el centrado elegido, la respiración y el cansancio, el disparo, la revisión de la diana y el casillero.
 
 ## Escritorio
@@ -64,14 +64,18 @@ En pantalla táctil no hay teclado ni ratón. La misma botonera queda en vertica
 
 | Puesto de tiro | Ver la diana | Menú |
 |---|---|---|
-| ![Móvil: arma encarada, botonera y botón de disparo](docs/movil-tiro.jpg) | ![Móvil: diana de cerca](docs/movil-diana.jpg) | ![Móvil: menú y opciones](docs/movil-menu.jpg) |
+| ![Móvil: arma encarada, tablero, botonera y botón de disparo](docs/movil-tiro.jpg) | ![Móvil: diana de cerca](docs/movil-diana.jpg) | ![Móvil: menú y opciones](docs/movil-menu.jpg) |
+
+Con el móvil tumbado, el tablero se pone a la izquierda, junto a la botonera:
+
+![Móvil apaisado: tablero compacto junto a la botonera](docs/movil-apaisado.jpg)
 
 ## Estructura
 
 ```
 index.html        UI y HUD
 css/style.css
-js/main.js        app, render, entrada, HUD y casillero
+js/main.js        app, render, entrada, tablero y casillero
 js/shooter.js     tirador: puntería, disparo, retroceso y recarga
 js/tutorial.js    tutorial guiado (pasos, voz y posturas de demostración)
 js/weapon.js      datos de la pistola y su modelo 3D
@@ -79,5 +83,7 @@ js/target.js      diana de precisión: textura, anillos e impactos
 js/range.js       galería de tiro
 js/audio.js       sonido sintetizado (WebAudio)
 docs/             capturas de pantalla del README
+AGENTS.md         requisitos del proyecto y datos para rehacerlo (para agentes de código)
+CLAUDE.md         notas para Claude Code; importa AGENTS.md
 vendor/           three.js r187 + addons RoomEnvironment y RoundedBoxGeometry (MIT)
 ```

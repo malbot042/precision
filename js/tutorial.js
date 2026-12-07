@@ -87,6 +87,7 @@ export class Tutorial {
     };
   }
 
+  // Abre el tutorial: tarjeta limpia, modo demostración (sin desalineación ni cansancio automáticos)
   start() {
     const app = this.app;
     Audio.initAudio();
@@ -102,6 +103,7 @@ export class Tutorial {
     this.go(0);
   }
 
+  // Cierra el tutorial y deja al tirador como al empezar. practice: pasa a la práctica; si no, al menú
   exit(practice) {
     const app = this.app, s = app.shooter;
     if (this.canSpeak) speechSynthesis.cancel();
@@ -122,6 +124,7 @@ export class Tutorial {
     else { $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); }
   }
 
+  // Va al paso i: texto, postura de partida, botones iluminados y voz
   go(i) {
     if (i < 0 || i >= STEPS.length) return;
     this.i = i;
@@ -148,6 +151,7 @@ export class Tutorial {
     this.speak();
   }
 
+  // Lee el paso con la síntesis de voz del navegador (si la voz está activada)
   speak() {
     if (!this.canSpeak) return;
     speechSynthesis.cancel();

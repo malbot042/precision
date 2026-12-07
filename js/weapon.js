@@ -10,10 +10,6 @@ export const PISTOL = {
   look: { slide: 0x2a2c30, frame: 0x2a2c30, grips: 0x5a3a22, slideLen: 0.245 },
 };
 
-// true: miras de precisión totalmente negras (alza en U y poste, sin puntos de color).
-// false: miras de combate como las del resto de armas cortas de Gun Shop (puntos verdes + fibra roja).
-const BLACK_SIGHTS = true;
-
 // ---------------------------------------------------------------------------
 // Materiales (con metalness real: la escena lleva mapa de entorno para los reflejos)
 // ---------------------------------------------------------------------------
@@ -25,6 +21,7 @@ const FINISH = {
   steel:   { metal: 0.9,  rough: 0.3 },
 };
 const matCache = {};
+// Material PBR por color y acabado, compartido entre piezas
 function mat(color, finish = 'nitride') {
   const key = color + finish;
   if (!matCache[key]) {
@@ -33,11 +30,11 @@ function mat(color, finish = 'nitride') {
   }
   return matCache[key];
 }
-function glow(color) { return new THREE.MeshBasicMaterial({ color, toneMapped: false }); }
 
 // ---------------------------------------------------------------------------
 // Geometría auxiliar
 // ---------------------------------------------------------------------------
+// Añade una malla al grupo g con posición y rotación
 function add(g, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) {
   const mesh = new THREE.Mesh(geo, m);
   mesh.position.set(x, y, z);
@@ -50,6 +47,7 @@ function rbox(g, w, h, d, m, x, y, z, r = 0.002, rx = 0) {
   const rr = Math.max(0.0002, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
   return add(g, new RoundedBoxGeometry(w, h, d, 2, rr), m, x, y, z, rx);
 }
+// caja de cantos vivos
 function box(g, w, h, d, m, x, y, z) {
   return add(g, new THREE.BoxGeometry(w, h, d), m, x, y, z);
 }
@@ -81,38 +79,19 @@ function addHand(parent, x, y, z, s, size, armLen) {
   parent.add(arm);
 }
 
-// Brillo de la fibra óptica
-function glowSprite(color, size) {
-  const c = document.createElement('canvas'); c.width = c.height = 64;
-  const ctx = c.getContext('2d');
-  const gr = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = gr; ctx.fillRect(0, 0, 64, 64);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), color, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, transparent: true }));
-  s.scale.setScalar(size);
-  return s;
-}
-
-// Miras metálicas: alza en U + guion. Devuelve la altura de la línea de mira.
-function irons(g, top, L, precision) {
+// Miras de precisión, totalmente negras: alza con ranura en U (dos orejas) y guion de poste.
+// g: grupo de la corredera · top: altura del lomo de la corredera · L: longitud de la corredera.
+// El alza queda a z = -0,012 y el guion a z = -L + 0,014 (shooter.js usa esa cota para saber cuánto
+// se desplaza el guion en pantalla). Devuelve la altura de la línea de mira.
+function irons(g, top, L) {
   const sm = mat(0x111213, 'nitride');
-  const ear = 0.0068, notch = precision ? 0.0038 : 0.0046, h = 0.0062;
+  const ear = 0.0068, notch = 0.0038, h = 0.0062; // ancho de cada oreja, luz de la ranura y altura
   const sightLine = top + h;
-  rbox(g, 0.024, 0.003, 0.009, sm, 0, top + 0.0015, -0.012, 0.0008);
-  for (const s of [-1, 1]) {
-    const cx = s * (notch / 2 + ear / 2);
-    rbox(g, ear, h, 0.008, sm, cx, top + h / 2, -0.012, 0.0006);
-    if (!precision) add(g, new THREE.CircleGeometry(0.0011, 14), glow(0x7dff6a), cx, top + h * 0.62, -0.0074);
-  }
-  const fz = -L + 0.014, pw = precision ? 0.0024 : 0.0032;
-  rbox(g, pw, h, 0.007, sm, 0, top + h / 2, fz, 0.0004);
-  rbox(g, 0.008, 0.002, 0.009, sm, 0, top + 0.001, fz, 0.0006);
-  if (!precision) {
-    add(g, new THREE.CylinderGeometry(0.00095, 0.00095, 0.006, 10), glow(0xff3218), 0, sightLine - 0.0013, fz, Math.PI / 2);
-    const gl = glowSprite(0xff4020, 0.0026);
-    gl.position.set(0, sightLine - 0.0013, fz + 0.0036);
-    g.add(gl);
-  }
+  rbox(g, 0.024, 0.003, 0.009, sm, 0, top + 0.0015, -0.012, 0.0008); // base del alza
+  for (const s of [-1, 1]) rbox(g, ear, h, 0.008, sm, s * (notch / 2 + ear / 2), top + h / 2, -0.012, 0.0006);
+  const fz = -L + 0.014;
+  rbox(g, 0.0024, h, 0.007, sm, 0, top + h / 2, fz, 0.0004);  // poste del guion
+  rbox(g, 0.008, 0.002, 0.009, sm, 0, top + 0.001, fz, 0.0006); // base del guion
   return sightLine;
 }
 
@@ -164,7 +143,7 @@ export function buildPistol(w = PISTOL) {
   addHand(g, 0.006, -0.085, -0.004, 1, [0.052, 0.085, 0.07], 0.42);
   addHand(g, -0.026, -0.09, -0.012, -1, [0.034, 0.075, 0.075], 0.42);
 
-  const sightLine = irons(slide, t, L, BLACK_SIGHTS);
+  const sightLine = irons(slide, t, L);
   g.userData = { sightLine, adsDist: 0.5, muzzleZ: -L - 0.01, muzzleY: -0.004, vmAds: 20 };
   return g;
 }

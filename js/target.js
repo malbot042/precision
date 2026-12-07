@@ -19,6 +19,7 @@ export function ringAt(x, y, holeR = 0.0045) {
   return 0;
 }
 
+// Rectángulo de la tarjeta con origen en el centro del borde inferior y UV de 0 a 1
 function cardGeometry() {
   const p = CARD;
   const shape = new THREE.Shape();
@@ -33,6 +34,7 @@ function cardGeometry() {
   return geo;
 }
 
+// Textura de la diana dibujada en un canvas: cartulina, círculo negro, anillos y números
 function cardTexture() {
   const p = CARD;
   const cw = 512, ch = Math.round(cw * (p.h / p.w));
@@ -85,17 +87,18 @@ function cardTexture() {
 
 const woodMat = new THREE.MeshStandardMaterial({ color: 0x8a6a42, roughness: 0.9 });
 const holeMats = {};
+// Material de los agujeros, compartido por color
 function holeMat(color) {
   if (!holeMats[color]) holeMats[color] = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
   return holeMats[color];
 }
 
 // Crea la diana sobre su soporte de estacas. obj: { x, z, height } (height = borde inferior de la tarjeta).
-// Devuelve { group, state }; state guarda impactos (anillos) y agujeros.
+// Devuelve { group, state }; state guarda la tarjeta, sus mallas (para el trazado del disparo) y los agujeros.
 export function createTarget(obj) {
   const p = CARD;
   const group = new THREE.Group();
-  const state = { obj, hits: [], meshes: [], holes: [] };
+  const state = { obj, meshes: [], holes: [] };
   const h = obj.height ?? 0.9;
 
   // estacas y base, enteras por detrás de la tarjeta (la tarjeta está en z = 0 y el tirador en +z)
@@ -123,11 +126,11 @@ export function createTarget(obj) {
 }
 
 // Registra un impacto en la tarjeta (punto en coordenadas de mundo). Devuelve null | 0 | anillo 1-10.
+// Dibuja el agujero por las dos caras de la tarjeta.
 export function hitTarget(state, worldPoint, holeR = 0.0045) {
   const local = state.paper.worldToLocal(worldPoint.clone());
   const ring = ringAt(local.x, local.y, holeR);
   if (ring == null) return null;
-  if (ring > 0) state.hits.push(ring);
   const onBlack = ring >= CARD.blackTo;
   for (const side of [1, -1]) {
     // en el negro el agujero se ve claro por delante; marrón por detrás
@@ -141,8 +144,8 @@ export function hitTarget(state, worldPoint, holeR = 0.0045) {
   return ring;
 }
 
+// Tarjeta nueva: quita todos los agujeros
 export function resetTarget(state) {
-  state.hits.length = 0;
   for (const h of state.holes) { h.parent?.remove(h); h.geometry.dispose(); }
   state.holes.length = 0;
 }
