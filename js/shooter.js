@@ -19,6 +19,7 @@ const SENS = 1;            // sensibilidad del ratón
 const ARROW_SENS = 1;      // velocidad de apuntado con flechas
 const SIGHT_GAIN = 7;      // cuánto se exagera en pantalla la desalineación de las miras
 const HOLD_REST = 6;       // segundos de encare antes de empezar a cansarse
+const AIM_YAW = 0.3, AIM_PITCH = 0.25; // límites de la puntería (rad): no se puede girar a mirar la galería
 
 // Textura radial para los sprites de polvo y fogonazo
 function makeSpriteTex(inner, outer) {
@@ -79,12 +80,20 @@ export class Shooter {
     this.updateHUD();
   }
 
-  // Mueve la puntería (dx, dy en píxeles de ratón); más fino cuanto más zoom
+  // Mueve la puntería (dx, dy en píxeles de ratón); más fino cuanto más zoom.
+  // Solo con el arma encarada: sin encarar, la vista queda fija al frente.
   look(dx, dy) {
+    if (!this.isAiming()) return;
     const s = SENS * 0.0022 / Math.max(1, this.currentZoom() * 0.85);
-    this.yaw -= dx * s;
-    this.pitch = THREE.MathUtils.clamp(this.pitch - dy * s, -1.45, 1.45);
+    this.aimBy(-dx * s, -dy * s);
   }
+  // Desplaza la puntería dentro de sus límites
+  aimBy(dyaw, dpitch) {
+    this.yaw = THREE.MathUtils.clamp(this.yaw + dyaw, -AIM_YAW, AIM_YAW);
+    this.pitch = THREE.MathUtils.clamp(this.pitch + dpitch, -AIM_PITCH, AIM_PITCH);
+  }
+  // Se puede disparar solo con el arma ya encarada
+  canFire() { return this.isAiming() && this.adsT >= 0.8 && !this.reloading; }
 
   // Centrado del arma: ángulo (rad) que el impacto sube sobre la punta del guion.
   //  - «pie de negro»: se apunta al borde inferior del círculo negro (se ve entero sobre las miras) y el
@@ -149,16 +158,14 @@ export class Shooter {
   // puntúa, y aplica retroceso, salto de miras y cansancio
   fire() {
     const w = this.weapon;
-    if (this.reloading) return;
+    if (!this.canFire()) return; // sin encarar no hay disparo
     if (this.time - this.lastShot < w.minInterval) return;
     if (this.mag <= 0) { Audio.dryClick(); this.app.toast('Vacío — R para recargar'); return; }
     this.mag--;
     this.lastShot = this.time;
     Audio.gunshot(w.loud);
 
-    // Dispersión total (mrad): la del arma, más una penalización si no se apunta con las miras
-    let spreadM = w.spread;
-    if (!this.isAiming() || this.adsT < 0.8) spreadM += 6;
+    const spreadM = w.spread; // dispersión propia del arma (mrad)
 
     this.camera.updateMatrixWorld();
     const origin = new THREE.Vector3().setFromMatrixPosition(this.camera.matrixWorld);
@@ -191,8 +198,7 @@ export class Shooter {
     this.recoilPitch += dp; // salto que se recupera
     this.recoilYaw += dy;
     // desplazamiento residual leve: la mira no vuelve exactamente al mismo punto
-    this.pitch = THREE.MathUtils.clamp(this.pitch + dp * 0.2, -1.45, 1.45);
-    this.yaw += dy * 0.2;
+    this.aimBy(dy * 0.2, dp * 0.2);
     // el salto del cañón desalinea las miras, más cuanto más cansado; y cada disparo sin bajar el arma cansa
     this.misalign((0.0003 + Math.random() * 0.0003) * (1 + 1.5 * this.fatigue));
     if (!this.demo) this.fatigue = Math.min(1, this.fatigue + 0.2);
@@ -230,16 +236,16 @@ export class Shooter {
     this.time += dt;
     const w = this.weapon;
 
-    // Apuntado con flechas
-    const aimSpeed = 1.5 / Math.max(1, this.currentZoom() * 0.8) * ARROW_SENS;
-    if (keys.has('ArrowLeft')) this.yaw += aimSpeed * dt;
-    if (keys.has('ArrowRight')) this.yaw -= aimSpeed * dt;
-    if (keys.has('ArrowUp')) this.pitch = Math.min(1.45, this.pitch + aimSpeed * dt);
-    if (keys.has('ArrowDown')) this.pitch = Math.max(-1.45, this.pitch - aimSpeed * dt);
+    // Apuntado con flechas (solo con el arma encarada)
+    const aiming = this.isAiming();
+    if (aiming) {
+      const aimSpeed = 1.5 / Math.max(1, this.currentZoom() * 0.8) * ARROW_SENS * dt;
+      this.aimBy(((keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0)) * aimSpeed,
+        ((keys.has('ArrowUp') ? 1 : 0) - (keys.has('ArrowDown') ? 1 : 0)) * aimSpeed);
+    }
 
     // Al apuntar, WASD ajusta la alineación de las miras (alza/deriva)
     // (W sube el guion, S lo baja, D lo lleva a la derecha y A a la izquierda)
-    const aiming = this.isAiming();
     if (aiming) {
       const step = 0.0012 * ARROW_SENS * dt;
       this.adjustSights(

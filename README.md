@@ -17,17 +17,29 @@ python3 -m http.server 9001
 # abrir http://localhost:9001
 ```
 
+## Instalar y usar sin conexión
+
+Es una **aplicación web instalable** (PWA). Tras abrirla una vez con conexión queda guardada en el dispositivo y funciona sin red, incluida la guía con imágenes.
+
+- **Móvil (Android / Chrome)**: menú del navegador → «Instalar aplicación» o «Añadir a pantalla de inicio».
+- **iPhone / iPad (Safari)**: botón de compartir → «Añadir a pantalla de inicio».
+- **Escritorio (Chrome / Edge)**: icono de instalar en la barra de direcciones.
+
+Instalada, se abre a pantalla completa, sin la barra del navegador. Con conexión siempre carga la última versión publicada.
+
 ## Qué incluye
 
 - **Galería cerrada** de 17 × 35 × 2,5 m con el puesto de tiro marcado en el suelo.
 - **Diana**: tarjeta de 50 × 50 cm sobre estacas, con anillos 1–10 (negro hasta el 7). El agujero puntúa el anillo superior si toca su línea.
 - **Arma**: pistola de precisión .22 LR, cargador de 5, miras abiertas (alza en U y guion).
+- **Vista fija**: el tirador no se mueve ni gira la cabeza. El arma solo se mueve, y solo se puede disparar, con el arma encarada; hasta entonces el botón de disparo está apagado.
 - **Puntería**: al encarar, el arma se acerca para ver alza y guion, y las miras suben **desalineadas**: hay que centrar el guion en la ranura y enrasarlo con el alza (WASD, o el segundo dedo en móvil) antes de disparar. El disparo se va hacia donde se va el guion, y más allá: un desajuste pequeño ya baja la puntuación a cualquier distancia (a 10 m, el guion a media luz del centro es un 8 o un 9; tocando el lado de la ranura, un 6). Poner el guion sobre la diana no compensa unas miras mal alineadas.
 - **Respiración y cansancio**: la respiración mueve la mira cada vez más mientras se mantiene el encare. Pasados unos 6 s el brazo se cansa: el arma tiembla y las miras se desalinean solas. Cada disparo seguido sin bajar el arma también cansa y desalinea más las miras. Bajar el arma descansa (unos 3 s). Una barra bajo los cartuchos marca el cansancio.
 - **Centrado del arma** (opciones): a **pie de negro** (se alinean las miras y se apoya el círculo negro, entero, sobre la punta del guion; el disparo va al 10) o a **centro** (el disparo va donde apunta la punta del guion). El pie de negro se ajusta a la distancia elegida, así que sirve igual a 5 que a 25 m.
 - **Distancia de la tarjeta** (opciones): 1, 5, 10, 15, 20 o 25 m. El tirador no se mueve del puesto: se acerca o se aleja la tarjeta. Al cambiarla se pone una tarjeta nueva.
 - **Menú**: al abrir la aplicación se ajustan las opciones (centrado, distancia y voz del tutorial) y se elige entre **1. Practicar** y **2. Ver el tutorial**. **Esc** lo abre y lo cierra en cualquier momento.
 - **Tablero**: arriba, con aspecto de marcador, se ven la distancia y el centrado, el número de disparos, el valor del último y el total. Debajo va el **casillero**: filas de 10 casillas con el valor de cada disparo (anillos 1–10; 0 en la cartulina sin puntuar; ✕ fuera de la tarjeta) y la suma de la fila. Se ven la fila en curso y la anterior (en móvil, solo la fila en curso). **Diana nueva** (T) pone una tarjeta limpia y deja el casillero a cero. No hay series ni cronómetro: es práctica libre.
+- **Guía con imágenes**: [`tutorial.html`](tutorial.html) explica lo mismo que el tutorial con texto y capturas, para leerlo con calma. El menú la enlaza junto al aviso de seguir antes el tutorial.
 - **Tutorial**: 10 pasos con texto y voz opcional (síntesis de voz del navegador, en español), con Anterior / Siguiente (o flechas ← →) y Salir (Esc). En cada paso el arma se coloca sola para mostrar lo que se explica y se iluminan en la botonera los botones de los que se habla: encarar, miras alineadas y desalineadas, cómo alinearlas, dónde apuntar según el centrado elegido, la respiración y el cansancio, el disparo, la revisión de la diana y el casillero.
 
 ## Escritorio
@@ -42,9 +54,9 @@ A la izquierda hay una **botonera** de iconos, cada uno con su tecla; abajo, una
 | Flecha abajo / arriba | Q / E · rueda | Acercar / alejar la tarjeta |
 | Cargador | R | Recargar (cargador de 5) |
 | Miras | Clic der. (mantener) / Z | Encarar las miras |
-| — | Ratón / flechas | Apuntar |
+| — | Ratón / flechas | Apuntar (solo con el arma encarada) |
 | — | WASD (apuntando) | Alinear las miras (alza/deriva) |
-| — | Clic izq. / F | Disparar |
+| — | Clic izq. / F | Disparar (solo con el arma encarada) |
 
 | Menú y opciones | Ver la diana |
 |---|---|
@@ -58,7 +70,7 @@ En pantalla táctil no hay teclado ni ratón. La misma botonera queda en vertica
 
 | Gesto | Acción |
 |---|---|
-| Un dedo, arrastrar | Mueve el arma (más fino con el arma encarada) |
+| Un dedo, arrastrar | Mueve el arma (solo con el arma encarada) |
 | Segundo dedo, arrastrar (sin levantar el primero) | Alinea alza y guion |
 | Tercer dedo, toque corto · botón rojo | Dispara |
 
@@ -74,6 +86,10 @@ Con el móvil tumbado, el tablero se pone a la izquierda, junto a la botonera:
 
 ```
 index.html        UI y HUD
+manifest.webmanifest  datos de la aplicación instalable (nombre, iconos, pantalla completa)
+sw.js             service worker: caché para funcionar sin conexión
+icons/            icono de la aplicación (SVG y PNG de 192 y 512 px)
+tutorial.html     guía estática con texto e imágenes
 css/style.css
 js/main.js        app, render, entrada, tablero y casillero
 js/shooter.js     tirador: puntería, disparo, retroceso y recarga
@@ -82,7 +98,7 @@ js/weapon.js      datos de la pistola y su modelo 3D
 js/target.js      diana de precisión: textura, anillos e impactos
 js/range.js       galería de tiro
 js/audio.js       sonido sintetizado (WebAudio)
-docs/             capturas de pantalla del README
+docs/             capturas de pantalla del README y de la guía
 AGENTS.md         requisitos del proyecto y datos para rehacerlo (para agentes de código)
 CLAUDE.md         notas para Claude Code; importa AGENTS.md
 vendor/           three.js r187 + addons RoomEnvironment y RoundedBoxGeometry (MIT)

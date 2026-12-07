@@ -211,6 +211,7 @@ class App {
     this.paused = true;
     $('btn-play').onclick = () => this.play();
     $('btn-tutorial').onclick = () => this.tutorial.start();
+    $('warn-tutorial').onclick = e => { e.preventDefault(); this.tutorial.start(); }; // enlace del aviso del menú
 
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('pointerlockchange', () => {
@@ -224,9 +225,9 @@ class App {
       if (!this.locked) { canvas.requestPointerLock?.()?.catch?.(() => {}); return; }
       if (this.viewing) return;
       if (e.button === 0) sh.fire();
-      if (e.button === 2) sh.adsHold = true;
+      if (e.button === 2) { sh.adsHold = true; this.syncTouch(); }
     });
-    addEventListener('mouseup', e => { if (e.button === 2) sh.adsHold = false; });
+    addEventListener('mouseup', e => { if (e.button === 2) { sh.adsHold = false; this.syncTouch(); } });
     addEventListener('mousemove', e => { if (!this.paused && this.locked && !this.viewing) sh.look(e.movementX, e.movementY); });
 
     // Rueda: alejar (arriba) o acercar (abajo) la tarjeta
@@ -277,7 +278,7 @@ class App {
   }
   // Refleja en la botonera el estado de encare y de «ver la diana»
   syncTouch() {
-    $('touch').classList.toggle('aiming', this.shooter.ads && !this.viewing);
+    $('touch').classList.toggle('aiming', this.shooter.isAiming() && !this.viewing); // también habilita el botón de disparo
     $('touch').classList.toggle('viewing', this.viewing);
     $('hud').classList.toggle('viewing', this.viewing); // de cerca se quita la leyenda de teclas
   }
@@ -289,7 +290,7 @@ class App {
     addEventListener('touchstart', () => { if (!this.touch) this.setTouch(true); }, { passive: true });
 
     // Gestos sobre la pantalla, según el orden en que se apoyan los dedos:
-    //   1.er dedo, arrastrar: mueve el arma (más fino con el arma encarada)
+    //   1.er dedo, arrastrar: mueve el arma (solo con el arma encarada)
     //   2.º dedo, arrastrar: alinea alza y guion (solo con el arma encarada)
     //   3.er dedo, toque corto: dispara
     const fingers = new Map(); // identifier → { role, x, y, t0, moved }
@@ -309,8 +310,7 @@ class App {
         f.moved += Math.abs(dx) + Math.abs(dy);
         if (this.paused || this.viewing) continue;
         if (f.role === 0) {
-          const k = sh.isAiming() ? 0.12 : 0.6;
-          sh.look(dx * k, dy * k);
+          sh.look(dx * 0.12, dy * 0.12);
         } else if (f.role === 1 && sh.isAiming()) {
           sh.adjustSights(dx * 0.00001, -dy * 0.00001);
         }
@@ -362,3 +362,6 @@ class App {
 }
 
 window.app = new App(); // expuesto a propósito: sirve para depurar y para las pruebas desde la consola
+
+// Sin conexión: el service worker guarda la aplicación en caché (ver sw.js). Solo existe en HTTPS o localhost.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* sin service worker se sigue jugando en línea */ });

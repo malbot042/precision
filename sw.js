@@ -1,0 +1,44 @@
+// Service worker: hace que la aplicación funcione sin conexión.
+//
+// - Al instalarse guarda en caché todo lo que la aplicación necesita (lista ASSETS).
+// - Cada petición prueba primero la red, para servir siempre la última versión cuando hay conexión,
+//   y actualiza la caché con la respuesta; si la red falla, responde desde la caché.
+// - Al añadir o quitar archivos de la aplicación hay que actualizar ASSETS y subir CACHE,
+//   para que la instalación nueva sustituya a la anterior.
+const CACHE = 'precision-v1';
+const ASSETS = [
+  './', 'index.html', 'tutorial.html', 'manifest.webmanifest',
+  'css/style.css',
+  'js/main.js', 'js/shooter.js', 'js/tutorial.js', 'js/weapon.js', 'js/target.js', 'js/range.js', 'js/audio.js',
+  'vendor/three.module.js', 'vendor/three.core.js',
+  'vendor/addons/environments/RoomEnvironment.js', 'vendor/addons/geometries/RoundedBoxGeometry.js',
+  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  // imágenes de la guía (tutorial.html)
+  'docs/escritorio-tiro.jpg', 'docs/escritorio-diana.jpg', 'docs/movil-tiro.jpg',
+  'docs/guia-miras-alineadas.jpg', 'docs/guia-miras-desalineadas.jpg', 'docs/guia-pie-de-negro.jpg',
+  'docs/guia-centro.jpg', 'docs/guia-cansancio.jpg', 'docs/guia-tablero.jpg',
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+
+// borra las cachés de versiones anteriores
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  e.respondWith(
+    fetch(req)
+      .then(res => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }).then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : Response.error())))
+  );
+});

@@ -96,18 +96,6 @@ export function buildRange(scene, gal = GALLERY) {
     g.add(panel);
   }
 
-  // Mesa de preparación detrás del tirador
-  const frame = new THREE.MeshStandardMaterial({ color: 0x6d5434, roughness: 0.9 });
-  const tz = maxZ - 1.5;
-  const table = new THREE.Mesh(new THREE.BoxGeometry(2, 0.05, 0.8), frame);
-  table.position.set(-4, 0.9, tz);
-  g.add(table);
-  for (const [x, z] of [[-4.9, tz - 0.3], [-3.1, tz - 0.3], [-4.9, tz + 0.3], [-3.1, tz + 0.3]]) {
-    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 0.06), frame);
-    leg.position.set(x, 0.45, z);
-    g.add(leg);
-  }
-
   // Puesto de tiro: cuadro amarillo de 1 m con una flecha hacia la diana
   const yellow = new THREE.MeshBasicMaterial({ color: 0xf2d230, transparent: true, opacity: 0.9 });
   for (const [w, d, x, z] of [[1, 0.06, 0, -0.5], [1, 0.06, 0, 0.5], [0.06, 1, -0.5, 0], [0.06, 1, 0.5, 0]]) {

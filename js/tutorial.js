@@ -14,12 +14,12 @@ const $ = id => document.getElementById(id);
 const STEPS = [
   {
     title: 'El puesto de tiro',
-    text: app => `Estás en el puesto de tiro de una galería olímpica, con una pistola de precisión del .22 y la diana a ${app.settings.distance} metros. No puedes moverte del puesto: lo único que cambia es la distancia de la tarjeta. ${app.touch ? 'Arrastrando el dedo por la pantalla' : 'Con el ratón, o con las flechas,'} mueves el arma para apuntar. A la izquierda tienes la barra de botones${app.touch ? ', y abajo a la derecha el botón rojo de disparo' : ': cada uno lleva escrita su tecla, y abajo hay una leyenda con los controles del ratón y del teclado'}. Los botones que se van explicando se iluminan.`,
+    text: app => `Estás en el puesto de tiro de una galería olímpica, con una pistola de precisión del .22 y la diana a ${app.settings.distance} metros. No puedes moverte del puesto: lo único que cambia es la distancia de la tarjeta. La vista queda fija al frente: el arma solo se mueve, y solo se puede disparar, cuando está encarada. A la izquierda tienes la barra de botones${app.touch ? ', y abajo a la derecha el botón rojo de disparo' : ': cada uno lleva escrita su tecla, y abajo hay una leyenda con los controles del ratón y del teclado'}. Los botones que se van explicando se iluminan.`,
     hl: ['Escape', 'KeyT', 'KeyV', 'KeyQ', 'KeyE', 'KeyR', 'KeyZ', 'KeyF'],
   },
   {
     title: 'Encarar el arma',
-    text: app => (app.touch ? 'Toca el botón de las miras, el último de la barra de la izquierda,' : 'Mantén pulsado el botón derecho del ratón, o pulsa la tecla Z, que es el botón de las miras, el último de la barra,') + ' para encarar: el arma sube a la altura de los ojos y ves las miras. Sin encarar, el disparo sale muy disperso; para ser preciso hay que disparar siempre con el arma encarada.',
+    text: app => (app.touch ? 'Toca el botón de las miras, el último de la barra de la izquierda,' : 'Mantén pulsado el botón derecho del ratón, o pulsa la tecla Z, que es el botón de las miras, el último de la barra,') + ' para encarar: el arma sube a la altura de los ojos y ves las miras. Con el arma encarada, ' + (app.touch ? 'arrastra un dedo por la pantalla' : 'mueve el ratón, o usa las flechas,') + ' para apuntar. Sin encarar no se puede apuntar ni disparar.',
     ads: true, aim: 'wall', hl: ['KeyZ'],
   },
   {

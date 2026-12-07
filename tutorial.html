@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía con imágenes — Galería de precisión</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#15171a">
+  <!-- Guía estática: el mismo contenido que el tutorial interactivo de la aplicación, con texto e imágenes.
+       No usa JavaScript ni css/style.css (ese bloquea el desplazamiento de la página). Imágenes en docs/. -->
+  <style>
+    :root { --bg: #121416; --panel: #1b1e21; --line: #33383d; --text: #e8e6e1; --muted: #9aa0a6; --accent: #f2b31d; --green: #4cc76a; --red: #e5483b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Inter", "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: 0.06em; }
+    h1 span { display: block; font-size: 14px; font-weight: 400; letter-spacing: 0.28em; color: var(--accent); }
+    h2 { margin: 44px 0 10px; font-size: 23px; scroll-margin-top: 12px; }
+    h2 small { color: var(--accent); font-weight: 600; margin-right: 8px; }
+    p { margin: 10px 0; max-width: 68ch; }
+    a { color: var(--accent); }
+    b { color: #fff; }
+    .lead { color: var(--muted); }
+    .btn { display: inline-block; margin-top: 12px; padding: 10px 20px; border-radius: 6px; background: var(--accent); color: #1a1408; font-weight: 600; text-decoration: none; }
+    nav { margin: 18px 0 0; font-size: 15px; }
+    nav ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 30px; }
+    figure { margin: 16px 0; }
+    img { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+    figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
+    .par { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .par figure { margin: 0; }
+    .ok figcaption b { color: var(--green); } .mal figcaption b { color: var(--red); }
+    .movil { max-width: 300px; }
+    table { border-collapse: collapse; margin: 14px 0; width: 100%; font-size: 15px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+    td:first-child { color: var(--accent); white-space: nowrap; }
+    kbd { font: 600 12px/1 "JetBrains Mono", Consolas, monospace; background: #2a2f34; border: 1px solid #4a5058; border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; color: var(--text); }
+    .nota { border-left: 4px solid var(--accent); background: rgba(242,179,29,0.08); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+    footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
+    @media (max-width: 600px) { body { font-size: 16px; } h1 { font-size: 26px; } .par { grid-template-columns: 1fr; } nav ol { columns: 1; } td:first-child { white-space: normal; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>PRECISIÓN <span>guía con imágenes</span></h1>
+    <p class="lead">Cómo se tira en la galería: encarar, alinear las miras, apuntar y disparar. Es lo mismo que explica el tutorial de la aplicación, para leerlo con calma.</p>
+    <a class="btn" href="index.html">Abrir la galería</a>
+    <nav aria-label="Contenido">
+      <ol>
+        <li><a href="#puesto">El puesto de tiro</a></li>
+        <li><a href="#encarar">Encarar el arma</a></li>
+        <li><a href="#miras">Las miras: alza y guion</a></li>
+        <li><a href="#alinear">Alinear las miras</a></li>
+        <li><a href="#apuntar">Dónde apuntar</a></li>
+        <li><a href="#cansancio">Respiración y cansancio</a></li>
+        <li><a href="#disparo">El disparo</a></li>
+        <li><a href="#tablero">El tablero y la diana</a></li>
+        <li><a href="#escritorio">Controles en escritorio</a></li>
+        <li><a href="#movil">Controles en móvil</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <h2 id="puesto"><small>1</small>El puesto de tiro</h2>
+  <p>Estás en una galería cerrada con una pistola de precisión del .22 y la diana olímpica delante. <b>No te mueves del puesto</b> y la vista queda fija al frente: el arma solo se mueve cuando está encarada. La tarjeta se puede poner a 1, 5, 10, 15, 20 o 25 metros.</p>
+  <p>A la izquierda está la botonera; arriba, el tablero con la puntuación; abajo a la derecha, los cartuchos y la barra de cansancio.</p>
+  <figure><img src="docs/escritorio-tiro.jpg" alt="Vista del puesto de tiro con el arma encarada, la botonera a la izquierda y el tablero arriba" width="1366" height="768"><figcaption>El puesto de tiro en escritorio, con el arma encarada.</figcaption></figure>
+
+  <h2 id="encarar"><small>2</small>Encarar el arma</h2>
+  <p>Encarar es subir el arma a la altura de los ojos para ver las miras. En escritorio, mantén pulsado el <b>botón derecho del ratón</b> o pulsa <kbd>Z</kbd>; en móvil, toca el <b>botón de las miras</b>, el último de la botonera.</p>
+  <p>Con el arma encarada, apuntas moviendo el ratón (o con las flechas) en escritorio, o arrastrando un dedo en móvil. <b>Sin encarar no se puede apuntar ni disparar</b>: el botón de disparo está apagado hasta que encaras.</p>
+
+  <h2 id="miras"><small>3</small>Las miras: alza y guion</h2>
+  <p>Las miras son dos piezas: el <b>alza</b>, cerca del ojo, con una ranura en forma de U, y el <b>guion</b>, un poste en la punta del cañón. Están alineadas cuando el guion se ve <b>centrado en la ranura</b>, con la misma luz a cada lado, y <b>enrasado</b> con el borde superior del alza.</p>
+  <div class="par">
+    <figure class="ok"><img src="docs/guia-miras-alineadas.jpg" alt="Miras alineadas: el guion centrado en la ranura del alza y a su misma altura" width="640" height="400"><figcaption><b>Alineadas.</b> Guion centrado y enrasado.</figcaption></figure>
+    <figure class="mal"><img src="docs/guia-miras-desalineadas.jpg" alt="Miras desalineadas: el guion corrido a la derecha de la ranura y más bajo que el alza" width="640" height="400"><figcaption><b>Desalineadas.</b> Guion a la derecha y bajo: el disparo irá a la derecha y bajo.</figcaption></figure>
+  </div>
+  <p class="nota"><b>El disparo se va hacia donde se va el guion</b>, y más allá. Un desajuste pequeño ya baja la puntuación a cualquier distancia, y poner el guion sobre la diana no lo arregla si no está centrado en la ranura.</p>
+
+  <h2 id="alinear"><small>4</small>Alinear las miras</h2>
+  <p>Cada vez que encaras, las miras suben desalineadas. Hay que corregirlas antes de disparar:</p>
+  <ul>
+    <li><b>Escritorio</b>: con <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. W sube el guion, S lo baja, A lo lleva a la izquierda y D a la derecha.</li>
+    <li><b>Móvil</b>: sin levantar el dedo con el que apuntas, apoya un <b>segundo dedo</b> y arrástralo; el guion se mueve hacia donde arrastras.</li>
+  </ul>
+  <p>Hazlo poco a poco. Alinea siempre las miras <b>antes</b> de llevarlas a la diana.</p>
+
+  <h2 id="apuntar"><small>5</small>Dónde apuntar</h2>
+  <p>Depende del <b>centrado del arma</b> que elijas en el menú:</p>
+  <div class="par">
+    <figure><img src="docs/guia-pie-de-negro.jpg" alt="Puntería a pie de negro: el círculo negro apoyado entero sobre la punta del guion" width="640" height="400"><figcaption><b>A pie de negro.</b> El círculo negro, entero, apoyado sobre la punta del guion. El disparo va al 10.</figcaption></figure>
+    <figure><img src="docs/guia-centro.jpg" alt="Puntería a centro: la punta del guion en el centro del círculo negro" width="640" height="400"><figcaption><b>A centro.</b> La punta del guion en el centro de la diana. El disparo va donde apunta el guion.</figcaption></figure>
+  </div>
+  <p>El pie de negro es lo habitual en precisión: las miras negras se recortan mejor contra la cartulina clara que contra el negro. Se ajusta solo a la distancia elegida.</p>
+
+  <h2 id="cansancio"><small>6</small>Respiración y cansancio</h2>
+  <p>Mientras mantienes el arma encarada, la <b>respiración</b> mueve las miras cada vez más. Pasados unos seis segundos el brazo <b>se cansa</b>: el arma tiembla y las miras se desalinean solas. Cada disparo seguido sin bajar el arma cansa todavía más.</p>
+  <p>La solución es la misma que en la galería real: <b>baja el arma</b>, descansa un par de segundos y vuelve a encarar.</p>
+  <figure><img src="docs/guia-cansancio.jpg" alt="Indicador de cartuchos con la barra de cansancio en rojo" width="180" height="128"><figcaption>La barra bajo los cartuchos marca el cansancio. En rojo, toca bajar el arma.</figcaption></figure>
+
+  <h2 id="disparo"><small>7</small>El disparo</h2>
+  <p>Con las miras alineadas y en su sitio, dispara: <b>botón izquierdo del ratón</b> o <kbd>F</kbd> en escritorio; el <b>botón rojo</b>, o un toque corto con un tercer dedo, en móvil.</p>
+  <p>El salto del cañón mueve el arma y <b>vuelve a desalinear las miras</b>: corrígelas antes del siguiente disparo. El cargador lleva cinco cartuchos; se recarga con <kbd>R</kbd> o con el botón del cargador.</p>
+
+  <h2 id="tablero"><small>8</small>El tablero y la diana</h2>
+  <p>El tablero de arriba muestra la distancia y el centrado, los disparos hechos, el valor del último y el total. Debajo está el <b>casillero</b>: una casilla por disparo, en filas de diez con la suma de cada fila. Un 0 es un impacto en la cartulina fuera de los anillos; una ✕, un disparo fuera de la tarjeta.</p>
+  <figure><img src="docs/guia-tablero.jpg" alt="Tablero con cuatro ventanillas (distancia, disparos, último, total) y dos filas del casillero" width="540" height="136"><figcaption>El tablero tras catorce disparos.</figcaption></figure>
+  <p>Con <kbd>V</kbd>, o el botón del ojo, ves la diana de cerca. Los anillos valen de 1 a 10, y si el agujero toca la línea de un anillo cuenta el de más valor. Con <kbd>T</kbd>, o el botón de la flecha circular, pones una <b>diana nueva</b> y el casillero vuelve a cero.</p>
+  <figure><img src="docs/escritorio-diana.jpg" alt="La diana vista de cerca con los impactos" width="1366" height="768"><figcaption>La diana de cerca, con los impactos de la tanda.</figcaption></figure>
+
+  <h2 id="escritorio"><small>9</small>Controles en escritorio</h2>
+  <table>
+    <tr><th>Tecla o ratón</th><th>Acción</th></tr>
+    <tr><td>Ratón · flechas</td><td>Apuntar, con el arma encarada</td></tr>
+    <tr><td>Clic derecho (mantener) · <kbd>Z</kbd></td><td>Encarar las miras</td></tr>
+    <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Alinear las miras, con el arma encarada</td></tr>
+    <tr><td>Clic izquierdo · <kbd>F</kbd></td><td>Disparar, con el arma encarada</td></tr>
+    <tr><td><kbd>R</kbd></td><td>Recargar</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Diana nueva y casillero a cero</td></tr>
+    <tr><td><kbd>Q</kbd> / <kbd>E</kbd> · rueda</td><td>Acercar / alejar la tarjeta</td></tr>
+    <tr><td><kbd>V</kbd></td><td>Ver la diana de cerca</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Abrir y cerrar el menú</td></tr>
+  </table>
+  <p>Cada botón de la botonera lleva escrita su tecla. Al hacer clic en la galería se captura el ratón; <kbd>Esc</kbd> lo libera y abre el menú.</p>
+
+  <h2 id="movil"><small>10</small>Controles en móvil</h2>
+  <table>
+    <tr><th>Gesto</th><th>Acción</th></tr>
+    <tr><td>Un dedo, arrastrar</td><td>Mueve el arma, con el arma encarada</td></tr>
+    <tr><td>Segundo dedo, arrastrar</td><td>Alinea alza y guion, sin levantar el primero</td></tr>
+    <tr><td>Tercer dedo, toque corto</td><td>Dispara, con el arma encarada (o usa el botón rojo)</td></tr>
+  </table>
+  <p>La botonera de la izquierda tiene, de arriba abajo: menú, diana nueva, ver la diana, acercar, alejar, recargar y encarar.</p>
+  <figure class="movil"><img src="docs/movil-tiro.jpg" alt="La galería en un móvil en vertical: tablero arriba, botonera a la izquierda y botón rojo de disparo abajo a la derecha" width="780" height="1560"><figcaption>En móvil: tablero, botonera y botón de disparo.</figcaption></figure>
+
+  <footer>
+    <a class="btn" href="index.html">Abrir la galería</a>
+  </footer>
+</main>
+</body>
+</html>
