@@ -1,8 +1,8 @@
-// Diana de precisión olímpica 25 m (ISSF): tarjeta de 50 x 50 cm con anillos 1-10.
+// Diana de precisión olímpica 25 m (ISSF): tarjeta de 55 x 55 cm con anillos 1-10 (el 1 mide 50 cm y deja 2,5 cm de margen).
 import * as THREE from 'three';
 
 // step: ancho de cada anillo (m). blackTo: el negro llega hasta el anillo 7.
-export const CARD = { w: 0.5, h: 0.5, rings: 10, step: 0.025, blackTo: 7, card: '#f2eee6' };
+export const CARD = { w: 0.55, h: 0.55, rings: 10, step: 0.025, blackTo: 7, card: '#f2eee6' };
 
 function ringToRadius(ring) { return (11 - ring) * CARD.step; } // anillo 10 => 1 paso, anillo 1 => 10 pasos
 export const BLACK_RADIUS = ringToRadius(CARD.blackTo); // radio del círculo negro (m)
@@ -34,10 +34,39 @@ function cardGeometry() {
   return geo;
 }
 
-// Textura de la diana dibujada en un canvas: cartulina, círculo negro, anillos y números
+// Logotipos de las esquinas de la tarjeta, cruzados: cada uno ocupa dos esquinas opuestas, así en ningún lado
+// (izquierdo, derecho, alto o bajo) se repite el mismo. [archivo, esquinas como (sx, sy): -1 izquierda/abajo, 1 derecha/arriba]
+const CORNER = 0.085; // lado del hueco de cada esquina (m): lo que cabe fuera del anillo 1
+const LOGOS = [
+  ['img/logo-sports-center.png', [[-1, 1], [1, -1]]],
+  ['img/logo-cife.png', [[1, 1], [-1, -1]]],
+].map(([src, corners]) => { const img = new Image(); img.src = src; return { img, corners }; });
+
+// Dibuja los logotipos en el canvas de la tarjeta (cuando cada imagen termina de cargar) y refresca la textura
+function drawLogos(ctx, cw, ch, tex) {
+  const box = CORNER / CARD.w * cw, pad = 0.006 / CARD.w * cw;
+  for (const { img, corners } of LOGOS) {
+    const draw = () => {
+      const k = Math.min(box / img.naturalWidth, box / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.imageSmoothingQuality = 'high';
+      for (const [sx, sy] of corners) {
+        const x = sx < 0 ? pad + (box - w) / 2 : cw - pad - box + (box - w) / 2;
+        const y = sy > 0 ? pad + (box - h) / 2 : ch - pad - box + (box - h) / 2;
+        ctx.drawImage(img, x, y, w, h);
+      }
+      ctx.restore();
+      tex.needsUpdate = true;
+    };
+    if (img.complete && img.naturalWidth) draw(); else img.addEventListener('load', draw, { once: true });
+  }
+}
+
+// Textura de la diana dibujada en un canvas: cartulina, círculo negro, anillos, números y logotipos en las esquinas
 function cardTexture() {
   const p = CARD;
-  const cw = 512, ch = Math.round(cw * (p.h / p.w));
+  const cw = 1024, px = cw / 512, ch = Math.round(cw * (p.h / p.w));
   const c = document.createElement('canvas');
   c.width = cw; c.height = ch;
   const ctx = c.getContext('2d');
@@ -47,7 +76,7 @@ function cardTexture() {
   ctx.fillRect(0, 0, cw, ch);
   for (let i = 0; i < 3000; i++) {
     ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.03})`;
-    ctx.fillRect(Math.random() * cw, Math.random() * ch, 2, 2);
+    ctx.fillRect(Math.random() * cw, Math.random() * ch, 2 * px, 2 * px);
   }
   const cx = tx(0), cy = ty(p.h / 2);
   const rpx = ring => (ringToRadius(ring) / p.w) * cw;
@@ -57,8 +86,8 @@ function cardTexture() {
   // anillos
   for (let ring = 1; ring <= p.rings; ring++) {
     ctx.beginPath(); ctx.arc(cx, cy, rpx(ring), 0, Math.PI * 2);
-    ctx.strokeStyle = ring <= p.blackTo ? '#f2eee6' : '#222';
-    ctx.lineWidth = ring === 10 ? 1.5 : 2;
+    ctx.strokeStyle = ring > p.blackTo ? '#f2eee6' : '#222'; // claras dentro del negro (8-10), oscuras sobre el blanco
+    ctx.lineWidth = (ring === 10 ? 1.5 : 2) * px;
     ctx.stroke();
   }
   // números
@@ -77,11 +106,12 @@ function cardTexture() {
   for (const ang of [-Math.PI / 2, Math.PI / 2, 0, Math.PI]) ctx.fillText('9', cx + Math.cos(ang) * r9, cy + Math.sin(ang) * r9);
   ctx.font = `bold ${Math.max(8, Math.round(cw * 0.02))}px sans-serif`;
   ctx.fillText('10', cx, cy);
-  ctx.strokeStyle = '#999'; ctx.lineWidth = 2;
-  ctx.strokeRect(1, 1, cw - 2, ch - 2);
+  ctx.strokeStyle = '#999'; ctx.lineWidth = 2 * px;
+  ctx.strokeRect(px, px, cw - 2 * px, ch - 2 * px);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
+  drawLogos(ctx, cw, ch, t);
   return t;
 }
 

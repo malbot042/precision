@@ -16,7 +16,9 @@ const $ = id => document.getElementById(id);
 const BASE_FOV = 75;       // campo de visión sin encarar (grados)
 export const EYE = 1.65;          // altura de los ojos, de pie (m)
 const SENS = 1;            // sensibilidad del ratón
-const ARROW_SENS = 1;      // velocidad de apuntado con flechas
+// Apuntado con flechas (rad/s): empieza fino, para afinar con toques cortos (un toque de 80 ms mueve unos
+// 0,25 mrad, 6 mm a 25 m), y acelera si se mantiene la tecla, para recorrer distancias largas.
+const ARROW_MIN = 0.003, ARROW_MAX = 0.08, ARROW_RAMP = 1.2; // velocidad inicial, máxima y segundos hasta alcanzarla
 const SIGHT_GAIN = 7;      // cuánto se exagera en pantalla la desalineación de las miras
 // Pie de negro: línea de blanco que se deja ver entre la punta del guion y el círculo negro (rad).
 // Es un ángulo, no una medida sobre la tarjeta, para que la línea se vea igual de fina a cualquier distancia
@@ -244,15 +246,18 @@ export class Shooter {
     // Apuntado con flechas (solo con el arma encarada)
     const aiming = this.isAiming();
     if (aiming) {
-      const aimSpeed = 1.5 / Math.max(1, this.currentZoom() * 0.8) * ARROW_SENS * dt;
-      this.aimBy(((keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0)) * aimSpeed,
-        ((keys.has('ArrowUp') ? 1 : 0) - (keys.has('ArrowDown') ? 1 : 0)) * aimSpeed);
-    }
+      const ax = (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0);
+      const ay = (keys.has('ArrowUp') ? 1 : 0) - (keys.has('ArrowDown') ? 1 : 0);
+      this.arrowHold = ax || ay ? (this.arrowHold || 0) + dt : 0;
+      const k = Math.min(1, this.arrowHold / ARROW_RAMP);
+      const aimSpeed = (ARROW_MIN + (ARROW_MAX - ARROW_MIN) * k * k) * dt;
+      this.aimBy(ax * aimSpeed, ay * aimSpeed);
+    } else this.arrowHold = 0;
 
     // Al apuntar, WASD ajusta la alineación de las miras (alza/deriva)
     // (W sube el guion, S lo baja, D lo lleva a la derecha y A a la izquierda)
     if (aiming) {
-      const step = 0.0012 * ARROW_SENS * dt;
+      const step = 0.0012 * dt;
       this.adjustSights(
         ((keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0)) * step,
         ((keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0)) * step);

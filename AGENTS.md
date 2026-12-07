@@ -19,9 +19,9 @@ Simulador web de tiro de **precisión con pistola .22 LR** en una galería cerra
 
 ## Requisitos funcionales
 
-1. **Escenario**: galería cerrada de 17 × 35 × 2,5 m. El tirador está fijo en el origen, de pie (ojos a 1,65 m), mirando hacia −z. **No se mueve ni gira la cabeza**: sin encarar, la vista queda fija al frente. El arma solo se mueve con el arma encarada, dentro de ±0,3 rad en horizontal y ±0,25 rad en vertical, y solo entonces se puede disparar (el botón de disparo está apagado sin encarar).
-2. **Diana**: tarjeta de 50 × 50 cm, centro a **1,60 m** de altura, sin rótulos. Anillos 1–10 de 2,5 cm de ancho (el 10 tiene 2,5 cm de radio); negro hasta el anillo 7 (radio 10 cm). El soporte (estacas y base) va **detrás** de la tarjeta.
-   En la pared del fondo, a los lados de la diana, van dos logotipos (`img/`): Sports Center Gavarres a la izquierda y CIFE Group a la derecha. Deben leerse sin distraer: apagados, sin brillo propio y apartados 1,8 m del eje de la diana.
+1. **Escenario**: galería cerrada de 17 × 35 × 2,5 m, con el aspecto de una galería real de interior: suelo de losas grises, paredes de paneles oscuros acanalados, techo casi negro de lamas y, al fondo, talud de tierra parabalas. Luz ambiente pareja, sin puntos de luz en el techo. El tirador está fijo en el origen, de pie (ojos a 1,65 m), mirando hacia −z. **No se mueve ni gira la cabeza**: sin encarar, la vista queda fija al frente. El arma solo se mueve con el arma encarada, dentro de ±0,3 rad en horizontal y ±0,25 rad en vertical, y solo entonces se puede disparar (el botón de disparo está apagado sin encarar).
+2. **Diana**: tarjeta de 55 × 55 cm (el anillo 1 mide 50 cm de diámetro y queda entero dentro, con 2,5 cm de margen), centro a **1,60 m** de altura, sin rótulos. En las cuatro esquinas lleva los dos logotipos cruzados (Sports Center arriba a la izquierda y abajo a la derecha; CIFE arriba a la derecha y abajo a la izquierda), de modo que en ningún lado se repite el mismo; caben en el hueco de 8,5 cm que deja el anillo 1. Anillos 1–10 de 2,5 cm de ancho (el 10 tiene 2,5 cm de radio); negro hasta el anillo 7 (radio 10 cm). El soporte (estacas y base) va **detrás** de la tarjeta.
+   En la pared del fondo, a los lados de la diana, van dos logotipos (`img/`): Sports Center Gavarres a la izquierda y CIFE Group a la derecha. Deben leerse sin distraer: sobre una placa clara que los separa de la tierra del fondo, sin brillo propio y apartados 1,8 m del eje de la diana.
 3. **Distancia**: la tarjeta se coloca a 1, 5, 10, 15, 20 o 25 m. Cambiarla pone tarjeta nueva.
 4. **Arma**: una sola, pistola de precisión .22 LR, cargador de 5, miras abiertas negras (alza en U y guion de poste). En pantalla solo aparece el calibre, sin marca ni modelo.
 5. **Centrado del arma** (opción):
@@ -128,6 +128,7 @@ Resultado apuntando con el guion al pie del negro (medido):
 
 ### Entrada
 - Escritorio: captura de puntero (*pointer lock*) al hacer clic; Esc la libera y eso abre el menú. Tras un Esc el navegador puede negarse a recapturar el ratón enseguida: se muestra el aviso «Haz clic para capturar el ratón».
+- Flechas: mueven la puntería a 3 mrad/s al pulsar y aceleran (cuadráticamente) hasta 80 mrad/s si se mantienen 1,2 s. Un toque corto mueve unos 0,25 mrad (6 mm a 25 m), para poder afinar dentro del 10.
 - Táctil: se activa con `matchMedia('(pointer: coarse)')` o al primer `touchstart` (`body.touch`). Sensibilidad del primer dedo: 0,12 × la del ratón. Toque de disparo: menos de 350 ms y menos de 14 px de recorrido.
 
 ### Sin conexión (`sw.js`)

@@ -30,7 +30,7 @@ Instalada, se abre a pantalla completa, sin la barra del navegador. Con conexió
 ## Qué incluye
 
 - **Galería cerrada** de 17 × 35 × 2,5 m con el puesto de tiro marcado en el suelo.
-- **Diana**: tarjeta de 50 × 50 cm sobre estacas, con anillos 1–10 (negro hasta el 7). El agujero puntúa el anillo superior si toca su línea.
+- **Diana**: tarjeta de 55 × 55 cm sobre estacas, con anillos 1–10 (negro hasta el 7). El agujero puntúa el anillo superior si toca su línea.
 - **Arma**: pistola de precisión .22 LR, cargador de 5, miras abiertas (alza en U y guion).
 - **Vista fija**: el tirador no se mueve ni gira la cabeza. El arma solo se mueve, y solo se puede disparar, con el arma encarada; hasta entonces el botón de disparo está apagado.
 - **Puntería**: al encarar, el arma se acerca para ver alza y guion, y las miras suben **desalineadas**: hay que centrar el guion en la ranura y enrasarlo con el alza (WASD, o el segundo dedo en móvil) antes de disparar. El disparo se va hacia donde se va el guion, y más allá: un desajuste pequeño ya baja la puntuación a cualquier distancia (a 10 m, el guion a media luz del centro es un 8 o un 9; tocando el lado de la ranura, un 6). Poner el guion sobre la diana no compensa unas miras mal alineadas.

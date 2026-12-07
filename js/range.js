@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 
 // Dimensiones interiores (m). El tirador está en z = 0 mirando hacia -z; la diana se coloca entre 1 y 25 m (z = -1 … -25).
-export const GALLERY = { width: 17, height: 2.5, backZ: 5, frontZ: -30, floorColor: '#b5aa96', wallColor: '#d8d2c8', backColor: '#cfc8bc' };
+export const GALLERY = { width: 17, height: 2.5, backZ: 5, frontZ: -30 };
 
 // Textura a partir de un canvas dibujado por draw(ctx, w, h), repetible
 function canvasTex(w, h, draw, repeat) {
@@ -17,24 +17,98 @@ function canvasTex(w, h, draw, repeat) {
   return t;
 }
 
-// Color liso con un poco de ruido
-function uniformTex(hex, repeatX = 6, repeatY = 6) {
-  const v = parseInt(hex.replace('#', ''), 16);
-  const r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255;
-  return canvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = `rgb(${r},${g},${b})`;
-    ctx.fillRect(0, 0, w, h);
-    const img = ctx.getImageData(0, 0, w, h);
-    const d = img.data;
-    for (let i = 0; i < d.length; i += 4) {
-      const n = (Math.random() - 0.5) * 16;
-      const c = (Math.random() - 0.5) * 4;
-      d[i] = Math.max(0, Math.min(255, d[i] + n + c));
-      d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
-      d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n - c));
+// Ruido fino sobre lo ya dibujado, para que las superficies no queden planas
+function grain(ctx, w, h, amount) {
+  const img = ctx.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * amount;
+    d[i] = Math.max(0, Math.min(255, d[i] + n));
+    d[i + 1] = Math.max(0, Math.min(255, d[i + 1] + n));
+    d[i + 2] = Math.max(0, Math.min(255, d[i + 2] + n));
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
+// Suelo: losas grises de hormigón a matajunta, de tonos desiguales. La textura cubre 4 × 4 m (losas de 1 × 0,5 m).
+function floorTex(repeatX, repeatY) {
+  return canvasTex(512, 512, (ctx, w, h) => {
+    const rows = 8, rh = h / rows, sw = w / 4;
+    for (let r = 0; r < rows; r++) {
+      const off = (r % 2) * sw / 2 + (Math.random() - 0.5) * sw * 0.3;
+      for (let c = -1; c < 5; c++) {
+        const v = 120 + Math.random() * 22;
+        ctx.fillStyle = `rgb(${v + 4},${v + 1},${v - 4})`;
+        ctx.fillRect(off + c * sw, r * rh, sw, rh);
+        ctx.fillStyle = 'rgba(40,38,36,0.55)'; // juntas
+        ctx.fillRect(off + c * sw, r * rh, 1.5, rh);
+      }
+      ctx.fillStyle = 'rgba(40,38,36,0.55)';
+      ctx.fillRect(0, r * rh, w, 1.5);
     }
-    ctx.putImageData(img, 0, 0);
+    grain(ctx, w, h, 14);
   }, [repeatX, repeatY]);
+}
+
+// Paredes: paneles oscuros acanalados en vertical, con el baño de luz de un foco por tramo. Un tramo = 2,5 m de pared.
+function wallTex(repeatX) {
+  return canvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = '#4a4b4e';
+    ctx.fillRect(0, 0, w, h);
+    const ribs = 16, rw = w / ribs;
+    for (let i = 0; i < ribs; i++) { // cada canal: un lado en sombra y un filo claro
+      const g = ctx.createLinearGradient(i * rw, 0, (i + 1) * rw, 0);
+      g.addColorStop(0, 'rgba(0,0,0,0.38)'); g.addColorStop(0.45, 'rgba(0,0,0,0)');
+      g.addColorStop(0.8, 'rgba(255,255,255,0.07)'); g.addColorStop(1, 'rgba(0,0,0,0.3)');
+      ctx.fillStyle = g;
+      ctx.fillRect(i * rw, 0, rw, h);
+    }
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; // junta horizontal entre paneles y zócalo
+    ctx.fillRect(0, h * 0.62, w, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.fillRect(0, h * 0.94, w, h * 0.06);
+    const cone = ctx.createRadialGradient(w / 2, -h * 0.1, 0, w / 2, h * 0.1, h * 0.95); // foco desde arriba
+    cone.addColorStop(0, 'rgba(255,244,225,0.26)'); cone.addColorStop(0.5, 'rgba(255,244,225,0.08)'); cone.addColorStop(1, 'rgba(255,244,225,0)');
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(w * 0.42, 0); ctx.lineTo(w * 0.58, 0); ctx.lineTo(w * 0.95, h); ctx.lineTo(w * 0.05, h); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = cone; ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+    grain(ctx, w, h, 10);
+  }, [repeatX, 1]);
+}
+
+// Techo: casi negro, con lamas transversales (bafles). La textura cubre 2 × 2 m.
+function ceilTex(repeatX, repeatY) {
+  return canvasTex(128, 128, (ctx, w, h) => {
+    ctx.fillStyle = '#26272a';
+    ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 16) {
+      const g = ctx.createLinearGradient(0, y, 0, y + 16);
+      g.addColorStop(0, 'rgba(0,0,0,0.5)'); g.addColorStop(0.5, 'rgba(255,255,255,0.05)'); g.addColorStop(1, 'rgba(0,0,0,0.35)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, y, w, 16);
+    }
+    grain(ctx, w, h, 8);
+  }, [repeatX, repeatY]);
+}
+
+// Fondo: talud de tierra parabalas, más oscuro arriba (queda bajo la visera), con un larguero claro en lo alto
+// y un murete oscuro en la base. Una sola imagen para toda la pared.
+function bermTex() {
+  return canvasTex(2048, 288, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#4a2c10'); g.addColorStop(0.35, '#99601f'); g.addColorStop(1, '#b77a30');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5000; i++) { // terrones y manchas
+      const r = 1 + Math.random() * 7, light = Math.random() < 0.5;
+      ctx.fillStyle = light ? `rgba(225,170,95,${Math.random() * 0.12})` : `rgba(60,32,8,${Math.random() * 0.16})`;
+      ctx.beginPath(); ctx.ellipse(Math.random() * w, Math.random() * h, r * 2, r, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    grain(ctx, w, h, 22);
+    ctx.fillStyle = '#b9b9b6'; ctx.fillRect(0, 0, w, h * 0.045);          // larguero
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, h * 0.045, w, 4); // su sombra
+    ctx.fillStyle = '#3a3836'; ctx.fillRect(0, h * 0.93, w, h * 0.07);    // murete
+  });
 }
 
 // Construye la galería y la añade a la escena. Devuelve { group, shootables }: shootables son las mallas
@@ -50,7 +124,7 @@ export function buildRange(scene, gal = GALLERY) {
 
   // Suelo
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(W, L),
-    new THREE.MeshStandardMaterial({ map: uniformTex(gal.floorColor, Math.max(1, W / 4), Math.max(1, L / 4)), roughness: 0.95 }));
+    new THREE.MeshStandardMaterial({ map: floorTex(W / 4, L / 4), roughness: 0.95 }));
   ground.rotation.x = -Math.PI / 2;
   ground.position.set(0, 0, midZ);
   ground.receiveShadow = true;
@@ -59,7 +133,7 @@ export function buildRange(scene, gal = GALLERY) {
   shootables.push(ground);
 
   // Techo
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, L), new THREE.MeshStandardMaterial({ color: 0xded8ce, roughness: 0.95 }));
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, L), new THREE.MeshStandardMaterial({ map: ceilTex(W / 2, L / 2), roughness: 0.95 }));
   ceil.rotation.x = Math.PI / 2;
   ceil.position.set(0, H, midZ);
   ceil.receiveShadow = true;
@@ -69,7 +143,7 @@ export function buildRange(scene, gal = GALLERY) {
 
   // Paredes
   const T = 0.4;
-  const wallMat = color => new THREE.MeshStandardMaterial({ map: uniformTex(color, 6, 3), roughness: 0.92 });
+  const wallMat = map => new THREE.MeshStandardMaterial({ map, roughness: 0.92 });
   const addWall = (w, h, d, x, y, z, mat) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     m.position.set(x, y, z);
@@ -79,22 +153,14 @@ export function buildRange(scene, gal = GALLERY) {
     g.add(m);
     shootables.push(m);
   };
-  addWall(T, H, L + T * 2, minX - T / 2, H / 2, midZ, wallMat(gal.wallColor));
-  addWall(T, H, L + T * 2, maxX + T / 2, H / 2, midZ, wallMat(gal.wallColor));
-  addWall(W + T * 2, H, T, 0, H / 2, maxZ + T / 2, wallMat(gal.wallColor));
-  addWall(W + T * 2, H, T, 0, H / 2, minZ - T / 2, wallMat(gal.backColor)); // fondo
+  addWall(T, H, L + T * 2, minX - T / 2, H / 2, midZ, wallMat(wallTex(L / 2.5)));
+  addWall(T, H, L + T * 2, maxX + T / 2, H / 2, midZ, wallMat(wallTex(L / 2.5)));
+  addWall(W + T * 2, H, T, 0, H / 2, maxZ + T / 2, wallMat(wallTex(W / 2.5)));
+  addWall(W + T * 2, H, T, 0, H / 2, minZ - T / 2, wallMat(bermTex())); // fondo
 
-  // Iluminación interior: un plafón cada 10 m
-  g.add(new THREE.AmbientLight(0xffffff, 0.18));
-  for (let z = Math.floor(maxZ / 10) * 10; z >= Math.ceil(minZ / 10) * 10; z -= 10) {
-    const lamp = new THREE.PointLight(0xfff6e6, 18, 35, 2);
-    lamp.position.set(0, H - 0.3, z);
-    g.add(lamp);
-    const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({ color: 0xfff8ea }));
-    panel.rotation.x = Math.PI / 2;
-    panel.position.set(0, H - 0.02, z);
-    g.add(panel);
-  }
+  // Iluminación interior: solo luz ambiente pareja (más la general de main.js). Sin plafones ni focos en el techo,
+  // que sobre el techo oscuro dejaban manchas de luz.
+  g.add(new THREE.AmbientLight(0xfff6e6, 0.75));
 
   // Puesto de tiro: cuadro amarillo de 1 m con una flecha hacia la diana
   const yellow = new THREE.MeshBasicMaterial({ color: 0xf2d230, transparent: true, opacity: 0.9 });
@@ -112,7 +178,7 @@ export function buildRange(scene, gal = GALLERY) {
   arrow.position.y = 0.013;
   g.add(arrow);
 
-  // Logotipos en la pared del fondo, a los lados de la diana. Van algo apagados y sin brillo propio (los ilumina
+  // Logotipos en la pared del fondo, a los lados de la diana. Van sobre una placa clara y sin brillo propio (los ilumina
   // la galería) para que se lean sin distraer; no entran en shootables: la bala los atraviesa y da en la pared.
   // Cada uno: archivo, ancho/alto de la imagen, alto en metros y lado (-1 izquierda, 1 derecha).
   const GAP = 1.8; // del eje de la diana al borde interior de cada logotipo (m)
@@ -122,10 +188,13 @@ export function buildRange(scene, gal = GALLERY) {
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
     const w = h * aspect;
-    const logo = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
-      new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0.85, roughness: 0.95 }));
-    logo.position.set(side * (GAP + w / 2), 1.55, minZ + 0.01);
-    g.add(logo);
+    // placa clara detrás, para que el logotipo contraste con la tierra del fondo
+    const M = 0.12; // margen de la placa alrededor del logotipo (m)
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(w + M * 2, h + M * 2), new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.95 }));
+    plate.position.set(side * (GAP + M + w / 2), 1.55, minZ + 0.01);
+    const logo = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.95 }));
+    logo.position.copy(plate.position).z += 0.005;
+    g.add(plate, logo);
   }
 
   scene.add(g);
