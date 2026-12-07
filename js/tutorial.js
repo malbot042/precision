@@ -19,7 +19,7 @@ const STEPS = [
   },
   {
     title: 'Encarar el arma',
-    text: app => (app.touch ? 'Toca el botón de las miras, el último de la barra de la izquierda,' : 'Mantén pulsado el botón derecho del ratón, o pulsa la tecla Z, que es el botón de las miras, el último de la barra,') + ' para encarar: el arma sube a la altura de los ojos y ves las miras. Con el arma encarada, ' + (app.touch ? 'arrastra un dedo por la pantalla' : 'mueve el ratón, o usa las flechas,') + ' para apuntar. Sin encarar no se puede apuntar ni disparar.',
+    text: app => (app.touch ? 'Toca el botón de las miras, el último de la barra de la izquierda,' : 'Mantén pulsado el botón derecho del ratón, o pulsa la tecla Z, que es el botón de las miras, el último de la barra,') + ' para encarar: el arma sube a la altura de los ojos y ves las miras. Con el arma encarada, ' + (app.touch ? 'arrastra un dedo por la pantalla' : 'mueve el ratón, o usa las flechas: con toques cortos afinas y, si las mantienes, van más deprisa,') + ' para apuntar. Sin encarar no se puede apuntar ni disparar.',
     ads: true, aim: 'wall', hl: ['KeyZ'],
   },
   {

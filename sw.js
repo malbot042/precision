@@ -5,7 +5,7 @@
 //   y actualiza la caché con la respuesta; si la red falla, responde desde la caché.
 // - Al añadir o quitar archivos de la aplicación hay que actualizar ASSETS y subir CACHE,
 //   para que la instalación nueva sustituya a la anterior.
-const CACHE = 'precision-v3';
+const CACHE = 'precision-v4';
 const ASSETS = [
   './', 'index.html', 'tutorial.html', 'manifest.webmanifest',
   'css/style.css',

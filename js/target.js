@@ -35,25 +35,27 @@ function cardGeometry() {
 }
 
 // Logotipos de las esquinas de la tarjeta, cruzados: cada uno ocupa dos esquinas opuestas, así en ningún lado
-// (izquierdo, derecho, alto o bajo) se repite el mismo. [archivo, esquinas como (sx, sy): -1 izquierda/abajo, 1 derecha/arriba]
-const CORNER = 0.085; // lado del hueco de cada esquina (m): lo que cabe fuera del anillo 1
+// (izquierdo, derecho, alto o bajo) se repite el mismo. [archivo, tamaño relativo al hueco, esquinas como (sx, sy): -1 izquierda/abajo, 1 derecha/arriba]
+const CORNER = 0.085; // lado del hueco de cada esquina (m): lo que cabe fuera del anillo 1.
+// El de CIFE, apaisado, va a 1,5 veces: pegado a la esquina sigue sin tocar el anillo 1 (queda a 5 mm)
 const LOGOS = [
-  ['img/logo-sports-center.png', [[-1, 1], [1, -1]]],
-  ['img/logo-cife.png', [[1, 1], [-1, -1]]],
-].map(([src, corners]) => { const img = new Image(); img.src = src; return { img, corners }; });
+  ['img/logo-sports-center.png', 1, [[-1, 1], [1, -1]]],
+  ['img/logo-cife.png', 1.5, [[1, 1], [-1, -1]]],
+].map(([src, scale, corners]) => { const img = new Image(); img.src = src; return { img, scale, corners }; });
 
 // Dibuja los logotipos en el canvas de la tarjeta (cuando cada imagen termina de cargar) y refresca la textura
 function drawLogos(ctx, cw, ch, tex) {
-  const box = CORNER / CARD.w * cw, pad = 0.006 / CARD.w * cw;
-  for (const { img, corners } of LOGOS) {
+  const pad = 0.006 / CARD.w * cw;
+  for (const { img, scale, corners } of LOGOS) {
+    const box = CORNER * scale / CARD.w * cw;
     const draw = () => {
       const k = Math.min(box / img.naturalWidth, box / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
       ctx.save();
       ctx.globalAlpha = 0.9;
       ctx.imageSmoothingQuality = 'high';
       for (const [sx, sy] of corners) {
-        const x = sx < 0 ? pad + (box - w) / 2 : cw - pad - box + (box - w) / 2;
-        const y = sy > 0 ? pad + (box - h) / 2 : ch - pad - box + (box - h) / 2;
+        const x = sx < 0 ? pad : cw - pad - w; // pegado a su esquina
+        const y = sy > 0 ? pad : ch - pad - h;
         ctx.drawImage(img, x, y, w, h);
       }
       ctx.restore();
