@@ -1,0 +1,185 @@
+// Tutorial guiado: cada paso explica una parte de la técnica (texto y, si se quiere, voz)
+// y coloca al tirador en la postura correspondiente para verla en la galería.
+import { EYE } from './shooter.js';
+import { BLACK_RADIUS } from './target.js';
+import * as Audio from './audio.js';
+
+const $ = id => document.getElementById(id);
+
+// Cada paso: title, text(app) y la postura de demostración:
+//   ads: arma encarada · aim: 'wall' (pared del fondo, junto a la diana), 'hold' (punto de puntería
+//   según el centrado elegido) o nada (al frente) · adj: desalineación de miras [x, y] · align: la
+//   corrige sola al cabo de un momento · breath: respiración al máximo · fire: dispara · view: diana de cerca
+const STEPS = [
+  {
+    title: 'El puesto de tiro',
+    text: app => `Estás en el puesto de tiro de una galería olímpica, con una pistola de precisión del .22 y la diana a ${app.settings.distance} metros. No puedes moverte del puesto: lo único que cambia es la distancia de la tarjeta. Con el ratón, o con las flechas, mueves el arma para apuntar.`,
+  },
+  {
+    title: 'Encarar el arma',
+    text: () => 'Mantén pulsado el botón derecho del ratón, o pulsa la tecla Z, para encarar: el arma sube a la altura de los ojos y ves las miras. Sin encarar, el disparo sale muy disperso; para ser preciso hay que disparar siempre con el arma encarada.',
+    ads: true, aim: 'wall',
+  },
+  {
+    title: 'Las miras: alza y guion',
+    text: () => 'Las miras son dos piezas: el alza, cerca del ojo, con una ranura en forma de U, y el guion, un poste en la punta del cañón. Están alineadas cuando el guion queda centrado en la ranura, con la misma luz a cada lado, y su punta enrasa con el borde superior del alza. Así es como las ves ahora.',
+    ads: true, aim: 'wall',
+  },
+  {
+    title: 'Miras desalineadas',
+    text: () => 'Ahora las miras están desalineadas: el guion ya no está centrado en la ranura ni enrasa con el alza. Con las miras así, el disparo no va donde apunta el guion, y el error crece con la distancia: un desvío que apenas se nota en las miras saca el impacto del negro a 25 metros.',
+    ads: true, aim: 'wall', adj: [0.0016, 0.0012],
+  },
+  {
+    title: 'Alinear las miras',
+    text: () => 'Con el arma encarada, las teclas W, A, S y D corrigen la alineación: W y S en vertical, A y D en horizontal. Pulsa poco a poco hasta ver otra vez el guion centrado en la ranura y enrasado con el alza. Fíjate en cómo se corrige. Alinea siempre las miras antes de llevarlas a la diana.',
+    ads: true, aim: 'wall', adj: [0.0016, 0.0012], align: true,
+  },
+  {
+    title: 'Dónde apuntar',
+    text: app => app.settings.hold === 'six'
+      ? 'El arma está centrada a pie de negro. Con las miras alineadas, sube el arma hasta que el círculo negro quede apoyado, entero, sobre la punta del guion, como una bola sobre un poste. No tapes el negro con las miras: si lo ves completo y las miras están alineadas, el disparo va al diez.'
+      : 'El arma está centrada a centro. Con las miras alineadas, lleva la punta del guion al centro del círculo negro: el disparo va exactamente donde apunta la punta del guion. Las miras tapan la mitad inferior del negro.',
+    ads: true, aim: 'hold',
+  },
+  {
+    title: 'La respiración',
+    text: () => 'Mientras mantienes el arma encarada, la respiración mueve las miras, y el movimiento crece con el tiempo: a los seis segundos es máximo, como ves ahora. No te eternices apuntando. Si el disparo no sale pronto, baja el arma, descansa y vuelve a encarar: la respiración empieza de cero.',
+    ads: true, aim: 'hold', breath: true,
+  },
+  {
+    title: 'El disparo',
+    text: () => 'Con las miras alineadas y en su sitio, dispara con el botón izquierdo del ratón o con la tecla F. El salto del cañón mueve el arma y deja las miras un poco desalineadas: antes del siguiente disparo, vuelve a alinearlas con W, A, S y D y a colocar el arma en la diana.',
+    ads: true, aim: 'hold', fire: true,
+  },
+  {
+    title: 'Ver la diana',
+    text: () => 'Pulsa V para ver la diana de cerca y comprobar tus impactos, y V otra vez para volver al puesto. Los anillos valen de uno a diez, y si el agujero toca la línea de un anillo cuenta el de más valor. Arriba ves siempre el número de impactos, el total y el valor del último disparo.',
+    view: true,
+  },
+  {
+    title: 'Cargador, series y distancia',
+    text: () => 'El cargador lleva cinco cartuchos: recarga con R. La tecla T pone una diana nueva. Con Q y E, o con la rueda del ratón, acercas o alejas la tarjeta. Y con Enter empiezas una serie cronometrada de diez disparos: espera al pitido, y el tiempo se para en el último disparo. Ya puedes practicar.',
+  },
+];
+
+export class Tutorial {
+  constructor(app) {
+    this.app = app;
+    this.active = false;
+    this.i = 0;
+    this.t = 0; // tiempo en el paso actual
+    this.canSpeak = 'speechSynthesis' in window;
+    $('tut-prev').onclick = () => this.go(this.i - 1);
+    $('tut-next').onclick = () => (this.i === STEPS.length - 1 ? this.exit(true) : this.go(this.i + 1));
+    $('tut-exit').onclick = () => this.exit(false);
+    const chk = $('tut-audio');
+    chk.parentElement.classList.toggle('hidden', !this.canSpeak);
+    chk.onchange = () => {
+      app.settings.voice = chk.checked;
+      app.optionsChanged();
+      if (chk.checked) this.speak(); else speechSynthesis.cancel();
+    };
+  }
+
+  start() {
+    const app = this.app;
+    Audio.initAudio();
+    this.active = true;
+    app.paused = true; // la entrada del tirador queda bloqueada: el tutorial mueve el arma
+    $('menu').classList.add('hidden');
+    $('hud').classList.remove('hidden');
+    $('tutorial').classList.remove('hidden');
+    document.body.classList.add('in-tutorial');
+    app.shooter.resetTarget();
+    $('tut-audio').checked = !!app.settings.voice;
+    this.go(0);
+  }
+
+  exit(practice) {
+    const app = this.app, s = app.shooter;
+    if (this.canSpeak) speechSynthesis.cancel();
+    this.active = false;
+    app.viewing = false;
+    s.ads = false;
+    s.yaw = s.pitch = 0;
+    s.sightAdj.x = s.sightAdj.y = 0;
+    s.mag = s.weapon.capacity;
+    s.resetTarget();
+    $('tutorial').classList.add('hidden');
+    document.body.classList.remove('in-tutorial');
+    if (practice) app.play();
+    else { $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); }
+  }
+
+  go(i) {
+    if (i < 0 || i >= STEPS.length) return;
+    this.i = i;
+    this.t = 0;
+    this.fired = false;
+    const step = STEPS[i], app = this.app, s = app.shooter;
+    $('tut-step').textContent = `Tutorial · paso ${i + 1} de ${STEPS.length}`;
+    $('tut-title').textContent = step.title;
+    $('tut-text').textContent = step.text(app);
+    $('tut-prev').disabled = i === 0;
+    $('tut-next').textContent = i === STEPS.length - 1 ? 'Practicar' : 'Siguiente →';
+    // postura de partida del paso
+    app.viewing = !!step.view;
+    s.ads = !!step.ads;
+    s.reloading = null;
+    s.mag = s.weapon.capacity;
+    s.recoilPitch = s.recoilYaw = 0;
+    s.sightAdj.x = step.adj ? step.adj[0] : 0;
+    s.sightAdj.y = step.adj ? step.adj[1] : 0;
+    s.updateHUD();
+    this.speak();
+  }
+
+  speak() {
+    if (!this.canSpeak) return;
+    speechSynthesis.cancel();
+    if (!this.app.settings.voice) return;
+    const step = STEPS[this.i];
+    const u = new SpeechSynthesisUtterance(`${step.title}. ${step.text(this.app)}`);
+    u.lang = 'es-ES';
+    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('es'));
+    if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  }
+
+  // Flechas: anterior / siguiente · Esc: salir
+  onKey(e) {
+    if (e.code === 'ArrowRight' || e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); $('tut-next').click(); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); this.go(this.i - 1); }
+    else if (e.code === 'Escape') this.exit(false);
+  }
+
+  // Mantiene la postura del paso en cada fotograma
+  update(dt) {
+    const step = STEPS[this.i], app = this.app, s = app.shooter;
+    this.t += dt;
+    const d = app.settings.distance;
+    const pitchTo = y => Math.atan((y - EYE) / d);
+    if (step.aim === 'wall') {
+      // a un lado de la tarjeta, sobre la pared clara del fondo, para ver bien las miras
+      s.yaw = -Math.atan(1.5 / d);
+      s.pitch = pitchTo(app.cardCenterY);
+    } else if (step.aim === 'hold') {
+      s.yaw = 0;
+      s.pitch = pitchTo(app.cardCenterY - (app.settings.hold === 'six' ? BLACK_RADIUS : 0));
+    } else {
+      s.yaw = 0; s.pitch = 0;
+    }
+    // respiración: quieta salvo en su paso, donde va al máximo
+    s.aimTime = step.breath ? 6 : 0;
+    // las miras se alinean solas, despacio, tras una pausa
+    if (step.align && this.t > 2.5) {
+      const k = Math.exp(-dt * 0.9);
+      s.sightAdj.x *= k; s.sightAdj.y *= k;
+    }
+    if (step.fire && !this.fired) {
+      s.sightAdj.x = s.sightAdj.y = 0; // miras alineadas hasta el disparo
+      if (this.t > 2 && s.adsT > 0.95) { this.fired = true; s.fire(); }
+    }
+  }
+}

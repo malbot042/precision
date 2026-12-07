@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galería de precisión — 25 m</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body>
+  <div id="game"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div id="topbar"><span id="stagename"></span><span id="score"></span><span id="timer">LIBRE</span></div>
+    <div id="weaponbox"><div id="wname"></div><div id="wsub"></div><div id="ammo"></div></div>
+    <div id="keys">Enter: empezar/terminar serie · T: diana nueva · Q/E o rueda: acercar/alejar la tarjeta · R: recargar · Z/Clic der.: apuntar · WASD (apuntando): alinear miras · V: ver la diana · Esc: pausa</div>
+    <div id="runmsg"></div>
+    <div id="hitpop"></div>
+    <div id="hint">Haz clic para capturar el ratón (o juega con flechas + F para disparar)</div>
+  </div>
+  <div id="toast"></div>
+
+  <!-- Inicio / pausa -->
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1>PRECISIÓN <span>.22 LR · galería olímpica</span></h1>
+      <p class="muted">Pardini SP New · diana olímpica ISSF de 25 m · series de 10 disparos.</p>
+      <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
+      <h3>Opciones</h3>
+      <div class="optrow"><span>Centrado del arma</span><div id="opt-hold" class="opts"></div></div>
+      <p id="hold-note" class="muted small"></p>
+      <div class="optrow"><span>Distancia de la tarjeta</span><div id="opt-dist" class="opts"></div></div>
+      <p class="muted small">El tirador no se mueve del puesto: se acerca o se aleja la tarjeta. Al cambiar la distancia se pone una tarjeta nueva.</p>
+      <h3>Controles</h3>
+      <table class="keys">
+        <tr><td>Ratón / Flechas</td><td>Apuntar</td></tr>
+        <tr><td>Clic der. (mantener) / Z</td><td>Encarar las miras</td></tr>
+        <tr><td>WASD (apuntando)</td><td>Alinear las miras (alza/deriva)</td></tr>
+        <tr><td>Clic izq. / F</td><td>Disparar</td></tr>
+        <tr><td>R</td><td>Recargar (cargador de 5)</td></tr>
+        <tr><td>Enter</td><td>Empezar / terminar una serie cronometrada</td></tr>
+        <tr><td>T</td><td>Diana nueva (práctica)</td></tr>
+        <tr><td>Q / E · rueda</td><td>Acercar / alejar la tarjeta</td></tr>
+        <tr><td>V</td><td>Ver la diana de cerca</td></tr>
+        <tr><td>Esc</td><td>Pausa</td></tr>
+      </table>
+      <p class="muted small">Serie: tras el pitido, 10 disparos; el tiempo se para en el último. Cuentan los 10 mejores impactos (anillos 1–10) y cada disparo que falte resta 10.</p>
+    </div>
+  </div>
+
+  <!-- Tutorial -->
+  <div id="tutorial" class="hidden">
+    <div class="thead">
+      <span id="tut-step"></span>
+      <label class="chk"><input type="checkbox" id="tut-audio"> Voz</label>
+      <button id="tut-exit">Salir</button>
+    </div>
+    <h2 id="tut-title"></h2>
+    <p id="tut-text"></p>
+    <div class="btnrow"><button id="tut-prev">← Anterior</button><button id="tut-next" class="primary">Siguiente →</button></div>
+  </div>
+
+  <!-- Resultados -->
+  <div id="results" class="overlay hidden">
+    <div class="panel">
+      <div class="phead"><h2>Resultado de la serie</h2></div>
+      <div id="res-body"></div>
+      <div class="btnrow"><button id="res-again" class="primary">Repetir serie</button><button id="res-close">Seguir practicando</button></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
