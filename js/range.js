@@ -91,20 +91,20 @@ function ceilTex(repeatX, repeatY) {
   }, [repeatX, repeatY]);
 }
 
-// Fondo: talud de tierra parabalas, más oscuro arriba (queda bajo la visera), con un larguero claro en lo alto
+// Fondo: talud de arena clara parabalas (clara para que las miras negras se recorten bien), algo más oscuro arriba (queda bajo la visera), con un larguero claro en lo alto
 // y un murete oscuro en la base. Una sola imagen para toda la pared.
 function bermTex() {
   return canvasTex(2048, 288, (ctx, w, h) => {
     const g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#4a2c10'); g.addColorStop(0.35, '#99601f'); g.addColorStop(1, '#b77a30');
+    g.addColorStop(0, '#b59868'); g.addColorStop(0.3, '#d3b784'); g.addColorStop(1, '#e0c898');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 5000; i++) { // terrones y manchas
       const r = 1 + Math.random() * 7, light = Math.random() < 0.5;
-      ctx.fillStyle = light ? `rgba(225,170,95,${Math.random() * 0.12})` : `rgba(60,32,8,${Math.random() * 0.16})`;
+      ctx.fillStyle = light ? `rgba(245,228,190,${Math.random() * 0.14})` : `rgba(120,90,45,${Math.random() * 0.10})`;
       ctx.beginPath(); ctx.ellipse(Math.random() * w, Math.random() * h, r * 2, r, 0, 0, Math.PI * 2); ctx.fill();
     }
-    grain(ctx, w, h, 22);
+    grain(ctx, w, h, 14);
     ctx.fillStyle = '#b9b9b6'; ctx.fillRect(0, 0, w, h * 0.045);          // larguero
     ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, h * 0.045, w, 4); // su sombra
     ctx.fillStyle = '#3a3836'; ctx.fillRect(0, h * 0.93, w, h * 0.07);    // murete
