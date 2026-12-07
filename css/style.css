@@ -93,31 +93,37 @@ table.keys td:first-child { color: var(--accent); white-space: nowrap; }
 #game canvas { touch-action: none; }
 body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
 #touch, .touch-help { display: none; }
-.touch-help { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; }
-.touch-help b { color: var(--accent); }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .touch table.keys { display: none; }
-.touch .touch-help { display: block; }
+.touch .touch-help { display: block; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.4; }
+.touch-help li { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.touch-help li svg { color: var(--accent); width: 22px; height: 22px; }
+.touch-help li.gesto { padding-left: 32px; }
+.touch-help b { color: var(--accent); }
 .touch #touch { display: block; position: absolute; inset: 0; }
-#touch button { pointer-events: auto; touch-action: none; background: rgba(20,22,25,0.6); border-color: rgba(255,255,255,0.28); color: #fff; }
-#touch button:active { background: rgba(242,179,29,0.5); }
-#touch .tbar { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
-#touch .tbar button { padding: 9px 11px; font-size: 13px; white-space: nowrap; }
-#touch .tright { position: absolute; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-#touch .tright button { min-width: 104px; padding: 12px; }
-#touch .tfire { width: 104px; height: 104px; border-radius: 50%; font-weight: 700; background: rgba(229,72,59,0.55); border-color: rgba(255,255,255,0.5); }
-#touch.aiming .tads { border-color: var(--accent); color: var(--accent); }
-#touch .tpad { position: absolute; left: calc(14px + env(safe-area-inset-left)); bottom: calc(14px + env(safe-area-inset-bottom)); display: none;
-  grid-template: "a up b" 56px "left c right" 56px "d down e" 56px / 56px 56px 56px; gap: 4px; }
-#touch.aiming .tpad { display: grid; }
-#touch .tpad button { padding: 0; font-size: 18px; }
-#touch .up { grid-area: up; } #touch .left { grid-area: left; } #touch .right { grid-area: right; } #touch .down { grid-area: down; }
-/* viendo la diana solo quedan Pausa y Volver */
-#touch.viewing .tright, #touch.viewing .tpad, #touch.viewing .tbar button:not(.tview):not([data-act=Escape]) { display: none; }
-#touch.viewing .tview { border-color: var(--accent); color: var(--accent); }
+
+/* botones redondos de icono: todos arriba, en una barra; abajo solo el disparo */
+#touch button { pointer-events: auto; touch-action: none; display: grid; place-items: center; padding: 0; width: 46px; height: 46px; border-radius: 50%;
+  color: #f1efe9; background: linear-gradient(180deg, rgba(58,63,69,0.78), rgba(22,24,27,0.78)); border: 1px solid rgba(255,255,255,0.22);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.14); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: transform .08s, background .12s, color .12s, border-color .12s; }
+#touch button:active { transform: scale(0.9); color: var(--accent); border-color: var(--accent); }
+#touch .tbar { position: absolute; top: calc(56px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+  padding: 6px 8px; border-radius: 30px; background: rgba(0,0,0,0.28); }
+#touch .tsep { width: 1px; height: 26px; background: rgba(255,255,255,0.22); margin: 0 2px; }
+/* estados activos: arma encarada / viendo la diana */
+#touch.aiming .tads, #touch.viewing .tview { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
+#touch .tfire { position: absolute; right: calc(22px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); width: 96px; height: 96px;
+  color: #fff; background: radial-gradient(circle at 35% 30%, #ff7a6b, #d63a2d 60%, #9c2219); border: 2px solid rgba(255,255,255,0.55);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.5), 0 0 0 6px rgba(229,72,59,0.22), inset 0 2px 0 rgba(255,255,255,0.3); }
+#touch .tfire svg { width: 44px; height: 44px; stroke-width: 1.6; }
+#touch .tfire:active { transform: scale(0.93); color: #fff; border-color: #fff; background: radial-gradient(circle at 35% 30%, #ff9a8d, #e5483b 60%, #b12a20); }
+/* viendo la diana solo quedan Pausa y Ver */
+#touch.viewing .tfire, #touch.viewing .tsep, #touch.viewing .tbar button:not(.tview):not([data-act=Escape]) { display: none; }
 .touch #keys { display: none; }
-.touch #weaponbox { right: auto; left: calc(10px + env(safe-area-inset-left)); bottom: auto; top: 58px; padding: 4px 10px; text-align: left; }
+.touch #weaponbox { right: auto; left: calc(16px + env(safe-area-inset-left)); bottom: calc(22px + env(safe-area-inset-bottom)); padding: 6px 12px; text-align: left; }
 .touch #wname { display: none; }
-.touch #ammo { font-size: 14px; } .touch #ammo b { font-size: 22px; }
+.touch #ammo { font-size: 15px; } .touch #ammo b { font-size: 26px; }
 .touch.in-tutorial #touch { display: none; }
 
 /* ---------- Pantallas pequeñas ---------- */
@@ -130,8 +136,21 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
   h1 { font-size: 26px; }
   .optrow { flex-direction: column; align-items: flex-start; gap: 6px; }
   .opts { flex-wrap: wrap; justify-content: flex-start; }
-  #touch .tbar { top: 48px; flex-wrap: wrap; justify-content: center; width: 98vw; }
-  .touch #weaponbox { top: auto; bottom: calc(190px + env(safe-area-inset-bottom)); left: auto; right: calc(14px + env(safe-area-inset-right)); }
+  #touch .tbar { top: calc(46px + env(safe-area-inset-top)); gap: 5px; padding: 5px 6px; }
+  #touch .tbar button { width: 38px; height: 38px; }
+  #touch .tbar svg { width: 21px; height: 21px; }
+  #touch .tsep { margin: 0; }
+}
+@media (max-width: 400px) {
+  #touch .tbar { gap: 4px; padding: 4px; }
+  #touch .tbar button { width: 34px; height: 34px; }
+  #touch .tbar svg { width: 19px; height: 19px; }
+}
+/* muy estrecho (móvil en vertical): la barra de estado en dos líneas */
+@media (max-width: 600px) {
+  #topbar { flex-wrap: wrap; justify-content: space-between; row-gap: 0; width: calc(100vw - 12px); }
+  #score { order: 3; flex-basis: 100%; text-align: center; }
+  #touch .tbar { top: calc(68px + env(safe-area-inset-top)); }
 }
 /* vertical: el tutorial va abajo, a todo el ancho */
 @media (max-width: 700px) and (orientation: portrait) {
@@ -144,8 +163,5 @@ body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none
   #tutorial { width: min(300px, 44vw); max-height: 96vh; overflow: auto; padding: 8px 12px 10px; left: calc(8px + env(safe-area-inset-left)); }
   #tutorial h2 { font-size: 16px; }
   #tutorial p { min-height: 0; font-size: 13px; line-height: 1.35; }
-  #touch .tfire { width: 84px; height: 84px; }
-  #touch .tright button { padding: 8px; min-width: 84px; }
-  #touch .tpad { grid-template: "a up b" 46px "left c right" 46px "d down e" 46px / 46px 46px 46px; }
-  .touch #weaponbox { bottom: auto; top: 48px; right: auto; left: calc(10px + env(safe-area-inset-left)); }
+  #touch .tfire { width: 82px; height: 82px; }
 }

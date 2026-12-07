@@ -42,7 +42,7 @@ python3 -m http.server 9001
 | V | Ver la diana de cerca |
 | Esc | Pausa |
 
-En **móvil o tablet** (pantalla táctil) no hay teclado ni ratón: se apunta arrastrando el dedo por la pantalla (más fino con el arma encarada) y hay botones para Encarar, Disparar, Recargar, Serie, Diana nueva, acercar/alejar la tarjeta y Ver diana. Con el arma encarada aparece una cruceta para alinear las miras.
+En **móvil o tablet** (pantalla táctil) no hay teclado ni ratón: con el arma encarada, un dedo arrastrando mueve el arma, un segundo dedo arrastrando (sin levantar el primero) alinea alza y guion, y un toque corto de un tercer dedo dispara. Abajo solo queda el botón de disparo; el resto son botones de icono en una barra superior: pausa, serie, diana nueva, ver la diana, acercar/alejar la tarjeta, recargar y encarar.
 
 ## Estructura
 

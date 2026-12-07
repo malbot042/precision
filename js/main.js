@@ -90,10 +90,16 @@ class App {
     this.settings.distance = d;
     this.targetGroup.position.z = -d;
     this.targetGroup.updateMatrixWorld(true);
-    this.viewCam.position.set(0, this.cardCenterY, -d + 0.8);
-    this.viewCam.lookAt(0, this.cardCenterY, -d);
+    this.placeViewCam();
     this.shooter.resetTarget(); // tarjeta nueva; cancela la serie en curso
     this.optionsChanged();
+  }
+  // Cámara de «ver la diana»: a la distancia justa para que la tarjeta quepa entera, también en vertical
+  placeViewCam() {
+    const t = Math.tan(THREE.MathUtils.degToRad(this.viewCam.fov / 2));
+    const back = (CARD.w / 2 + 0.04) / (t * Math.min(1, this.viewCam.aspect));
+    this.viewCam.position.set(0, this.cardCenterY, -this.settings.distance + back);
+    this.viewCam.lookAt(0, this.cardCenterY, -this.settings.distance);
   }
   stepDistance(dir) {
     const i = DISTANCES.indexOf(this.settings.distance) + dir;
@@ -248,7 +254,7 @@ class App {
   }
 
   // ---------------- Pantalla táctil ----------------
-  // Sin ratón ni teclado: arrastrar el dedo por la pantalla apunta y los botones hacen de teclas.
+  // Sin ratón ni teclado: gestos con los dedos sobre la pantalla y botones que hacen de teclas.
   setTouch(on) {
     this.touch = on;
     document.body.classList.toggle('touch', on);
@@ -264,38 +270,51 @@ class App {
     this.setTouch(matchMedia('(pointer: coarse)').matches);
     addEventListener('touchstart', () => { if (!this.touch) this.setTouch(true); }, { passive: true });
 
-    // Arrastrar: apuntar. Con el arma encarada el movimiento es más fino.
-    let finger = null, lx = 0, ly = 0;
+    // Gestos sobre la pantalla, según el orden en que se apoyan los dedos:
+    //   1.er dedo, arrastrar: mueve el arma (más fino con el arma encarada)
+    //   2.º dedo, arrastrar: alinea alza y guion (solo con el arma encarada)
+    //   3.er dedo, toque corto: dispara
+    const fingers = new Map(); // identifier → { role, x, y, t0, moved }
     canvas.addEventListener('touchstart', e => {
       e.preventDefault();
-      if (finger != null) return;
-      const t = e.changedTouches[0];
-      finger = t.identifier; lx = t.clientX; ly = t.clientY;
+      for (const t of e.changedTouches) {
+        fingers.set(t.identifier, { role: Math.min(2, fingers.size), x: t.clientX, y: t.clientY, t0: performance.now(), moved: 0 });
+      }
     }, { passive: false });
     canvas.addEventListener('touchmove', e => {
       e.preventDefault();
       for (const t of e.changedTouches) {
-        if (t.identifier !== finger) continue;
-        const k = sh.isAiming() ? 0.12 : 0.6;
-        if (!this.paused && !this.viewing) sh.look((t.clientX - lx) * k, (t.clientY - ly) * k);
-        lx = t.clientX; ly = t.clientY;
+        const f = fingers.get(t.identifier);
+        if (!f) continue;
+        const dx = t.clientX - f.x, dy = t.clientY - f.y;
+        f.x = t.clientX; f.y = t.clientY;
+        f.moved += Math.abs(dx) + Math.abs(dy);
+        if (this.paused || this.viewing) continue;
+        if (f.role === 0) {
+          const k = sh.isAiming() ? 0.12 : 0.6;
+          sh.look(dx * k, dy * k);
+        } else if (f.role === 1 && sh.isAiming()) {
+          sh.adjustSights(dx * 0.00002, -dy * 0.00002);
+        }
       }
     }, { passive: false });
-    const end = e => { for (const t of e.changedTouches) if (t.identifier === finger) finger = null; };
+    const end = e => {
+      for (const t of e.changedTouches) {
+        const f = fingers.get(t.identifier);
+        if (!f) continue;
+        fingers.delete(t.identifier);
+        if (e.type === 'touchend' && f.role === 2 && f.moved < 14 && performance.now() - f.t0 < 350) { Audio.initAudio(); this.act('KeyF'); }
+      }
+    };
     canvas.addEventListener('touchend', end);
     canvas.addEventListener('touchcancel', end);
 
-    // Botones: data-act = acción de una pulsación · data-hold = tecla que se mantiene (cruceta de miras)
+    // Botones: data-act = acción de una pulsación
     document.querySelectorAll('#touch [data-act]').forEach(b => b.addEventListener('pointerdown', e => {
       e.preventDefault();
       Audio.initAudio();
       this.act(b.dataset.act);
     }));
-    document.querySelectorAll('#touch [data-hold]').forEach(b => {
-      const code = b.dataset.hold;
-      b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture?.(e.pointerId); this.keys.add(code); });
-      for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => this.keys.delete(code));
-    });
     $('touch').addEventListener('contextmenu', e => e.preventDefault());
   }
 
@@ -303,6 +322,7 @@ class App {
     const w = innerWidth, h = innerHeight;
     this.renderer.setSize(w, h);
     for (const c of [this.camera, this.viewCam, this.shooter.vmCamera]) { c.aspect = w / h; c.updateProjectionMatrix(); }
+    this.placeViewCam();
   }
 
   frame() {

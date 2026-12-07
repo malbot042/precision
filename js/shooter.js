@@ -84,6 +84,13 @@ export class Shooter {
     return BLACK_RADIUS / Math.hypot(distance, EYE - this.app.cardCenterY);
   }
 
+  // Corrige la alineación de las miras (rad): x a la derecha, y hacia arriba
+  adjustSights(dx, dy) {
+    const lim = 0.03;
+    this.sightAdj.x = THREE.MathUtils.clamp(this.sightAdj.x + dx, -lim, lim);
+    this.sightAdj.y = THREE.MathUtils.clamp(this.sightAdj.y + dy, -lim, lim);
+  }
+
   currentZoom() { return 1 + (this.weapon.zoom - 1) * this.adsT; }
   isAiming() { return this.ads || this.adsHold; }
 
