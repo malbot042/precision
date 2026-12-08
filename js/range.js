@@ -181,9 +181,10 @@ export function buildRange(scene, gal = GALLERY) {
   // Logotipos en la pared del fondo, a los lados de la diana. Van sobre una placa clara y sin brillo propio (los ilumina
   // la galería) para que se lean sin distraer; no entran en shootables: la bala los atraviesa y da en la pared.
   // Cada uno: archivo, ancho/alto de la imagen, alto en metros y lado (-1 izquierda, 1 derecha).
-  const GAP = 1.8; // del eje de la diana al borde interior de cada logotipo (m)
+  const GAP = 2.3; // del eje de la diana al borde interior de cada placa (m): aire a los lados de la tarjeta.
+  // No pasar de aquí: en móvil vertical, encarando, solo se ven unos 5 m a cada lado del eje
   const loader = new THREE.TextureLoader();
-  for (const [file, aspect, h, side] of [['img/logo-sports-center.png', 117 / 142, 1.3, -1], ['img/logo-cife.png', 287 / 128, 1.05, 1]]) {
+  for (const [file, aspect, h, side] of [['img/logo-sports-center.png', 117 / 142, 1.3, -1], ['img/logo-cife.png', 287 / 128, 0.95, 1]]) {
     const tex = loader.load(file);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;

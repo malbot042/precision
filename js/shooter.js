@@ -22,8 +22,8 @@ const ARROW_MIN = 0.003, ARROW_MAX = 0.08, ARROW_RAMP = 1.2; // velocidad inicia
 const SIGHT_GAIN = 7;      // cuánto se exagera en pantalla la desalineación de las miras
 // Pie de negro: línea de blanco que se deja ver entre la punta del guion y el círculo negro (rad).
 // Es un ángulo, no una medida sobre la tarjeta, para que la línea se vea igual de fina a cualquier distancia
-// (1,2 mrad son 3 cm a 25 m y 1,2 cm a 10 m).
-export const HOLD_GAP = 0.0012;
+// (1,8 mrad son 4,5 cm a 25 m y 1,8 cm a 10 m).
+export const HOLD_GAP = 0.0018;
 const HOLD_REST = 6;       // segundos de encare antes de empezar a cansarse
 const AIM_YAW = 0.3, AIM_PITCH = 0.25; // límites de la puntería (rad): no se puede girar a mirar la galería
 
