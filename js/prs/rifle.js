@@ -329,13 +329,18 @@ export class Rifle {
     }
     this.updateViewModel();
 
-    // nivel de burbuja: la burbuja sube, es decir, se va al lado contrario de la inclinación
-    const cantTxt = (this.cant < -0.05 ? '−' : '') + Math.abs(this.cant).toFixed(1).replace('.', ',') + '°';
-    if (cantTxt !== this.cantTxt) {
-      this.cantTxt = cantTxt;
-      $('cant-v').textContent = cantTxt;
-      $('cant-bubble').style.transform = `translateX(${(-THREE.MathUtils.clamp(this.cant / 10, -1, 1) * 44).toFixed(1)}px)`;
-      $('cant').classList.toggle('off', Math.abs(this.cant) >= 0.5);
+    // medidor de ángulo (N): inclinación del arma con nivel de burbuja (la burbuja se va al lado contrario) y
+    // ángulo vertical de la puntería (+ hacia arriba), en grados
+    const deg = v => (v < -0.05 ? '−' : v > 0.05 ? '+' : '') + Math.abs(v).toFixed(1).replace('.', ',') + '°';
+    const pitchDeg = THREE.MathUtils.radToDeg(this.pitch);
+    const levelTxt = deg(this.cant) + deg(pitchDeg);
+    if (levelTxt !== this.levelTxt) {
+      this.levelTxt = levelTxt;
+      $('cant-v').textContent = deg(this.cant).replace('+', '');
+      $('cant-bubble').style.transform = `translateX(${(-THREE.MathUtils.clamp(this.cant / 10, -1, 1) * 40).toFixed(1)}px)`;
+      $('cant-v').classList.toggle('off', Math.abs(this.cant) >= 0.5);
+      $('pitch-v').textContent = deg(pitchDeg);
+      $('pitch-mark').style.transform = `translateY(${(-THREE.MathUtils.clamp(pitchDeg / 6, -1, 1) * 22).toFixed(1)}px)`;
     }
 
     // barra de aguante y cansancio (como en la pistola): verde que se vacía, luego naranja y roja

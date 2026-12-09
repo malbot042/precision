@@ -179,7 +179,21 @@ class PrsApp {
       <p>Marca la elevación en la torreta, o súbete esos mil con la retícula. El viento empuja la bala hacia donde sopla: corrige hacia el otro lado.<br>${wind}</p>`;
   }
   // Anemómetro (V): opcional, se guarda con las opciones; solo se ve sin mirar por el visor (css/prs.css)
+  // Tabla de tiro, anemómetro y medidor de ángulo ocupan el mismo sitio: abrir uno cierra los otros
+  closePanels(except) {
+    if (except !== 'dope' && this.dopeOpen) this.toggleDope(false);
+    if (except !== 'anemo' && this.settings.anemo) this.toggleAnemo(false);
+    if (except !== 'level' && this.levelOpen) this.toggleLevel(false);
+  }
+  // Medidor de ángulo (N): inclinación del arma y ángulo vertical; oculto al empezar (lo mueve rifle.js)
+  toggleLevel(on = !this.levelOpen) {
+    if (on) this.closePanels('level');
+    this.levelOpen = on;
+    $('level').classList.toggle('hidden', !on);
+    this.syncTouch();
+  }
   toggleAnemo(on = !this.settings.anemo) {
+    if (on) this.closePanels('anemo');
     this.settings.anemo = on;
     save(SETTINGS_KEY, this.settings);
     $('anemo').classList.toggle('hidden', !on);
@@ -240,6 +254,7 @@ class PrsApp {
   }
 
   toggleDope(on = !this.dopeOpen) {
+    if (on) this.closePanels('dope');
     this.dopeOpen = on;
     if (on) this.renderDope();
     $('dope').classList.toggle('hidden', !on);
@@ -326,6 +341,7 @@ class PrsApp {
       case 'KeyL': sh.dial(0, 1); break;
       case 'KeyC': this.toggleDope(); break;
       case 'KeyV': this.toggleAnemo(); break;
+      case 'KeyN': this.toggleLevel(); break;
       case 'KeyX': this.toggleCrono(); break;
       case 'KeyT': sh.resetTarget(); this.toast('Blancos limpios: casillero a cero'); break;
     }
@@ -342,6 +358,7 @@ class PrsApp {
     $('touch').classList.toggle('aiming', this.shooter.isAiming());
     $('touch').classList.toggle('dope', this.dopeOpen);
     $('touch').classList.toggle('anemo', !!this.settings.anemo);
+    $('touch').classList.toggle('level', !!this.levelOpen);
     $('touch').classList.toggle('crono', this.crono.running);
   }
   // Gestos: 1.er dedo arrastra = apunta (mirando por el visor); un toque corto con otro dedo = dispara

@@ -99,7 +99,7 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 - **Visor** de 4 a 16 aumentos con **retícula en mil** de primer plano focal (cruz graduada y árbol de puntos para corregir caída y viento sin tocar las torretas).
 - **Torretas** de elevación y deriva en clics de 0,1 mil.
 - **Viento** (opciones): sin viento, suave o variable, con banderas en el campo que lo muestran y un **anemómetro** opcional (V) con la velocidad, la dirección y el viento cruzado.
-- **Inclinación del arma** (Mayús + ← →, o dos dedos girando en móvil) con nivel de burbuja: si el arma no está a nivel, la elevación marcada lleva el impacto hacia ese lado.
+- **Inclinación del arma** (Mayús + ← →, o dos dedos girando en móvil) con un **medidor de ángulo** opcional (N) que muestra la inclinación con nivel de burbuja y el ángulo vertical: si el arma no está a nivel, la elevación marcada lleva el impacto hacia ese lado.
 - **Respiración y cansancio** según la posición: en mesa y tendido la cruz apenas se mueve; de pie con trípode el cuerpo se balancea, la respiración se nota más y se cansa antes; **cerrojo** entre disparos y cargador de 10.
 - **Cuenta atrás** programable (de 1 a 999 s, en el menú) que se arranca y para con X, con pitidos al final.
 - **Tablero** con la distancia del último disparo, disparos, impactos, puntos y crono, y el casillero de puntos por disparo. **Tutorial** de 10 pasos con voz.
@@ -116,6 +116,7 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 | V | botón del viento | Anemómetro |
 | X | botón del cronómetro | Cuenta atrás: arrancar / parar (el tiempo, en el menú) |
 | Mayús + ← → | dos dedos girando | Inclinar el arma |
+| N | botón del nivel | Medidor de ángulo |
 | R · T · Esc | botones | Recargar · blancos limpios · menú |
 
 | El campo | Corregir con la retícula | Móvil |

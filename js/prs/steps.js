@@ -65,8 +65,8 @@ const STEPS = [
   },
   {
     title: 'Respiración y disparo',
-    text: app => `${PULSO[app.settings.pos]} Mantén el arma a nivel, con la burbuja centrada: si la inclinas, la elevación marcada se va hacia ese lado. Se inclina ${app.touch ? 'girando dos dedos sobre la pantalla' : 'con Mayús y las flechas izquierda y derecha'}. Dispara en la pausa entre respiraciones, con la cruz quieta sobre el blanco, ${app.touch ? 'con el botón rojo o con un toque corto de un segundo dedo' : 'con el botón izquierdo del ratón o con F'}. Tras cada disparo se acciona el cerrojo: hay casi un segundo hasta el siguiente. El cargador lleva diez cartuchos; recarga con ${app.touch ? 'el botón del cargador' : 'R'}. Si te eternizas mirando por el visor, el cansancio hace temblar la cruz: aparta el ojo y descansa.`,
-    scope: true, zoom: 10, aim: ['g75', 0], elev: 'table', breath: true, fire: 4, hl: ['KeyF', 'KeyR'],
+    text: app => `${PULSO[app.settings.pos]} Mantén el arma a nivel: el medidor de ángulo, ${app.touch ? 'con el botón del nivel' : 'con N'}, te enseña la burbuja de la inclinación y el ángulo vertical. Si la inclinas, la elevación marcada se va hacia ese lado. Se inclina ${app.touch ? 'girando dos dedos sobre la pantalla' : 'con Mayús y las flechas izquierda y derecha'}. Dispara en la pausa entre respiraciones, con la cruz quieta sobre el blanco, ${app.touch ? 'con el botón rojo o con un toque corto de un segundo dedo' : 'con el botón izquierdo del ratón o con F'}. Tras cada disparo se acciona el cerrojo: hay casi un segundo hasta el siguiente. El cargador lleva diez cartuchos; recarga con ${app.touch ? 'el botón del cargador' : 'R'}. Si te eternizas mirando por el visor, el cansancio hace temblar la cruz: aparta el ojo y descansa.`,
+    scope: true, zoom: 10, aim: ['g75', 0], elev: 'table', breath: true, fire: 4, hl: ['KeyF', 'KeyR', 'KeyN'],
   },
   {
     title: 'Placas KYL y casillero',

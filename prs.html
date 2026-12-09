@@ -39,7 +39,7 @@
       <div id="turrets"><span>Elev <b id="t-elev">0,0</b></span><span>Der <b id="t-wind">0,0</b></span><small>mil</small></div>
     </div>
     <!-- Anemómetro (V): velocidad, de dónde viene y viento cruzado; solo sin mirar por el visor -->
-    <div id="anemo" class="hidden" aria-label="Anemómetro">
+    <div id="anemo" class="panel-r hidden" aria-label="Anemómetro">
       <small>Anemómetro</small>
       <div class="an-body">
         <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" class="an-ring"/><path d="M32 3v6M61 32h-6M32 61v-6M3 32h6" class="an-ticks"/><path d="M28 1.5h8l-4 5z" class="an-front"/><g id="an-arrow"><path d="M32 50V17" class="an-shaft"/><path d="M24 24l8-10 8 10z" class="an-head"/></g></svg>
@@ -47,8 +47,14 @@
       </div>
       <div class="an-cross">Cruzado <b id="an-cross">0,0</b> m/s</div>
     </div>
-    <!-- Nivel de burbuja: inclinación del arma (Mayús + ← →, o dos dedos girando) -->
-    <div id="cant" title="Inclinación del arma"><div class="tube"><i class="mark"></i><i id="cant-bubble"></i></div><span id="cant-v">0,0°</span></div>
+    <!-- Medidor de ángulo (N): inclinación del arma (Mayús + ← →, o dos dedos girando) y ángulo vertical -->
+    <div id="level" class="panel-r hidden" aria-label="Medidor de ángulo">
+      <small>Ángulo del arma</small>
+      <div class="lv-body">
+        <div class="lv-h"><div class="tube"><i class="mark"></i><i id="cant-bubble"></i></div><span>Inclinación <b id="cant-v">0,0°</b></span></div>
+        <div class="lv-v"><div class="vtube"><i class="zero"></i><i id="pitch-mark"></i></div><span>Vertical<br><b id="pitch-v">0,0°</b></span></div>
+      </div>
+    </div>
     <!-- Tabla de tiro (C) -->
     <div id="dope" class="hidden"></div>
     <!-- Leyenda de ratón y teclado (solo escritorio ancho) -->
@@ -57,6 +63,7 @@
       <span><kbd>Clic der.</kbd><kbd>Z</kbd> Visor</span>
       <span><kbd>Ratón</kbd><kbd>← ↑ ↓ →</kbd> Apuntar</span>
       <span><kbd>Mayús</kbd><kbd>← →</kbd> Inclinar</span>
+      <span><kbd>N</kbd> Ángulo</span>
       <span><kbd>Rueda</kbd><kbd>Q</kbd><kbd>E</kbd> Aumentos</span>
       <span><kbd>I</kbd><kbd>K</kbd> Elevación</span>
       <span><kbd>J</kbd><kbd>L</kbd> Deriva</span>
@@ -70,6 +77,7 @@
         <button data-act="KeyT" aria-label="Blancos limpios y casillero a cero" title="Blancos limpios y casillero a cero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v5h-5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><kbd>T</kbd></button>
         <button data-act="KeyC" class="tdope" aria-label="Tabla de tiro" title="Tabla de tiro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><kbd>C</kbd></button>
         <button data-act="KeyV" class="tanemo" aria-label="Anemómetro" title="Anemómetro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h6"/></svg><kbd>V</kbd></button>
+        <button data-act="KeyN" class="tlevel" aria-label="Medidor de ángulo" title="Medidor de ángulo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="6" rx="3"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M9 9v6M15 9v6"/></svg><kbd>N</kbd></button>
         <button data-act="KeyX" class="tcrono" aria-label="Cuenta atrás: arrancar o parar" title="Cuenta atrás: arrancar o parar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg><kbd>X</kbd></button>
         <span class="tsep"></span>
         <button data-act="KeyQ" aria-label="Menos aumentos" title="Menos aumentos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg><kbd>Q</kbd></button>
