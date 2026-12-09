@@ -9,12 +9,13 @@ import * as THREE from 'three';
 import * as Audio from '../audio.js';
 import { $, load, save, createRenderer, envMapFor, toast, registerSW } from '../common.js';
 import { buildField } from './field.js';
-import { buildSteel } from './steel.js';
+import { buildSteel, randomStage } from './steel.js';
 import { Rifle, POSITIONS } from './rifle.js';
 import { PrsTutorial } from './steps.js';
 import { dropMil, driftMil, ZERO } from './ballistics.js';
 
 const SETTINGS_KEY = 'prs.settings';
+const STAGE_SHOTS = 10; // disparos de una etapa con cuenta atrás
 // Viento: velocidad base (m/s), rachas (m/s) y cuánto cambia la dirección (rad)
 const WINDS = {
   calm: { label: 'Sin viento', base: [0, 0], gust: 0, veer: 0, note: 'Aire en calma: solo cuenta la caída de la bala.' },
@@ -58,7 +59,8 @@ class PrsApp {
 
     this.field = buildField(scene);
     this.steel = buildSteel(scene, this.field.distanceSign);
-    this.shootables = [...this.field.shootables, ...this.steel.shootables];
+    this.stage = null;  // etapa con cuenta atrás en curso o terminada (ver startStage)
+    this.refreshShootables();
 
     this.shooter = new Rifle(this);
     this.shooter.vmScene.environment = this.envMap;
@@ -127,7 +129,7 @@ class PrsApp {
       this.settings.timer = clampTimer(ti.value);
       ti.value = this.settings.timer;
       save(SETTINGS_KEY, this.settings);
-      this.resetCrono();
+      if (this.crono.running) this.endStage('stop'); else this.resetCrono();
     });
     ti.addEventListener('keydown', e => { if (e.key === 'Enter') ti.blur(); });
   }
@@ -135,14 +137,36 @@ class PrsApp {
   // ---------------- HUD ----------------
   toast(msg) { toast(msg); }
 
-  // Llega una bala: { hit, d, pts, mil }
+  // Lo que puede tocar una bala: el campo y el montaje de blancos a la vista (fijo o de la etapa)
+  refreshShootables() { this.shootables = [...this.field.shootables, ...this.steel.shootables]; }
+
+  // «Impacto» en voz alta, como lo canta el árbitro en PRS (si la voz está activada y no habla el tutorial)
+  sayImpact() {
+    if (!this.settings.voice || this.tutorial.active || !('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance('Impacto');
+    u.lang = 'es-ES';
+    const v = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('es'));
+    if (v) u.voice = v;
+    u.rate = 1.15;
+    speechSynthesis.speak(u);
+  }
+
+  // Llega una bala: { hit, d, pts, mil, plate, stage }. En una etapa cada placa vale un punto, solo la primera vez.
   shotResolved(r) {
+    const st = r.stage;
+    if (st) {
+      st.resolved++;
+      if (r.hit) { r.pts = st.hit.has(r.plate) ? 0 : 1; if (r.pts) st.hit.add(r.plate); }
+    }
+    if (r.hit) this.sayImpact();
     this.last = r;
     this.shots.push(r);
     const el = $('hitpop');
-    el.innerHTML = r.hit ? `<span class="zA">Impacto · ${r.d} m${r.pts > 1 ? ` · ${r.pts} puntos` : ''}</span>` : `<span class="zM">Fallo${r.d ? ` · ${r.d} m` : ''}</span>`;
+    el.innerHTML = r.hit ? `<span class="zA">Impacto · ${r.d} m${r.pts === 0 ? ' · ya contada' : ''}</span>` : `<span class="zM">Fallo${r.d ? ` · ${r.d} m` : ''}</span>`;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     this.updateScore();
+    if (st && st === this.stage && !st.done && st.resolved >= STAGE_SHOTS) this.endStage('shots');
   }
 
   // Tablero y casillero: cada casilla son los puntos del disparo (✕ = fallo), en filas de 10 con su suma
@@ -220,10 +244,56 @@ class PrsApp {
   // Pitidos cortos en los últimos 3 s y uno largo al llegar a cero. Con el menú abierto no corre.
   toggleCrono() {
     const c = this.crono;
-    if (c.running) { this.resetCrono(); return; }
+    if (c.running) { this.endStage('stop'); return; }
+    this.startStage();
     Object.assign(c, { left: this.settings.timer, running: true, ended: false });
     Audio.timerBeep();
     this.renderCrono();
+  }
+
+  // ---------------- Etapa ----------------
+  // Cada cuenta atrás es una etapa: blancos nuevos al azar (1 a 3 placas a cada distancia), cargador lleno,
+  // casillero a cero y 10 disparos como mucho. Termina con el décimo impacto o fallo, al acabarse el tiempo
+  // (las balas ya en el aire cuentan) o pulsando X. El montaje se queda para seguir tirando libre hasta T.
+  startStage() {
+    this.steel.setStage(randomStage());
+    this.refreshShootables();
+    const sh = this.shooter;
+    sh.rounds = sh.weapon.capacity; sh.reloading = null;
+    this.stage = { shots: 0, resolved: 0, hit: new Set(), done: false };
+    this.last = null; this.shots = [];
+    sh.updateHUD();
+    this.toast(`Etapa: ${STAGE_SHOTS} disparos, ${this.settings.timer} s. Cada placa vale un punto.`);
+  }
+  // Disparo en la etapa: la devuelve (para contarlo al llegar), null fuera de etapa o false si ya no quedan
+  stageShot() {
+    const st = this.stage;
+    if (!st || st.done) return null;
+    if (st.shots >= STAGE_SHOTS) { this.toast(`Ya has hecho los ${STAGE_SHOTS} disparos de la etapa`); return false; }
+    st.shots++;
+    return st;
+  }
+  endStage(why) {
+    const st = this.stage, c = this.crono;
+    if (st && !st.done) {
+      st.done = true;
+      const used = this.settings.timer - c.left;
+      const f1 = v => v.toFixed(1).replace('.', ',');
+      if (why === 'shots') this.toast(`Etapa terminada: ${st.hit.size} impactos de ${STAGE_SHOTS} en ${f1(used)} s`);
+      else if (why === 'time') this.toast(`¡Tiempo! ${st.hit.size} impactos en ${st.shots} disparos`);
+      else this.toast(`Etapa parada: ${st.hit.size} impactos en ${st.shots} disparos`);
+    }
+    if (why === 'time') return;
+    if (why === 'shots') { c.running = false; this.renderCrono(); this.syncTouch(); }
+    else this.resetCrono();
+  }
+  // Vuelve a los blancos fijos (T, tutorial)
+  clearStage() {
+    if (!this.stage) return;
+    if (!this.stage.done) this.endStage('stop');
+    this.stage = null;
+    this.steel.setStage(null);
+    this.refreshShootables();
   }
   resetCrono() {
     Object.assign(this.crono, { left: this.settings.timer, running: false, ended: false });
@@ -238,7 +308,7 @@ class PrsApp {
     if (c.left <= 0) {
       Object.assign(c, { left: 0, running: false, ended: true });
       Audio.timerBeep(true);
-      this.toast('¡Tiempo!');
+      if (this.stage && !this.stage.done) this.endStage('time'); else this.toast('¡Tiempo!');
       this.syncTouch();
     } else if (Math.ceil(c.left) < before && before <= 4) Audio.timerBeep();
     this.renderCrono();
@@ -343,7 +413,7 @@ class PrsApp {
       case 'KeyV': this.toggleAnemo(); break;
       case 'KeyN': this.toggleLevel(); break;
       case 'KeyX': this.toggleCrono(); break;
-      case 'KeyT': sh.resetTarget(); this.toast('Blancos limpios: casillero a cero'); break;
+      case 'KeyT': sh.resetTarget(); this.toast('Blancos fijos y limpios: casillero a cero'); break;
     }
     this.syncTouch();
   }

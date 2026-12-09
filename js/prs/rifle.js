@@ -29,7 +29,7 @@ export const POSITIONS = {
     note: 'Tendido sobre la esterilla, con la carabina en el bípode: muy estable.' },
   bench: { label: 'En mesa', eye: 1.2, breath: [0.16, 0.05], sway: 0, trem: 0.4, hold: 30, tire: 45, shot: 0.03, kick: 0.9,
     note: 'Sentado ante una mesa de tiro, con la carabina en el bípode: la más estable y la que menos cansa.' },
-  tripod: { label: 'De pie, trípode', eye: 1.55, breath: [0.45, 0.16], sway: 0.25, trem: 1.2, hold: 6, tire: 8, shot: 0.12, kick: 1.6,
+  tripod: { label: 'Trípode', eye: 1.55, breath: [0.45, 0.16], sway: 0.25, trem: 1.2, hold: 6, tire: 8, shot: 0.12, kick: 1.6,
     note: 'De pie con la carabina en un trípode, como en las barricadas de PRS: la cruz se mueve más y cansa antes.' },
 };
 const BASE_FOV = 55;           // campo de visión sin visor (grados)
@@ -161,6 +161,8 @@ export class Rifle {
   fire() {
     if (!this.canFire()) return;
     if (this.rounds <= 0) { Audio.dryClick(); this.app.toast('Vacío — R para recargar'); return; }
+    const stage = this.app.stageShot(); // etapa con cuenta atrás: null si no la hay; false si ya no quedan disparos
+    if (stage === false) return;
     this.rounds--;
     this.lastShot = this.time;
     this.boltT = 0;
@@ -204,7 +206,7 @@ export class Rifle {
     }
     this.raycaster.far = 400;
     const dist = hit ? hit.point.distanceTo(origin) : null;
-    this.pending.push({ t: this.time + (dist ? timeOfFlight(dist) : 0.8), hit, dist });
+    this.pending.push({ t: this.time + (dist ? timeOfFlight(dist) : 0.8), hit, dist, stage });
 
     // retroceso (leve con bípode, más en el trípode) y cansancio por disparo
     const kk = this.pos.kick;
@@ -221,10 +223,10 @@ export class Rifle {
     if (info?.kind === 'steel') {
       this.app.steel.hit(info, ev.hit.point);
       Audio.steelRing(ev.dist / 343, info.mil * info.d / 1000);
-      this.app.shotResolved({ hit: true, d: info.d, pts: info.pts, mil: info.mil });
+      this.app.shotResolved({ hit: true, d: info.d, pts: info.pts, mil: info.mil, plate: info, stage: ev.stage });
     } else {
       if (ev.hit) this.spawnDust(ev.hit.point, ev.dist);
-      this.app.shotResolved({ hit: false, d: ev.dist ? Math.round(ev.dist) : null });
+      this.app.shotResolved({ hit: false, d: ev.dist ? Math.round(ev.dist) : null, stage: ev.stage });
     }
   }
 
@@ -238,6 +240,7 @@ export class Rifle {
 
   // Blancos limpios y casillero a cero
   resetTarget() {
+    this.app.clearStage();
     this.app.steel.reset();
     this.app.last = null;
     this.app.shots = [];
