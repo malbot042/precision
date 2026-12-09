@@ -59,6 +59,19 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "IPSC .22",
+      "short_name": "IPSC",
+      "description": "Tarjetas IPSC, no-shoots, metales y móvil con temporizador",
+      "url": "./ipsc.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

@@ -2,12 +2,13 @@
 
 🎯 **Jugar online:** https://malbot042.github.io/precision/
 
-Simulador web de tiro de precisión con dos modalidades, en escritorio y en móvil:
+Simulador web de tiro del .22 LR con tres modalidades, en escritorio y en móvil:
 
 - **Pistola 25 m** (`index.html`): una galería cerrada, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**.
 - **PRS .22** (`prs.html`): carabina de cerrojo del .22 LR con **visor**, tendido, en mesa o de pie con trípode, en un campo exterior, sobre **acero** de 25 a 200 m con caída de la bala y viento. [Ver más abajo](#modalidad-prs-22).
+- **IPSC .22** (`ipsc.html`): tiro dinámico en la misma galería, con tarjetas IPSC, no-shoots, metales y un blanco móvil, pistola o mini rifle con miras abiertas o punto rojo, temporizador y Hit Factor. [Ver más abajo](#modalidad-ipsc-22).
 
-Las dos son práctica libre, sin series; PRS tiene además una cuenta atrás opcional.
+Las tres son práctica libre; PRS tiene una cuenta atrás opcional e IPSC un temporizador de tiro.
 
 ![Puesto de tiro en escritorio: arma encarada, botonera a la izquierda y tablero con el casillero arriba](docs/escritorio-tiro.jpg)
 
@@ -94,10 +95,10 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 ![PRS: por el visor, la batería KYL de 100 m con tres placas tocadas](docs/prs-kyl.jpg)
 
 - **Campo exterior** con cielo, hierba, taludes de tierra y árboles; en los taludes del fondo y de los lados, los logotipos de Sports Center Gavarres y CIFE Group, alternados. El tirador elige en el menú la **posición**: tendido con bípode, sentado ante una mesa de tiro o de pie con la carabina en un trípode, como en las barricadas de PRS.
-- **Blancos de acero**: un gong de 2 mil a 25, 50, 75, 100, 150 y 200 m, con su cartel de distancia, y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil. Como en el reglamento de PRS Rimfire, cada placa vale 1 punto. Al acertar, el acero suena (con el retraso del vuelo de la bala y del sonido de vuelta) y se balancea; un fallo levanta polvo donde cae la bala.
-- **Balística real del .22 LR** (40 gr, 330 m/s, cero a 50 m): la bala cae unos 2,3 mil a 100 m y 8,5 mil a 200 m, y el viento la desvía. La **tabla de tiro** (C) da la elevación y la deriva para cada distancia.
+- **Blancos de acero**: un gong de 2 mil a 25, 50, 75, 100, 150 y 200 m, con su cartel de distancia (o, si se elige, a distancias al azar y sin cartel), y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil. Como en el reglamento de PRS Rimfire, cada placa vale 1 punto. Al acertar, el acero suena (con el retraso del vuelo de la bala y del sonido de vuelta) y se balancea; un fallo levanta polvo donde cae la bala.
+- **Balística real del .22 LR** (40 gr, 330 m/s, cero a 50 m): la bala cae unos 2,3 mil a 100 m y 8,5 mil a 200 m, y el viento la desvía. La **tabla de tiro** (C) da la elevación y la deriva para cada distancia. Tabla de tiro, anemómetro y medidor de ángulo comparten sitio: se abre uno cada vez.
 - **Visor** de 4 a 16 aumentos con **retícula en mil** de primer plano focal (cruz graduada y árbol de puntos para corregir caída y viento sin tocar las torretas).
-- **Torretas** de elevación y deriva en clics de 0,1 mil.
+- **Torretas** de elevación y deriva en clics de 0,1 mil; en móvil, mirando por el visor, se giran como dos ruedas con su escala graduada.
 - **Viento** (opciones): sin viento, suave o variable, con banderas en el campo que lo muestran y un **anemómetro** opcional (V) con la velocidad, la dirección y el viento cruzado.
 - **Inclinación del arma** (Mayús + ← →, o dos dedos girando en móvil) con un **medidor de ángulo** opcional (N) que muestra la inclinación con nivel de burbuja y el ángulo vertical: si el arma no está a nivel, la elevación marcada lleva el impacto hacia ese lado.
 - **Respiración y cansancio**: con la barra en verde la cruz está quieta; al cansarse empieza a moverse con la respiración, poco en naranja y claramente en rojo. En mesa y tendido se aguanta mucho; con trípode el verde dura poco y el cuerpo además se balancea; **cerrojo** entre disparos y cargador de 10.
@@ -117,30 +118,80 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 | A / D | rueda horizontal (con visor), arrastrar a los lados | Torreta de deriva |
 | C | botón de la libreta | Tabla de tiro |
 | V | botón del viento | Anemómetro |
-| X | botón del cronómetro | Cuenta atrás y etapa al azar: arrancar / parar (el tiempo, en el menú) |
-| Mayús + ← → | dos dedos girando | Inclinar el arma |
 | N | botón del nivel | Medidor de ángulo |
 | B | botón de la torreta | Torreta inteligente: distancia y correcciones (con visor) |
-| R · T · Esc | botones | Recargar · blancos limpios · menú |
+| Mayús + ← → | dos dedos girando | Inclinar el arma |
+| X | botón del cronómetro | Cuenta atrás y etapa al azar: arrancar / parar (el tiempo, en el menú) |
+| R · T · Esc | botones | Recargar · blancos limpios (los de base; al azar, colocados de nuevo) · menú |
 
 | El campo | Corregir con la retícula | Móvil |
 |---|---|---|
 | ![PRS: el puesto de tiro con la carabina sobre el bípode y los blancos al fondo](docs/prs-campo.jpg) | ![PRS: el gong de 100 m sobre la marca de 2,3 mil de la retícula](docs/prs-holdover.jpg) | ![PRS en móvil: visor, botonera, torretas y botón de disparo](docs/prs-movil.jpg) |
+
+## Modalidad IPSC .22
+
+Tiro dinámico con puntuación **IPSC** en la galería de la pistola. Se abre desde el pie del menú de las otras modalidades o directamente en [`ipsc.html`](ipsc.html); su guía con imágenes es [`ipsc-guia.html`](ipsc-guia.html).
+
+![IPSC: la galería con los blancos a 10 m](docs/ipsc-blancos.jpg)
+
+- **Blancos**, todos a la vista y a la distancia elegida (5, 10, 15, 20 o 25 m):
+  - una **tarjeta IPSC**;
+  - una tarjeta con un **no-shoot** que tapa media tarjeta;
+  - una **batería T-NS-T** en vertical;
+  - una **placa** metálica;
+  - un **popper** amarillo;
+  - un **bidón azul** con una **tarjeta móvil** detrás, en péndulo. El popper, al caer, la suelta: asoma, oscila y vuelve a esconderse.
+- **Armas** del .22 LR, con cargador de 10: **pistola** o **mini rifle**, con **miras abiertas** o **punto rojo**. El punto rojo admite un **magnificador** ×3.
+  - Con miras abiertas, las miras saltan con cada disparo y vuelven solas: tirar demasiado deprisa abre el tiro.
+  - Con punto rojo, el disparo va donde está el punto.
+- **Puntuación IPSC** con factor menor:
+
+  | Impacto | Puntos |
+  |---|---|
+  | A | 5 |
+  | C | 3 |
+  | D | 1 |
+  | Metal abatido | 5 |
+  | Miss | −10 |
+  | No-shoot | −10 |
+
+  - En cada tarjeta cuentan los dos mejores impactos.
+  - El área puntuable es impenetrable.
+  - El móvil, que desaparece, no da Miss.
+- **Temporizador** (X): pitido de salida tras una espera al azar y tiempo de cada disparo en el casillero. Al terminar, el resultado por blanco con A, C, D, Miss y no-shoot, los puntos, el tiempo y el **Hit Factor**.
+- **Tutorial** de 8 pasos con demostraciones.
+
+| Tecla / ratón | Móvil | Acción |
+|---|---|---|
+| Clic der. (mantener) / Z | botón de encarar | Encarar |
+| Ratón / flechas | un dedo | Apuntar (encarado o no) |
+| Clic izq. / F | botón rojo · toque corto de otro dedo | Disparar |
+| X | botón del cronómetro | Temporizador: blancos nuevos, arrancar / terminar |
+| M | botón de la lupa | Magnificador ×3 (punto rojo) |
+| Rueda · Q / E | botones de las flechas | Distancia de los blancos |
+| R · T · Esc | botones | Recargar · blancos nuevos · menú |
+
+| Punto rojo | Resultado | Móvil |
+|---|---|---|
+| ![IPSC: punto rojo sobre la tarjeta 2](docs/ipsc-puntorojo.jpg) | ![IPSC: resultado de una serie con el Hit Factor](docs/ipsc-resultado.jpg) | ![IPSC en móvil](docs/ipsc-telefono.jpg) |
 
 ## Estructura
 
 ```
 index.html        UI y HUD de la pistola
 prs.html          UI y HUD de la modalidad PRS
+ipsc.html         UI y HUD de la modalidad IPSC
 manifest.webmanifest  datos de la aplicación instalable (nombre, iconos, pantalla completa)
 sw.js             service worker: caché para funcionar sin conexión
 icons/            icono de la aplicación (SVG y PNG de 192 y 512 px)
 tutorial.html     guía estática con texto e imágenes (pistola)
 prs-guia.html     guía estática con texto e imágenes (PRS)
+ipsc-guia.html    guía estática con texto e imágenes (IPSC)
 css/style.css     estilos comunes
-css/prs.css       estilos propios de PRS (visor, torretas, tabla de tiro)
+css/prs.css       estilos propios de PRS (visor, torretas y ruedas, paneles, torreta inteligente, crono)
+css/ipsc.css      estilos propios de IPSC (tablero, casillero con tiempos, punto rojo, magnificador, resultado)
 js/common.js      utilidades compartidas (renderer, opciones, avisos, service worker)
-js/tutorial-engine.js  motor del tutorial (pasos, voz, navegación) que usan las dos modalidades
+js/tutorial-engine.js  motor del tutorial (pasos, voz, navegación) que usan las tres modalidades
 js/main.js        app, render, entrada, tablero y casillero
 js/shooter.js     tirador: puntería, disparo, retroceso y recarga
 js/tutorial.js    tutorial guiado (pasos, voz y posturas de demostración)
@@ -148,8 +199,11 @@ js/weapon.js      datos de la pistola y su modelo 3D
 js/target.js      diana de precisión: textura, anillos e impactos
 js/range.js       galería de tiro
 js/audio.js       sonido sintetizado (WebAudio)
-js/prs/           modalidad PRS: main (app), rifle (visor, torretas, disparo), ballistics (tabla de tiro),
-                  field (campo y banderas), steel (blancos de acero), model (carabina), steps (tutorial)
+js/prs/           modalidad PRS: main (app, paneles, cuenta atrás y etapas), rifle (posiciones, visor, torretas,
+                  inclinación, disparo, respiración), ballistics (tabla de tiro), field (campo, mesa y banderas),
+                  steel (blancos fijos, al azar y de etapa), model (carabina, bípode y trípode), steps (tutorial)
+js/ipsc/          modalidad IPSC: main (app, tablero, temporizador y resultado), shooter (puntería, miras, disparo),
+                  targets (tarjetas, no-shoots, metales, bidón y móvil; puntuación), weapons (pistola y mini rifle), steps (tutorial)
 docs/             capturas de pantalla del README y de la guía
 AGENTS.md         requisitos del proyecto y datos para rehacerlo (para agentes de código)
 CLAUDE.md         notas para Claude Code; importa AGENTS.md

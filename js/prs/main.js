@@ -277,6 +277,7 @@ class PrsApp {
     rc.setFromCamera(CENTER, this.camera);
     const h = rc.intersectObjects(this.shootables, false)[0];
     const sm = $('smart');
+    sm.style.top = `${Math.round($('board').getBoundingClientRect().bottom + 6)}px`; // justo debajo del tablero
     sm.classList.toggle('steel', h?.object.userData.hit?.kind === 'steel');
     if (!h) { $('sm-d').textContent = '—'; $('sm-e').textContent = $('sm-w').textContent = '—'; $('sm-de').textContent = $('sm-dw').textContent = ''; return; }
     const sh = this.shooter, d = h.distance;

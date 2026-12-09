@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>IPSC .22 — tiro dinámico en galería</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="theme-color" content="#15171a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Precisión">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/ipsc.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body class="ipsc">
+  <div id="game"></div>
+  <!-- Punto rojo (centro de la pantalla, donde va el disparo) y círculo del magnificador; los muestra js/ipsc/shooter.js -->
+  <div id="magnifier"></div>
+  <div id="dot"></div>
+
+  <div id="hud" class="hidden">
+    <!-- Tablero: distancia y arma, disparos, último, puntos y tiempo; cuentas A C D M NS; casillero con zona y tiempo de cada disparo -->
+    <div id="board">
+      <div class="stats">
+        <div><small id="b-weap"></small><b id="b-dist"></b></div>
+        <div><small>Disparos</small><b id="b-shots">0</b></div>
+        <div><small>Último</small><b id="b-last">–</b></div>
+        <div class="total"><small>Puntos</small><b id="b-total">0</b></div>
+        <div class="crono"><small>Tiempo</small><b id="b-time">–</b></div>
+      </div>
+      <div id="counts" title="Disparos en A, C y D, sin puntuar (M) y en no-shoot (NS)">
+        <span class="zA">A <b id="n-A">0</b></span><span class="zC">C <b id="n-C">0</b></span><span class="zD">D <b id="n-D">0</b></span><span class="zM">M <b id="n-M">0</b></span><span class="zNS">NS <b id="n-NS">0</b></span>
+      </div>
+      <div id="tally" title="Casillero: zona de cada disparo y, con el temporizador, su tiempo"></div>
+    </div>
+    <div id="weaponbox"><div id="wname"></div><div id="ammo"></div></div>
+    <div id="keys">
+      <span><kbd>Clic izq.</kbd><kbd>F</kbd> Disparar</span>
+      <span><kbd>Clic der.</kbd><kbd>Z</kbd> Encarar</span>
+      <span><kbd>Ratón</kbd><kbd>← ↑ ↓ →</kbd> Apuntar</span>
+      <span><kbd>X</kbd> Temporizador</span>
+      <span class="dot-only"><kbd>M</kbd> Magnificador</span>
+      <span><kbd>R</kbd> Recargar</span>
+      <span><kbd>Rueda</kbd> Distancia</span>
+    </div>
+    <div id="hitpop"></div>
+
+    <!-- Resultado de la serie con el temporizador: fila por blanco, totales, tiempo y Hit Factor -->
+    <div id="result" class="hidden">
+      <div class="rhead"><b>Resultado IPSC</b><button id="res-close" aria-label="Cerrar">×</button></div>
+      <table><thead><tr><th>Blanco</th><th>Impactos</th><th>Puntos</th></tr></thead><tbody id="res-rows"></tbody></table>
+      <p id="res-sum"></p>
+      <div class="rtot"><div><small>Puntos</small><b id="res-pts"></b></div><div><small>Tiempo</small><b id="res-time"></b></div><div><small>Hit Factor</small><b id="res-hf"></b></div></div>
+    </div>
+
+    <!-- Botonera: cada botón lanza IpscApp.act(data-act) -->
+    <div id="touch">
+      <div class="tbar">
+        <button data-act="Escape" aria-label="Menú" title="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg><kbd>Esc</kbd></button>
+        <button data-act="KeyT" aria-label="Blancos nuevos y casillero a cero" title="Blancos nuevos y casillero a cero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v5h-5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><kbd>T</kbd></button>
+        <button data-act="KeyX" class="ttimer" aria-label="Temporizador: arrancar o parar" title="Temporizador: arrancar o parar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg><kbd>X</kbd></button>
+        <span class="tsep"></span>
+        <button data-act="KeyQ" aria-label="Acercar los blancos" title="Acercar los blancos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="3.5"/><circle cx="12" cy="5.5" r="1" fill="currentColor" stroke="none"/><path d="M12 11.5v9M7.5 16.5l4.5 4.5 4.5-4.5"/></svg><kbd>Q</kbd></button>
+        <button data-act="KeyE" aria-label="Alejar los blancos" title="Alejar los blancos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="3.5"/><circle cx="12" cy="5.5" r="1" fill="currentColor" stroke="none"/><path d="M12 21.5v-9M7.5 17l4.5-4.5 4.5 4.5"/></svg><kbd>E</kbd></button>
+        <span class="tsep"></span>
+        <button data-act="KeyM" class="tmag dot-only" aria-label="Magnificador del punto rojo" title="Magnificador del punto rojo (×3)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><circle cx="10.5" cy="10.5" r="1.6" fill="currentColor" stroke="none"/></svg><kbd>M</kbd></button>
+        <button data-act="KeyR" aria-label="Recargar" title="Recargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9h7v10.5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/><path d="M8.5 13h7M8.5 16.5h7M12 6.5V2M9.5 4.5L12 2l2.5 2.5"/></svg><kbd>R</kbd></button>
+        <button data-act="KeyZ" class="tads" aria-label="Encarar" title="Encarar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3.2" fill="currentColor" stroke="none"/><path d="M3 21V12h5.5v5h7v-5H21v9z" fill="currentColor" stroke="none"/><rect x="10.9" y="9.5" width="2.2" height="7.5" fill="currentColor" stroke="none"/></svg><kbd>Z</kbd></button>
+      </div>
+      <button data-act="KeyF" class="tfire" aria-label="Disparar" title="Disparar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><kbd>F</kbd></button>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <!-- Menú: inicio y pausa (Esc lo abre y lo cierra) -->
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1>IPSC .22 <span>tiro dinámico · galería</span></h1>
+      <p class="muted">Tarjetas IPSC, no-shoots, metales y un móvil, con temporizador y Hit Factor. <span class="esc-note"><kbd>Esc</kbd> abre y cierra este menú.</span></p>
+      <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
+      <h3>Opciones</h3>
+      <div class="optrow"><span>Arma</span><div id="opt-weapon" class="opts"></div></div>
+      <div class="optrow"><span>Miras</span><div id="opt-sight" class="opts"></div></div>
+      <p id="sight-note" class="muted small"></p>
+      <div class="optrow"><span>Distancia</span><div id="opt-dist" class="opts"></div></div>
+      <div class="optrow"><span>Voz del tutorial</span><div id="opt-voice" class="opts"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+      <p class="warn" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.6v.4"/></svg><span>¿Primera vez? Sigue antes el <a href="#" id="warn-tutorial">tutorial</a> o mira la <a href="ipsc-guia.html">guía con imágenes</a>.</span></p>
+      <p class="mode-link"><a href="index.html">← Pistola 25 m</a> · <a href="prs.html">PRS .22 →</a></p>
+    </div>
+  </div>
+
+  <div id="tutorial" class="hidden">
+    <div class="thead">
+      <span id="tut-step"></span>
+      <label class="chk"><input type="checkbox" id="tut-audio"> Voz</label>
+      <button id="tut-exit">Salir</button>
+    </div>
+    <h2 id="tut-title"></h2>
+    <p id="tut-text"></p>
+    <div class="btnrow"><button id="tut-prev">← Anterior</button><button id="tut-next" class="primary">Siguiente →</button></div>
+  </div>
+
+  <script type="module" src="js/ipsc/main.js"></script>
+</body>
+</html>

@@ -4,12 +4,13 @@ Guía para agentes de código (y personas) que trabajen en este repositorio. Rec
 
 ## Qué es
 
-Simulador web de tiro de precisión del .22 LR con dos modalidades, ambas de práctica libre, sin series (PRS tiene una cuenta atrás opcional). Interfaz y comentarios en **español**.
+Simulador web de tiro del .22 LR con tres modalidades de práctica libre (PRS tiene una cuenta atrás opcional e IPSC un temporizador de tiro). Interfaz y comentarios en **español**.
 
 - **Pistola 25 m** (`index.html`): pistola de precisión en una galería cerrada, contra la **diana olímpica ISSF de 25 m**. Requisitos en «Requisitos funcionales».
 - **PRS .22** (`prs.html`): carabina de cerrojo con visor, tendido, en mesa o de pie con trípode, en un campo exterior, sobre **acero de 25 a 200 m** con caída de la bala y viento. Requisitos en «Modalidad PRS».
+- **IPSC .22** (`ipsc.html`): tiro dinámico en la misma galería que la pistola, con tarjetas IPSC, no-shoots, metales y un blanco móvil, pistola o mini rifle con miras abiertas o punto rojo, temporizador y Hit Factor. Requisitos en «Modalidad IPSC».
 
-Las dos comparten `js/common.js`, `js/tutorial-engine.js`, `js/audio.js`, `css/style.css`, el manifiesto y el service worker. Cada página se enlaza con la otra desde el pie de su menú (`.mode-link`).
+Las tres comparten `js/common.js`, `js/tutorial-engine.js`, `js/audio.js`, `css/style.css`, el manifiesto y el service worker; IPSC usa además la galería (`js/range.js`) y piezas del modelo de la pistola (`js/weapon.js`). Cada página enlaza las otras desde el pie de su menú (`.mode-link`).
 
 - En línea: https://malbot042.github.io/precision/ (GitHub Pages, rama `master`, raíz del repo).
 - Remoto: `git@github.com:malbot042/precision.git`.
@@ -18,8 +19,8 @@ Las dos comparten `js/common.js`, `js/tutorial-engine.js`, `js/audio.js`, `css/s
 
 - **Sin build ni dependencias**: HTML + CSS + módulos ES. three.js r187 va incluido en `vendor/` y se resuelve con el *import map* de `index.html` (`three`, `three/addons/`).
 - Hay que servirlo por HTTP (los módulos no cargan con `file://`): `python3 -m http.server 9001`.
-- No hay tests automáticos ni linter. Comprobación mínima tras tocar JavaScript: `for f in js/*.js js/prs/*.js; do node --check "$f"; done`.
-- Para probar en el navegador, `window.app` está expuesto en las dos páginas: `app.shooter` (en PRS, el `Rifle`), `app.tutorial`, `app.settings`, `app.shots`. Se puede avanzar la simulación a mano con `app.shooter.update(1/60, new Set())` (útil en pestañas en segundo plano, donde `requestAnimationFrame` se frena).
+- No hay tests automáticos ni linter. Comprobación mínima tras tocar JavaScript: `for f in js/*.js js/prs/*.js js/ipsc/*.js; do node --check "$f"; done`.
+- Para probar en el navegador, `window.app` está expuesto en las tres páginas: `app.shooter` (en PRS, el `Rifle`), `app.tutorial`, `app.settings`, `app.shots`. Se puede avanzar la simulación a mano con `app.shooter.update(1/60, new Set())` (útil en pestañas en segundo plano, donde `requestAnimationFrame` se frena).
 - Tras un cambio visual, revisar **escritorio**, **móvil vertical** (~390 px de ancho) y **móvil apaisado** (~390 px de alto).
 
 ## Requisitos funcionales (pistola)
@@ -45,7 +46,7 @@ Las dos comparten `js/common.js`, `js/tutorial-engine.js`, `js/audio.js`, `css/s
 12. **Guía con imágenes** (`tutorial.html`): página estática con el mismo contenido que el tutorial, en texto y capturas, más las tablas de controles. Enlaza de vuelta a `index.html`.
 13. **Escritorio**: botonera vertical de iconos a la izquierda, cada botón con su tecla, y leyenda de ratón y teclado abajo.
 14. **Móvil y tablet**: misma botonera a la izquierda (sin teclas) y, abajo a la derecha, **solo** el botón de disparo. Gestos por orden de apoyo de los dedos: 1.º arrastra = mueve el arma; 2.º arrastra = alinea las miras; 3.º toque corto = dispara.
-15. **Aplicación instalable y sin conexión** (PWA): manifiesto (con accesos directos a las dos modalidades), iconos y service worker. Tras una primera visita con red debe funcionar entera sin conexión, también `tutorial.html`, `prs.html` y `prs-guia.html`.
+15. **Aplicación instalable y sin conexión** (PWA): manifiesto (con accesos directos a las tres modalidades), iconos y service worker. Tras una primera visita con red debe funcionar entera sin conexión, también `tutorial.html`, `prs.html`, `prs-guia.html`, `ipsc.html` e `ipsc-guia.html`.
 16. Las opciones se guardan en `localStorage` (`precision.settings`: `{ distance, hold, voice }`).
 
 ## Controles (pistola)
@@ -68,19 +69,17 @@ Teclado y botonera comparten `App.act(código)`: un control nuevo se añade ahí
 
 Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás opcional que monta una etapa al azar.
 
-1. **Campo exterior** de 160 × 300 m: cielo en degradado, hierba con calle segada, taludes de tierra a los lados y al fondo (z = −235 m), árboles y puesto de tiro (esterilla tendido, mesa en mesa). Logotipos de Sports Center Gavarres y CIFE Group como lonas tendidas sobre la pendiente de los taludes, alternados y con hueco entre ellos: a lo largo de toda la **franja alta** del talud del fondo (por encima de los blancos, para no taparlos: el acero claro no se vería sobre una placa clara) y a lo largo de los dos laterales, cruzados (frente a uno, el otro). Placa clara y logotipo van en una sola textura (dos planos a 230 m pelean por la profundidad); las placas cuentan como tierra al dispararles. El tirador está fijo en el origen y mirando hacia −z, en una de las tres **posiciones** (`POSITIONS` en `js/prs/rifle.js`): **tendido** (ojos a 0,3 m, bípode sobre la esterilla), **en mesa** (sentado, ojos a 1,2 m, bípode sobre una mesa de tiro con el tablero a 0,8 m) o **de pie con trípode** (ojos a 1,55 m, la carabina en la cuna de un trípode, que va con el modelo del arma). La puntería se mueve con visor o sin él (sin visor, para girar la carabina hacia el blanco), dentro de ±0,2 rad en horizontal y ±0,1 rad en vertical.
-2. **Blancos de acero** (`TARGETS` en `js/prs/steel.js`), con el centro a 0,55 m del suelo y cartel de distancia: un **gong de 2 mil** a 25, 50, 75, 100, 150 y 200 m (1 punto) y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil. Todas valen **1 punto** (reglamento de PRS Rimfire, 3.4.2 y 3.4.4: sin puntos extra por dificultad, tampoco en KYL). Al impacto la placa se balancea (péndulo amortiguado, ω = √40) y queda la marca; el sonido del acero llega tras el tiempo de vuelo más distancia / 343 s. Un fallo levanta polvo donde cae la bala.
+1. **Campo exterior** de 160 × 300 m: cielo en degradado, hierba con calle segada, taludes de tierra a los lados y al fondo (z = −235 m), árboles y puesto de tiro (esterilla para tendido, mesa de tiro para la posición en mesa). Logotipos de Sports Center Gavarres y CIFE Group como lonas tendidas sobre la pendiente de los taludes, alternados y con hueco entre ellos: a lo largo de toda la **franja alta** del talud del fondo (por encima de los blancos, para no taparlos: el acero claro no se vería sobre una placa clara) y a lo largo de los dos laterales, cruzados (frente a uno, el otro). Placa clara y logotipo van en una sola textura (dos planos a 230 m pelean por la profundidad); las placas cuentan como tierra al dispararles. El tirador está fijo en el origen y mirando hacia −z, en una de las tres **posiciones** (`POSITIONS` en `js/prs/rifle.js`): **tendido** (ojos a 0,3 m, bípode sobre la esterilla), **mesa** (sentado, ojos a 1,2 m, bípode sobre una mesa de tiro con el tablero a 0,8 m) o **trípode** (de pie, ojos a 1,55 m, la carabina en la cuna de un trípode, que va con el modelo del arma). La puntería se mueve con visor o sin él (sin visor, para girar la carabina hacia el blanco), dentro de ±0,2 rad en horizontal y ±0,1 rad en vertical.
+2. **Blancos de acero** (`TARGETS` en `js/prs/steel.js`), con el centro a 0,55 m del suelo y cartel de distancia (salvo con distancias al azar): un **gong de 2 mil** a 25, 50, 75, 100, 150 y 200 m (1 punto) y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil. Todas valen **1 punto** (reglamento de PRS Rimfire, 3.4.2 y 3.4.4: sin puntos extra por dificultad, tampoco en KYL). Al impacto la placa se balancea (péndulo amortiguado, ω = √40) y queda la marca; el sonido del acero llega tras el tiempo de vuelo más distancia / 343 s. Un fallo levanta polvo donde cae la bala.
 3. **Carabina**: cerrojo .22 LR, cargador de 10, cerrojo de 0,9 s entre disparos, recarga 2,4 s, dispersión de 0,12 mil (σ). En pantalla solo el calibre y los aumentos.
 4. **Visor**: 4–16 aumentos en pasos de 2; campo real `22° / aumentos`, dibujado en un círculo de radio 0,46 × el lado corto de la pantalla (0,58 en pantallas de lado corto menor de 600 px, aunque se salga un poco por los lados: el campo real es el mismo y un mil se ve mayor). **Retícula MIL en primer plano focal** dibujada en `<canvas id="scope">`: cruz con marcas cada 0,5 mil y números cada 2, y árbol de puntos de 1 mil hacia abajo. Un mil de la retícula cubre un mil del campo a cualquier aumento. Sin visor no se ve el arma de cerca ni la retícula; con visor se oculta el modelo del arma.
 5. **Torretas**: clics de 0,1 mil; elevación de −2 a 12 mil (sube el impacto) y deriva ±5 mil (+ lleva el impacto a la derecha). Se leen en el HUD («Elev 2,3 · Der 0,0 mil») y en móvil, mirando por el visor, con dos **ruedas** que se giran arrastrando (`#wheels`: vertical para la elevación, arriba = sube; horizontal para la deriva, derecha = a la derecha; un clic cada 9 px). Cada rueda lleva su escala, como el tambor de una torreta: muesca blanca por clic (más larga en el medio mil) y roja con su número en cada mil entero, leída en una marca amarilla fija en el centro; la escala sigue al dedo y se recoloca también al usar las teclas. Sin visor no se ven, para dejar la pantalla limpia; en escritorio queda la cruceta (`#tpad`) con sus teclas.
 6. **Balística** (`js/prs/ballistics.js`): ver «Balística PRS». La **tabla de tiro** (C) muestra elevación y deriva por 1 m/s cada 25 m, de 25 a 200 m; el viento del momento lo da el anemómetro, no la tabla.
-7. **Viento** (opción): sin viento, suave (1,5–3 m/s, casi constante) o variable (2–4 m/s con rachas y cambios de dirección). Tres banderas lo muestran, a los lados y alternadas (±0,185 rad, a 40, 110 y 175 m), fuera de la franja de los blancos para no tapar ninguno. El tutorial lo fija con `windOverride`. **Anemómetro** opcional (V o botón lateral; `prs.settings.anemo`), arriba a la derecha y solo sin mirar por el visor; tabla de tiro, anemómetro y medidor de ángulo ocupan el mismo sitio y solo se abre uno (`closePanels`). Muestra velocidad, de qué hora del reloj viene (12 = desde los blancos), flecha hacia donde sopla vista desde arriba y componente cruzada; se refresca cuatro veces por segundo.
-7c. **Cuenta atrás y etapa**: el tiempo se fija en el menú, en segundos enteros de 1 a 999 (campo de texto que solo admite tres cifras; `prs.settings.timer`, 120 por defecto). **X** o el botón del cronómetro arranca una **etapa** (`startStage` en `js/prs/main.js`): los blancos fijos se ocultan y `randomStage()` (`js/prs/steel.js`) monta a 25, 50, 75, 100, 150 y 200 m un grupo de 1 a 3 placas blancas (1–2 mil hasta 100 m, 1,5–2,5 mil a 150 y 200 m) en posiciones laterales barajadas; cargador lleno y casillero a cero. Hay **tantos disparos como placas** (de 6 a 18, `stage.max`; con más de 10 hay que recargar, como en competición: el reglamento no deja que los disparos superen los puntos posibles); cada placa vale **un punto**, solo la primera vez («ya contada» si se repite). Termina con la última bala, al acabarse el tiempo (las balas ya disparadas cuentan) o con X (parada). Al terminar sale el resultado y el montaje se queda para tirar libre; **T** vuelve a los blancos fijos. La cuenta atrás se ve en la quinta ventanilla del tablero (m:ss), en ámbar en marcha, roja en los últimos 10 s y parpadeando a cero; pitidos cortos a 3, 2 y 1 s y uno largo al final. No corre con el menú abierto.
-7e. **Distancias** (opción): *Fijas* (las de `TARGETS`, con cartel) o *Al azar*: `randomTargets()` pone los mismos blancos, con sus ángulos, a distancias enteras entre 25 y 200 m (de menor a mayor de izquierda a derecha, separadas al menos 8 m) y **sin carteles**; T los vuelve a colocar, y las etapas usan también seis distancias al azar. El tutorial siempre usa las fijas (`resetBase`).
-7f. **Torreta inteligente** (B o botón lateral; `prs.settings.smart`, apagada por defecto): solo mirando por el visor, una tira arriba dentro del círculo del visor, bajo el tablero (en móvil apaisado, bajo el tablero a la izquierda), da la distancia a lo que hay bajo la cruz (rayo desde el centro de la cámara; en verde si es acero), la elevación de la tabla para esa distancia y la deriva para el viento cruzado del momento (`−deriva(d, viento)`), con los clics que faltan desde lo marcado (✓ si coincide). Se refresca diez veces por segundo.
-7d. **Voz «Impacto»**: con la voz activada (la misma opción que la del tutorial), cada impacto se dice en voz alta, como lo canta el árbitro en PRS (regla 3.2.9: «Impact» es la única palabra para un acierto). No suena durante el tutorial.
-7b. **Inclinación del arma** (*cant*): Mayús + ← → (8°/s) o dos dedos girando (medio grado por grado), hasta ±20°. La muestra el **medidor de ángulo** (N o botón lateral; oculto al empezar, no se guarda): nivel de burbuja con la inclinación (naranja desde 0,5°) y escala vertical con el ángulo de la puntería (+ arriba, ±6°). Se ve también con visor. Con visor la retícula gira con el arma; sin visor, solo el modelo. En el disparo, torretas y ángulo del cañón giran con el arma y la gravedad no (ver «Balística PRS»).
-8. **Respiración y cansancio**, según la posición (vertical / horizontal en mil; segundos con visor antes de cansarse; cansancio + dt/x; temblor máximo × cansancio; cansancio por disparo; retroceso relativo):
+7. **Viento** (opción): sin viento, suave (1,5–3 m/s, casi constante) o variable (2–4 m/s con rachas y cambios de dirección). Tres banderas lo muestran, a los lados y alternadas (±0,185 rad, a 40, 110 y 175 m), fuera de la franja de los blancos para no tapar ninguno. El tutorial lo fija con `windOverride`. **Anemómetro** opcional (V o botón lateral; `prs.settings.anemo`), arriba a la derecha y solo sin mirar por el visor; tabla de tiro, anemómetro y medidor de ángulo ocupan el mismo sitio y solo se abre uno (`closePanels`). El anemómetro muestra velocidad, de qué hora del reloj viene (12 = desde los blancos), flecha hacia donde sopla vista desde arriba y componente cruzada; se refresca cuatro veces por segundo.
+8. **Inclinación del arma** (*cant*): Mayús + ← → (8°/s) o dos dedos girando (medio grado por grado), hasta ±20°. La muestra el **medidor de ángulo** (N o botón lateral; oculto al empezar, no se guarda): nivel de burbuja con la inclinación (naranja desde 0,5°) y escala vertical con el ángulo de la puntería (+ arriba, ±6°). Se ve también con visor. Con visor la retícula gira con el arma; sin visor, solo el modelo. En el disparo, torretas y ángulo del cañón giran con el arma y la gravedad no (ver «Balística PRS»).
+9. **Torreta inteligente** (B o botón lateral; `prs.settings.smart`, apagada por defecto): solo mirando por el visor, una tira arriba, justo debajo del tablero y centrada (se mide dónde acaba el tablero), da la distancia a lo que hay bajo la cruz (rayo desde el centro de la cámara; en verde si es acero), la elevación de la tabla para esa distancia y la deriva para el viento cruzado del momento (`−deriva(d, viento)`), con los clics que faltan desde lo marcado (✓ si coincide). Se refresca diez veces por segundo.
+10. **Distancias** (opción): *Fijas* (las de `TARGETS`, con cartel) o *Al azar*: `randomTargets()` pone los mismos blancos, con sus ángulos, a distancias enteras entre 25 y 200 m (de menor a mayor de izquierda a derecha, separadas al menos 8 m) y **sin carteles**; T los vuelve a colocar, y las etapas usan también seis distancias al azar. El tutorial siempre usa las fijas (`resetBase`).
+11. **Respiración y cansancio**, según la posición (vertical / horizontal en mil; segundos con visor antes de cansarse; cansancio + dt/x; temblor máximo; cansancio por disparo; retroceso relativo):
 
    | Posición | Respiración | Vaivén | Aguante | Cansancio | Temblor | Por disparo | Retroceso |
    |---|---|---|---|---|---|---|---|
@@ -89,10 +88,12 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
    | Trípode | 1,8 / 0,6 | 0,35 mil | 6 s | dt/8 | 1,2 | +0,12 | 1,6 |
 
    **Todo el movimiento depende del cansancio** (`shake`): con la barra en verde (cansancio 0) la cruz y el visor están quietos; en naranja (cansancio < 0,6) el movimiento crece hasta el 30 %, ligero; en rojo, del 30 % al 100 %, y la respiración se nota claramente. Los valores de la tabla son al 100 %. La respiración sigue un ciclo de 5,2 s (`breathCurve`): inspirar (la cruz sube y se va un poco de lado), espirar y una **pausa** de 1,7 s con la cruz donde se apunta, que es el momento de disparar. El tutorial, al enseñarla, la muestra al 60 %. El vaivén es un balanceo lento del cuerpo (senos de 0,2–0,8 rad/s). Sin visor, cansancio −0,3 por segundo. Misma barra verde / naranja / roja que en pistola.
-9. **Tablero**: distancia del último disparo (verde si acertó, rojo si falló), disparos, impactos, puntos y **Crono**; casillero con los puntos de cada disparo y ✕ en los fallos. **T** limpia las marcas, para las placas y pone el casillero a cero.
-10. **Menú**: «1. Practicar» y «2. Ver el tutorial», opciones de posición, distancias, viento, cuenta atrás y voz, aviso con enlace a `prs-guia.html` y enlace a la pistola. Opciones en `localStorage` (`prs.settings`: `{ wind, voice, pos, anemo, timer, dist, smart }`).
-11. **Tutorial** (`js/prs/steps.js`): 10 pasos (los textos del puesto y de la respiración cambian con la posición) — puesto, visor, retícula, cero y caída, tabla, torreta, corrección con la retícula, viento, respiración y disparo, KYL y casillero —, con demostraciones que aciertan o fallan solas (`rifle.demo` sin dispersión ni cansancio).
-12. **Guía con imágenes** (`prs-guia.html`, imágenes `docs/prs-*.jpg`): el mismo contenido que el tutorial y la tabla de controles.
+12. **Cuenta atrás y etapa**: el tiempo se fija en el menú, en segundos enteros de 1 a 999 (campo de texto que solo admite tres cifras; `prs.settings.timer`, 120 por defecto). **X** o el botón del cronómetro arranca una **etapa** (`startStage` en `js/prs/main.js`): los blancos fijos se ocultan y `randomStage()` (`js/prs/steel.js`) monta a 25, 50, 75, 100, 150 y 200 m un grupo de 1 a 3 placas blancas (1–2 mil hasta 100 m, 1,5–2,5 mil a 150 y 200 m) en posiciones laterales barajadas; cargador lleno y casillero a cero. Hay **tantos disparos como placas** (de 6 a 18, `stage.max`; con más de 10 hay que recargar, como en competición: el reglamento no deja que los disparos superen los puntos posibles); cada placa vale **un punto**, solo la primera vez («ya contada» si se repite). Termina con la última bala, al acabarse el tiempo (las balas ya disparadas cuentan) o con X (parada). Al terminar sale el resultado y el montaje se queda para tirar libre; **T** vuelve a los blancos fijos. La cuenta atrás se ve en la quinta ventanilla del tablero (m:ss), en ámbar en marcha, roja en los últimos 10 s y parpadeando a cero; pitidos cortos a 3, 2 y 1 s y uno largo al final. No corre con el menú abierto.
+13. **Voz «Impacto»**: con la voz activada (la misma opción que la del tutorial), cada impacto se dice en voz alta, como lo canta el árbitro en PRS (regla 3.2.9: «Impact» es la única palabra para un acierto). No suena durante el tutorial.
+14. **Tablero**: distancia del último disparo (verde si acertó, rojo si falló), disparos, impactos, puntos y **Crono**; casillero con los puntos de cada disparo y ✕ en los fallos. **T** limpia las marcas, para las placas, pone el casillero a cero, para una etapa en curso y vuelve a los blancos de base (con distancias al azar, colocados de nuevo).
+15. **Menú**: «1. Practicar» y «2. Ver el tutorial», opciones de posición, distancias, viento, cuenta atrás y voz, aviso con enlace a `prs-guia.html` y enlace a la pistola. Opciones en `localStorage` (`prs.settings`: `{ wind, voice, pos, anemo, timer, dist, smart }`).
+16. **Tutorial** (`js/prs/steps.js`): 10 pasos (los textos del puesto y de la respiración cambian con la posición) — puesto, visor, retícula, cero y caída, tabla, torreta, corrección con la retícula, viento, respiración y disparo, KYL y casillero —, con demostraciones que aciertan o fallan solas (`rifle.demo` sin dispersión ni cansancio).
+17. **Guía con imágenes** (`prs-guia.html`, imágenes `docs/prs-*.jpg`): el mismo contenido que el tutorial y la tabla de controles.
 
 | Acción | Código de `PrsApp.act()` | Escritorio | Táctil |
 |---|---|---|---|
@@ -118,19 +119,95 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
 - Valores (caída en mil): 25 m −0,4 · 50 m 0 · 75 m 1,1 · 100 m 2,3 · 150 m 5,2 · 200 m 8,5. Velocidad a 100 m ≈ 278 m/s; deriva a 100 m ≈ 0,3 mil por m/s.
 - **Disparo**: la trayectoria se recorre en tramos de 2 m. La caída se separa en `caída = gravedad − cañón`, con `cañón(x) = ángulo de cero − altura del visor / x` (`boreMil` y `gravityMil`). Punto a distancia x = origen + x·adelante + arribaV·x·(arriba₀ + cañón(x)/1000) + derechaV·x·derecha₀ − arribaN·x·gravedad(x)/1000 + derechaN·x·deriva(x, viento)/1000, donde los ejes N están a nivel, los V son los del visor girados con la inclinación del arma, y arriba₀ y derecha₀ incluyen torretas y dispersión. Sin inclinación queda arriba₀ − caída(x). Con 5° de inclinación y la elevación de 200 m marcada, el impacto se va 1 mil hacia el lado inclinado (0,26 mil si se corrige con la retícula). Se lanza un rayo por cada tramo contra acero, carteles y suelo; así el *holdover* (cruz alta y bala que cae) da en el blanco correcto. El impacto se aplica pasado el tiempo de vuelo.
 
+## Modalidad IPSC (`ipsc.html`)
+
+Tiro dinámico con puntuación IPSC en la galería de la pistola (`buildRange`, misma luz). El tirador está fijo en el origen, ojos a 1,65 m (`EYE` en `js/ipsc/shooter.js`); la puntería se mueve encarado o no, dentro de ±0,75 rad en horizontal y ±0,4 rad en vertical, y solo se dispara encarado.
+
+1. **Blancos** (`buildIpscArray` en `js/ipsc/targets.js`), todos a la vez y a la distancia elegida (5, 10, 15, 20 o 25 m; cambiarla pone blancos nuevos). De izquierda a derecha (`X`):
+   - **Tarjeta 1** IPSC.
+   - **Tarjeta 2** con un **no-shoot** blanco delante que tapa media tarjeta.
+   - **Batería** vertical T-NS-T: tarjeta abajo, no-shoot en medio y tarjeta arriba, solapados.
+   - **Placa** metálica blanca de 20 cm de diámetro sobre poste.
+   - **Popper** amarillo.
+   - **Bidón azul** y, detrás, un pórtico del que cuelga la **tarjeta móvil** en péndulo (`MOVER`). El popper, al caer, la suelta: oscila con amortiguamiento (`amp·e^(−damp·t)·sin ωt`, ω = √(g/L)) y vuelve a esconderse en unos 14 s. El pórtico se coloca en x según la distancia (`X.drum·d/(d − DRUM.front)`) para que en reposo el bidón lo tape desde el puesto.
+   Tarjetas con la geometría de la tienda (45 × 57 cm, zonas A, C y D, borde troquelado de 5 mm); los metales caen girando hacia atrás.
+2. **Puntuación** (factor menor):
+
+   | Impacto | Puntos |
+   |---|---|
+   | A | 5 |
+   | C | 3 |
+   | D | 1 |
+   | Metal abatido | 5 |
+   | Miss | −10 |
+   | No-shoot | −10 |
+
+   - **Zonas**: el agujero (radio 2,8 mm) que toca una línea vale la zona mejor.
+   - **Área impenetrable**: la bala se queda en el primer cartón que toca, salvo que rompa el borde troquelado o caiga entera en él. El bidón, las estacas, los postes y las bases son duros: paran la bala sin puntuar.
+   - **Dos impactos por tarjeta**: cuentan los dos mejores y cada uno que falte es un Miss.
+   - **Metales**: un metal en pie es un Miss.
+   - **No-shoot**: como mucho dos impactos penalizados por no-shoot.
+   - **Móvil**: es un blanco que desaparece, así que nunca da Miss.
+   - **Puntos**: nunca menos de cero (`scoreArray`).
+3. **Armas** (`WEAPONS` en `js/ipsc/weapons.js`), las dos del .22 LR con cargador de 10. En pantalla, solo el nombre, el calibre y las miras.
+   - **Pistola**: corredera de 21 cm, intervalo mínimo 0,1 s, recarga 2 s.
+   - **Mini rifle**: intervalo mínimo 0,09 s, recarga 2,3 s, menos retroceso.
+   - **Miras**:
+     - *Miras abiertas*: alza en U y guion en la pistola; diópter y poste con orejas en el rifle.
+     - *Punto rojo*: ventana abierta en la pistola; tubo en el rifle.
+   - **Magnificador** ×3: con punto rojo, con `M`. Multiplica el zoom, oculta el arma y pone una viñeta (`#magnifier`).
+4. **Miras abiertas**: al encarar (`upMis`) y tras cada disparo (`kickMis`) las miras se desalinean y vuelven solas con `exp(−dt/settle)` (0,22 s pistola, 0,14 s rifle). El disparo se desvía `sightAdj · 4,5` (`LEVER`), así que tirar deprisa abre el tiro. Medido a 25 m con pistola, el segundo disparo de una pareja se abre unos 8 cm a 0,09 s y 0,8 cm a 0,6 s. Con **punto rojo** el disparo va al centro de la pantalla (`#dot`). En los dos casos hay dispersión y un vaivén suave (sin cansancio).
+5. **Tablero**:
+   - Arriba: arma y distancia, disparos, último, puntos y tiempo. Los puntos se cuentan en vivo, sin los Miss.
+   - Debajo, la fila `#counts`: A, C, D, M (disparos que no tocan nada que puntúe) y NS.
+   - El casillero: filas de 10, con la zona y, con el temporizador, el tiempo de cada disparo (*split*).
+   - **T** pone blancos nuevos, deja el casillero a cero y para el temporizador.
+6. **Temporizador** (X):
+   - **Salida**: pone blancos nuevos y, tras una espera al azar de 1,5–3,5 s, da el pitido.
+   - **Final**: termina con X, o solo 2 s después de completar los blancos con el móvil ya quieto. El tiempo es el del último disparo. No corre con el menú abierto.
+   - **Resultado** (`#result`): cada blanco con sus impactos y puntos, los totales A/C/D/M/NS, los puntos, el tiempo y el **Hit Factor** (puntos / tiempo, con 4 decimales). En escritorio va bajo el tablero, a la derecha; en móvil vertical, encima del botón de disparo; en apaisado, bajo el tablero.
+7. **Menú**: «1. Practicar» y «2. Ver el tutorial»; opciones de arma, miras, distancia y voz; aviso con enlace a `ipsc-guia.html`; enlaces a las otras modalidades. Las opciones se guardan en `localStorage` (`ipsc.settings`: `{ weapon, sight, distance, voice }`).
+8. **Tutorial** (`js/ipsc/steps.js`): 8 pasos con demostraciones que disparan solas:
+   1. galería y blancos
+   2. encarar y apuntar
+   3. zonas de la tarjeta
+   4. velocidad y precisión (pareja rápida y pausada, con dispersión real)
+   5. no-shoot
+   6. batería
+   7. metales y móvil (sigue al móvil y le dispara cuando asoma)
+   8. temporizador y Hit Factor
+
+   Las demostraciones esperan 0,35 s a que la puntería se asiente antes de disparar.
+9. **Guía con imágenes** (`ipsc-guia.html`, imágenes `docs/ipsc-*.jpg`): el mismo contenido que el tutorial y la tabla de controles.
+
+| Acción | Código de `IpscApp.act()` | Escritorio | Táctil |
+|---|---|---|---|
+| Menú | `Escape` | Esc | botón |
+| Blancos nuevos, casillero a cero | `KeyT` | T | botón |
+| Temporizador: arrancar / terminar | `KeyX` | X | botón |
+| Acercar / alejar los blancos | `KeyQ` / `KeyE` | Q / E, rueda | botones |
+| Magnificador (punto rojo) | `KeyM` | M | botón |
+| Recargar | `KeyR` | R | botón |
+| Encarar | `KeyZ` | Z, o mantener clic derecho | botón |
+| Disparar (encarado) | `KeyF` | F, o clic izquierdo | botón rojo, o toque corto de un 2.º dedo |
+| Apuntar | — | ratón o flechas | 1.er dedo |
+
 ## Estructura
 
 ```
 index.html        pistola: HUD (tablero, botonera, leyenda), menú y panel del tutorial
-prs.html          PRS: HUD (tablero, torretas, tabla de tiro, cruceta de escritorio y ruedas táctiles), menú, tutorial y canvas del visor
+ipsc.html         IPSC: HUD (tablero con tiempo, fila de A/C/D/M/NS, casillero con tiempos, punto rojo, magnificador, resultado), menú y tutorial
+prs.html          PRS: HUD (tablero con crono, torretas, tabla de tiro, anemómetro, medidor de ángulo, torreta inteligente, cruceta de escritorio y ruedas táctiles), menú, tutorial y canvas del visor
 manifest.webmanifest  aplicación instalable: nombre, iconos, pantalla completa
 sw.js             service worker: precarga la aplicación y la sirve sin conexión
 icons/            icon.svg y sus PNG de 192 y 512 px
 img/              logotipos de la pared del fondo
 tutorial.html     guía estática de la pistola con texto e imágenes (sin JavaScript, estilos propios)
 prs-guia.html     guía estática de PRS (mismos estilos que tutorial.html)
+ipsc-guia.html    guía estática de IPSC (mismos estilos)
 css/style.css     estilos comunes; las clases de estado están descritas en su cabecera
-css/prs.css       estilos propios de PRS (body.prs): visor, torretas, tabla de tiro, cruceta, ruedas
+css/ipsc.css      estilos propios de IPSC (body.ipsc): tablero, casillero con tiempos, punto rojo, magnificador, resultado
+css/prs.css       estilos propios de PRS (body.prs): visor, torretas, paneles (tabla, anemómetro, ángulo), torreta inteligente, crono, cruceta, ruedas
 js/common.js      utilidades compartidas: $, load/save, createRenderer, envMapFor, toast, makeSpriteTex, registerSW
 js/tutorial-engine.js  TutorialEngine: pasos, voz, Anterior/Siguiente, resaltado; cada modalidad define prepare/pose/reset
 js/main.js        App: render, opciones, entrada (ratón, teclado, táctil), tablero y casillero
@@ -139,15 +216,20 @@ js/tutorial.js    pasos del tutorial de pistola y sus posturas de demostración
 js/weapon.js      datos de la pistola (PISTOL) y su modelo 3D procedural
 js/target.js      diana: textura, puntuación por anillos, agujeros
 js/range.js       galería: suelo, paredes, techo, luces, puesto de tiro, logotipos del fondo
-js/audio.js       sonido sintetizado con WebAudio (disparo, clic en vacío, recarga, acero, torreta, cerrojo)
-js/prs/main.js    PrsApp: render, opciones, viento, entrada, tablero, casillero y tabla de tiro
-js/prs/rifle.js   Rifle: visor, retícula, torretas, disparo con balística, cerrojo, cansancio
-js/prs/ballistics.js  tabla balística del .22 LR (caída, deriva, tiempo de vuelo)
-js/prs/field.js   campo exterior, carteles de distancia y banderas de viento
-js/prs/steel.js   gongs y placas KYL: posición, impacto, balanceo y marcas
+js/audio.js       sonido sintetizado con WebAudio (disparo, clic en vacío, recarga, acero, torreta, cerrojo, pitidos de la cuenta atrás)
+js/prs/main.js    PrsApp: render, opciones, viento, entrada (con ruedas e inclinación táctil), tablero, casillero, tabla de tiro, anemómetro, medidor de ángulo, torreta inteligente, cuenta atrás y etapas, voz «Impacto»
+js/prs/rifle.js   Rifle: posiciones de tiro, visor, retícula, torretas, inclinación, disparo con balística, cerrojo, respiración y cansancio
+js/prs/ballistics.js  tabla balística del .22 LR (caída, deriva, tiempo de vuelo; caída separada en cañón y gravedad)
+js/prs/field.js   campo exterior, esterilla y mesa de tiro, carteles de distancia y banderas de viento
+js/prs/steel.js   gongs y placas KYL: montaje de base (fijo o al azar) y de etapa, impacto, balanceo y marcas
 js/prs/model.js   datos de la carabina (RIFLE) y su modelo 3D con visor, bípode y trípode
 js/prs/steps.js   pasos del tutorial de PRS y sus demostraciones
-docs/             capturas de pantalla del README y de las guías (guia-*.jpg, prs-*.jpg)
+js/ipsc/main.js   IpscApp: render, opciones, entrada, tablero, casillero, temporizador y resultado con Hit Factor
+js/ipsc/shooter.js  IpscShooter: puntería, miras abiertas o punto rojo, magnificador, disparo (cartón impenetrable), retroceso, recarga
+js/ipsc/targets.js  tarjetas IPSC, no-shoots, batería, placa, popper, bidón y móvil; zonas y puntuación IPSC
+js/ipsc/weapons.js  pistola y mini rifle (datos y modelos con miras abiertas o punto rojo)
+js/ipsc/steps.js  pasos del tutorial de IPSC y sus demostraciones
+docs/             capturas de pantalla del README y de las guías (guia-*.jpg, prs-*.jpg, ipsc-*.jpg)
 vendor/           three.js r187 y los addons RoundedBoxGeometry y RoomEnvironment (MIT)
 ```
 
@@ -203,8 +285,8 @@ Resultado apuntando con el guion al pie del negro (medido):
 - Táctil: se activa con `matchMedia('(pointer: coarse)')` o al primer `touchstart` (`body.touch`). Sensibilidad del primer dedo: 0,12 × la del ratón. Toque de disparo: menos de 350 ms y menos de 14 px de recorrido.
 
 ### Sin conexión (`sw.js`)
-- Al instalarse precarga la lista `ASSETS` en la caché (`CACHE`, ahora `precision-v5`).
-- Cada petición GET del mismo origen va **primero a la red** (así, con conexión, siempre se sirve lo último) y actualiza la caché; si la red falla, responde desde la caché.
+- Al instalarse precarga la lista `ASSETS` en la caché (`CACHE`, ahora `precision-v8`).
+- Cada petición GET del mismo origen va **primero a la red**, con `cache: 'no-cache'` para que el navegador revalide con el servidor en vez de usar su copia HTTP (así, con conexión, siempre se sirve lo último, también con `python3 -m http.server`), y actualiza la caché; si la red falla, responde desde la caché.
 - **Al añadir, quitar o renombrar un archivo que use la aplicación o la guía, actualizar `ASSETS`** y subir el nombre de `CACHE`. Las imágenes de `docs/` que solo usa el README no van en la lista.
 - El service worker solo se registra en HTTPS o en `localhost`. Los PNG del icono se generan a partir de `icons/icon.svg`.
 
@@ -213,5 +295,5 @@ Resultado apuntando con el guion al pie del negro (medido):
 - Español en interfaz, comentarios y mensajes de commit.
 - JavaScript sin dependencias nuevas ni paso de compilación; nada de frameworks.
 - Los valores de ajuste (desalineación, cansancio, sensibilidades) son estimaciones afinadas a mano: si se cambian, medir el efecto en la puntuación a 1, 10 y 25 m.
-- Al cambiar controles o HUD, actualizar a la vez el tutorial (`STEPS` en `js/tutorial.js` o `js/prs/steps.js`), la guía (`tutorial.html` o `prs-guia.html`), el `README.md` y sus capturas de `docs/`.
-- Fuera de alcance, no añadir: más modalidades o armas que las dos actuales, otros blancos que la diana de 25 m y el acero de PRS, series cronometradas, etapas o Hit Factor. Excepción pedida por el usuario: la cuenta atrás de PRS, que monta una etapa al azar con un disparo por placa.
+- Al cambiar controles o HUD, actualizar a la vez el tutorial (`STEPS` en `js/tutorial.js`, `js/prs/steps.js` o `js/ipsc/steps.js`), la guía (`tutorial.html`, `prs-guia.html` o `ipsc-guia.html`), el `README.md` y sus capturas de `docs/`.
+- Fuera de alcance, no añadir: más modalidades que las tres actuales ni más armas que las suyas, otros blancos que la diana de 25 m, el acero de PRS y los blancos de IPSC. Series cronometradas, etapas y Hit Factor solo donde los pidió el usuario: la cuenta atrás de PRS, que monta una etapa al azar con un disparo por placa, y el temporizador con Hit Factor de IPSC.

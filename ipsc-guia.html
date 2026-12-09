@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía con imágenes — IPSC .22</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#15171a">
+  <!-- Guía estática de la modalidad IPSC: el mismo contenido que su tutorial interactivo, con texto e imágenes.
+       Mismos estilos que tutorial.html (copiados: no usa JavaScript ni css/style.css). Imágenes en docs/ipsc-*.jpg. -->
+  <style>
+    :root { --bg: #121416; --panel: #1b1e21; --line: #33383d; --text: #e8e6e1; --muted: #9aa0a6; --accent: #f2b31d; --green: #4cc76a; --red: #e5483b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Inter", "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: 0.06em; }
+    h1 span { display: block; font-size: 14px; font-weight: 400; letter-spacing: 0.28em; color: var(--accent); }
+    h2 { margin: 44px 0 10px; font-size: 23px; scroll-margin-top: 12px; }
+    h2 small { color: var(--accent); font-weight: 600; margin-right: 8px; }
+    p { margin: 10px 0; max-width: 68ch; }
+    a { color: var(--accent); }
+    b { color: #fff; }
+    .lead { color: var(--muted); }
+    .btn { display: inline-block; margin-top: 12px; padding: 10px 20px; border-radius: 6px; background: var(--accent); color: #1a1408; font-weight: 600; text-decoration: none; }
+    nav { margin: 18px 0 0; font-size: 15px; }
+    nav ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 30px; }
+    figure { margin: 16px 0; }
+    img { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+    figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
+    .par { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .par figure { margin: 0; }
+    .ok figcaption b { color: var(--green); } .mal figcaption b { color: var(--red); }
+    .movil { max-width: 300px; }
+    .peq { max-width: 260px; }
+    .par.tres { grid-template-columns: 1fr 1fr 1fr; }
+    table { border-collapse: collapse; margin: 14px 0; width: 100%; font-size: 15px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+    td:first-child { color: var(--accent); white-space: nowrap; }
+    kbd { font: 600 12px/1 "JetBrains Mono", Consolas, monospace; background: #2a2f34; border: 1px solid #4a5058; border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; color: var(--text); }
+    .nota { border-left: 4px solid var(--accent); background: rgba(242,179,29,0.08); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+    footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
+    @media (max-width: 600px) { body { font-size: 16px; } h1 { font-size: 26px; } .par { grid-template-columns: 1fr; } nav ol { columns: 1; } td:first-child { white-space: normal; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>IPSC .22 <span>guía con imágenes</span></h1>
+    <p class="lead">Tiro dinámico en la galería con tarjetas IPSC, no-shoots, metales y un blanco móvil, con temporizador y Hit Factor. Es lo mismo que explica el tutorial de la modalidad, para leerlo con calma.</p>
+    <a class="btn" href="ipsc.html">Abrir IPSC .22</a>
+    <nav aria-label="Contenido">
+      <ol>
+        <li><a href="#blancos">La galería y los blancos</a></li>
+        <li><a href="#encarar">Encarar y apuntar</a></li>
+        <li><a href="#zonas">Zonas de la tarjeta</a></li>
+        <li><a href="#velocidad">Velocidad y precisión</a></li>
+        <li><a href="#noshoot">El no-shoot</a></li>
+        <li><a href="#bateria">La batería</a></li>
+        <li><a href="#metales">Metales y móvil</a></li>
+        <li><a href="#temporizador">Temporizador y Hit Factor</a></li>
+        <li><a href="#controles">Controles</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <h2 id="blancos"><small>1</small>La galería y los blancos</h2>
+  <p>Estás de pie en el puesto de la misma galería de interior que la pistola de precisión. Los blancos están todos a la vista, de izquierda a derecha: una <b>tarjeta IPSC</b>; otra con un <b>no-shoot</b> blanco delante que tapa más o menos media tarjeta; una <b>batería</b> de tarjeta, no-shoot y tarjeta, una encima de otra; una <b>placa</b> metálica redonda; un <b>popper</b> amarillo; y un <b>bidón azul</b> con una tarjeta <b>móvil</b> escondida detrás.</p>
+  <p>Con <kbd>Q</kbd> / <kbd>E</kbd>, la rueda del ratón o los botones de las flechas los acercas o los alejas: <b>5, 10, 15, 20 o 25 metros</b>. Cambiar la distancia pone blancos nuevos.</p>
+  <figure><img src="docs/ipsc-blancos.jpg" alt="La galería desde el puesto: de izquierda a derecha, tarjeta, tarjeta con no-shoot, batería, placa, popper amarillo y bidón azul con el pórtico del móvil" width="1366" height="768"><figcaption>Los blancos a 10 m, sin encarar.</figcaption></figure>
+
+  <h2 id="encarar"><small>2</small>Encarar y apuntar</h2>
+  <p>Mantén el <b>botón derecho del ratón</b> o pulsa <kbd>Z</kbd> (en móvil, el botón de encarar) para llevar el arma a la cara: solo encarado se puede <b>disparar</b>. Se apunta con el ratón, las flechas o un dedo, encarado o no, para buscar el siguiente blanco.</p>
+  <p>En el menú eliges el <b>arma</b> —pistola o mini rifle, los dos del .22 LR, con cargador de diez— y las <b>miras</b>: abiertas o punto rojo.</p>
+  <div class="par">
+    <figure><img src="docs/ipsc-miras.jpg" alt="Pistola encarada con miras abiertas sobre la zona A de la primera tarjeta" width="1366" height="768"><figcaption>Pistola con miras abiertas: el guion centrado en la ranura, sobre la A.</figcaption></figure>
+    <figure><img src="docs/ipsc-rifle.jpg" alt="Mini rifle encarado con miras abiertas: el diópter redondo y el guion dentro, sobre la primera tarjeta" width="1366" height="768"><figcaption>Mini rifle: el guion en el centro del diópter.</figcaption></figure>
+  </div>
+
+  <h2 id="zonas"><small>3</small>Zonas de la tarjeta</h2>
+  <p>La tarjeta IPSC (45 × 57 cm) tiene tres zonas marcadas con línea discontinua: la <b>A</b> en el centro, la <b>C</b> alrededor y la <b>D</b> por fuera, más un borde de medio centímetro que no puntúa. Con el .22, que puntúa como <b>factor menor</b>:</p>
+  <table>
+    <tr><th>Impacto</th><th>Puntos</th></tr>
+    <tr><td>A</td><td>5</td></tr>
+    <tr><td>C</td><td>3</td></tr>
+    <tr><td>D</td><td>1</td></tr>
+    <tr><td>Metal abatido</td><td>5</td></tr>
+    <tr><td>Miss</td><td>−10</td></tr>
+    <tr><td>No-shoot</td><td>−10</td></tr>
+  </table>
+  <p>Si el agujero toca la línea entre dos zonas, vale la mejor. En cada tarjeta cuentan los <b>dos mejores</b> impactos; cada uno que falte es un <b>Miss</b>.</p>
+
+  <h2 id="velocidad"><small>4</small>Velocidad y precisión</h2>
+  <p>Con <b>miras abiertas</b>, al encarar y tras cada disparo el guion salta en la ranura del alza y vuelve solo en un instante (antes con el mini rifle que con la pistola). Si disparas antes de que vuelva a estar centrado, el tiro se va: a 25 m, una pareja con una décima de segundo entre disparos abre el segundo unos 8 cm —de la A a la C—; esperando medio segundo, no llega a un centímetro.</p>
+  <p>Con <b>punto rojo</b> no hay que alinear nada: el disparo va donde está el punto. Tras el disparo el arma salta y el punto vuelve. El <b>magnificador</b> de tres aumentos (<kbd>M</kbd> o su botón) acerca la imagen para los blancos lejanos.</p>
+  <div class="par">
+    <figure><img src="docs/ipsc-puntorojo.jpg" alt="Pistola con punto rojo: el punto en el centro de la ventana del visor, sobre la parte libre de la segunda tarjeta" width="1366" height="768"><figcaption>Punto rojo sobre la parte libre de la tarjeta 2.</figcaption></figure>
+    <figure><img src="docs/ipsc-magnificador.jpg" alt="Con el magnificador: la tarjeta con su no-shoot vista de cerca dentro de un círculo negro, con el punto rojo" width="1366" height="768"><figcaption>Con el magnificador ×3.</figcaption></figure>
+  </div>
+
+  <h2 id="noshoot"><small>5</small>El no-shoot</h2>
+  <p>El no-shoot, blanco, no se debe tocar: cada impacto en él resta <b>10 puntos</b> (como mucho dos por no-shoot). El área puntuable del cartón es <b>impenetrable</b>: la bala que toca el no-shoot se queda en él aunque detrás haya una tarjeta, y solo sigue si rompe la línea troquelada del borde. En la segunda tarjeta el no-shoot tapa la mitad: apunta a la parte que queda libre.</p>
+  <figure><img src="docs/ipsc-nshoot.jpg" alt="De cerca, la tarjeta 2 con su no-shoot delante: un agujero en la parte libre de la A y otro en el no-shoot" width="1366" height="768"><figcaption>Una A por la parte libre y un impacto en el no-shoot: −10.</figcaption></figure>
+
+  <h2 id="bateria"><small>6</small>La batería</h2>
+  <p>Tres cartones uno encima de otro: tarjeta abajo, no-shoot en medio y tarjeta arriba, solapados. Hay que dar dos veces en cada tarjeta sin tocar el no-shoot, que tapa sus bordes: busca la parte de la A que queda libre, abajo en la tarjeta de arriba y arriba en la de abajo.</p>
+
+  <h2 id="metales"><small>7</small>Metales y móvil</h2>
+  <p>Los metales hay que tirarlos: <b>5 puntos</b> si caen y un <b>Miss</b> si quedan en pie. El <b>popper amarillo</b>, al caer, suelta la tarjeta <b>móvil</b>: sale de detrás del bidón, oscila de un lado a otro cada vez menos y vuelve a esconderse en unos catorce segundos. Dispárale cuando asome. Es un blanco que <b>desaparece</b>: si no le das, no cuenta como Miss. El bidón es duro: la bala no lo atraviesa.</p>
+  <figure><img src="docs/ipsc-movil-blanco.jpg" alt="El popper caído y la tarjeta móvil asomando por un lado del bidón azul, colgada de su pórtico" width="1366" height="768"><figcaption>El popper ha caído y el móvil asoma por detrás del bidón.</figcaption></figure>
+
+  <h2 id="temporizador"><small>8</small>Temporizador y Hit Factor</h2>
+  <p><kbd>X</kbd> (o el botón del cronómetro) pone blancos nuevos y arranca el <b>temporizador</b>: tras una espera al azar de 1,5 a 3,5 segundos suena el pitido y empieza a contar. El casillero apunta la zona y el <b>tiempo de cada disparo</b> (desde el pitido o desde el disparo anterior).</p>
+  <p>La serie termina con <kbd>X</kbd> o sola, dos segundos después de completar los blancos (dos impactos en cada tarjeta y los metales abatidos, con el móvil ya quieto). El tiempo es el del <b>último disparo</b>, como en un temporizador de tiro. Sale el <b>resultado</b>: cada blanco con sus impactos y puntos, los totales de A, C, D, Miss y no-shoot, los puntos (nunca menos de cero), el tiempo y el <b>Hit Factor</b> —puntos por segundo—, que es lo que gana en IPSC.</p>
+  <p>Mientras tanto, el tablero lleva la distancia y el arma, los disparos, el último, los puntos (sin los Miss, que solo cuentan al final) y el tiempo, y debajo los disparos en A, C y D, los que no tocan nada que puntúe (M) y los que dan en un no-shoot (NS).</p>
+  <figure><img src="docs/ipsc-resultado.jpg" alt="El resultado de una serie: tabla por blanco, totales, puntos, tiempo y Hit Factor; el casillero con la zona y el tiempo de cada disparo" width="1366" height="768"><figcaption>Una serie terminada: casillero con los tiempos y resultado con el Hit Factor.</figcaption></figure>
+
+  <h2 id="controles"><small>9</small>Controles</h2>
+  <table>
+    <tr><th>Escritorio</th><th>Acción</th><th>Móvil</th></tr>
+    <tr><td>Clic derecho (mantener) · <kbd>Z</kbd></td><td>Encarar</td><td>Botón de encarar</td></tr>
+    <tr><td>Ratón · flechas</td><td>Apuntar (encarado o no)</td><td>Un dedo, arrastrar</td></tr>
+    <tr><td>Clic izquierdo · <kbd>F</kbd></td><td>Disparar (encarado)</td><td>Botón rojo · toque corto con otro dedo</td></tr>
+    <tr><td><kbd>X</kbd></td><td>Temporizador: blancos nuevos y arrancar / terminar la serie</td><td>Botón del cronómetro</td></tr>
+    <tr><td><kbd>M</kbd></td><td>Magnificador ×3 (solo con punto rojo)</td><td>Botón de la lupa</td></tr>
+    <tr><td>Rueda · <kbd>Q</kbd> / <kbd>E</kbd></td><td>Acercar / alejar los blancos</td><td>Botones de las flechas</td></tr>
+    <tr><td><kbd>R</kbd></td><td>Recargar</td><td>Botón del cargador</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Blancos nuevos, casillero a cero y temporizador parado</td><td>Flecha circular</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Abrir y cerrar el menú</td><td>Botón de pausa</td></tr>
+  </table>
+  <figure class="movil"><img src="docs/ipsc-telefono.jpg" alt="IPSC en un móvil en vertical: el tablero arriba, la botonera a la izquierda, la pistola encarada y el botón de disparo" width="780" height="1560"><figcaption>En móvil: tablero, botonera y disparo.</figcaption></figure>
+
+  <footer>
+    <a class="btn" href="ipsc.html">Abrir IPSC .22</a> &nbsp; <a href="index.html">o la pistola a 25 m</a> · <a href="prs.html">PRS .22</a>
+  </footer>
+</main>
+</body>
+</html>

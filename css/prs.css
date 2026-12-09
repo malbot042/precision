@@ -7,6 +7,9 @@
 #scope { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; z-index: 1; }
 #hud { z-index: 2; }
 .scoped #keys { opacity: 0.35; }
+/* la leyenda de PRS es larga: se parte en dos líneas para no montarse sobre la botonera ni la caja del arma */
+#keys { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 6px 16px; width: max-content; max-width: calc(100vw - 2 * 250px); border-radius: 14px; }
+#keys span { white-space: nowrap; }
 
 /* lectura de las torretas bajo los cartuchos */
 #turrets { display: flex; gap: 10px; justify-content: flex-end; align-items: baseline; margin-top: 6px; font: 600 13px/1.2 "JetBrains Mono", Consolas, monospace; color: var(--muted); }
@@ -54,9 +57,9 @@
 #pitch-mark { position: absolute; left: -2px; right: -2px; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--accent); transition: transform 0.08s linear; }
 #touch.level .tlevel { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
 
-/* torreta inteligente: tira de lecturas arriba, dentro del círculo del visor (su borde inferior a un cuarto del lado
-   corto por encima de la cruz, bajo el tablero); solo con visor y activada (B) */
-#smart { display: none; position: absolute; left: 50%; top: calc(50% - min(100vw, 100vh) * 0.25); transform: translate(-50%, -100%); gap: 4px; padding: 5px;
+/* torreta inteligente: tira de lecturas arriba, justo debajo del tablero (js/prs/main.js pone su `top` al medir dónde
+   acaba el tablero, que crece con las filas del casillero); solo con visor y activada (B) */
+#smart { display: none; position: absolute; left: 50%; top: 110px; transform: translateX(-50%); gap: 4px; padding: 5px;
   border-radius: 8px; background: rgba(8,10,12,0.82); border: 1px solid rgba(255,255,255,0.12); }
 .scoped #smart.on { display: flex; }
 #smart > div { background: #050607; border-radius: 4px; padding: 3px 9px 4px; text-align: center; min-width: 78px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.9); }
@@ -167,8 +170,6 @@
   .touch #tpad button { width: 36px; height: 36px; }
   #dope { top: 54px; transform: none; max-height: calc(100vh - 70px); overflow: auto; }
   #anemo, #level { top: 6px; right: calc(8px + env(safe-area-inset-right)); width: 150px; padding: 4px 6px 5px; }
-  /* apaisado: el tablero va arriba a la izquierda; la torreta inteligente, justo debajo */
-  #smart { top: 84px; left: calc(112px + env(safe-area-inset-left)); transform: none; }
   #level .tube { width: 80px; }
   #anemo svg { width: 44px; height: 44px; }
   #anemo .an-read b { font-size: 22px; }
