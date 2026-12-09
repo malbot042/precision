@@ -219,12 +219,9 @@ class PrsApp {
   renderDope() {
     const f = v => (v < 0 ? '−' : '') + Math.abs(v).toFixed(1).replace('.', ',');
     const rows = [25, 50, 75, 100, 125, 150, 175, 200].map(d => `<tr><td>${d}</td><td>${f(dropMil(d))}</td><td>${f(driftMil(d, 1))}</td></tr>`).join('');
-    const cross = this.windX;
-    const wind = this.settings.wind === 'calm' && !this.windOverride ? 'Sin viento.'
-      : `Viento ahora: <b>${this.windSpeed.toFixed(1).replace('.', ',')} m/s</b>, cruzado <b>${Math.abs(cross).toFixed(1).replace('.', ',')} m/s</b> ${cross > 0.05 ? 'hacia la derecha' : cross < -0.05 ? 'hacia la izquierda' : ''}.`;
     $('dope').innerHTML = `<h4>Tabla de tiro · cero a ${ZERO} m</h4>
       <table><tr><th>m</th><th>Elev. (mil)</th><th>Viento 1 m/s</th></tr>${rows}</table>
-      <p>Marca la elevación en la torreta, o súbete esos mil con la retícula. El viento empuja la bala hacia donde sopla: corrige hacia el otro lado.<br>${wind}</p>`;
+      <p>Marca la elevación en la torreta, o súbete esos mil con la retícula. El viento empuja la bala hacia donde sopla: corrige hacia el otro lado. El viento lo mide el anemómetro.</p>`;
   }
   // Anemómetro (V): opcional, se guarda con las opciones; solo se ve sin mirar por el visor (css/prs.css)
   // Tabla de tiro, anemómetro y medidor de ángulo ocupan el mismo sitio: abrir uno cierra los otros
@@ -400,7 +397,6 @@ class PrsApp {
     this.paused = false;
     $('menu').classList.add('hidden');
     $('hud').classList.remove('hidden');
-    $('hint').classList.toggle('hidden', this.touch || !!document.pointerLockElement);
     if (!this.touch) this.renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
     this.syncTouch();
   }
@@ -424,7 +420,6 @@ class PrsApp {
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === canvas;
-      $('hint').classList.toggle('hidden', this.locked);
       if (!this.locked && !this.paused) { this.pause(); this.escT = performance.now(); }
     });
     canvas.addEventListener('mousedown', e => {
@@ -448,7 +443,7 @@ class PrsApp {
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
       this.keys.add(e.code);
       // las torretas admiten la repetición de la tecla mantenida (clic a clic)
-      if (e.repeat && !['KeyI', 'KeyK', 'KeyJ', 'KeyL'].includes(e.code)) return;
+      if (e.repeat && !['KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(e.code)) return;
       Audio.initAudio();
       this.act(e.code);
     });
@@ -468,10 +463,10 @@ class PrsApp {
       case 'KeyZ': sh.ads = !sh.ads; break;
       case 'KeyQ': sh.stepZoom(-1); break;
       case 'KeyE': sh.stepZoom(1); break;
-      case 'KeyI': sh.dial(1, 0); break;
-      case 'KeyK': sh.dial(-1, 0); break;
-      case 'KeyJ': sh.dial(0, -1); break;
-      case 'KeyL': sh.dial(0, 1); break;
+      case 'KeyW': sh.dial(1, 0); break;
+      case 'KeyS': sh.dial(-1, 0); break;
+      case 'KeyA': sh.dial(0, -1); break;
+      case 'KeyD': sh.dial(0, 1); break;
       case 'KeyC': this.toggleDope(); break;
       case 'KeyV': this.toggleAnemo(); break;
       case 'KeyN': this.toggleLevel(); break;
@@ -486,7 +481,6 @@ class PrsApp {
   setTouch(on) {
     this.touch = on;
     document.body.classList.toggle('touch', on);
-    if (on) $('hint').classList.add('hidden');
   }
   syncTouch() {
     $('touch').classList.toggle('aiming', this.shooter.isAiming());
@@ -546,9 +540,74 @@ class PrsApp {
       this.act(b.dataset.act);
     }));
     $('touch').addEventListener('contextmenu', e => e.preventDefault());
+    this.bindWheels();
+  }
+  // Ruedas de las torretas (táctil, con visor). Cada rueda lleva su escala, como el tambor de una torreta: una muesca
+  // blanca por clic de 0,1 mil, más larga en el medio mil, y una roja con su número en cada mil entero; se lee en la
+  // marca fija del centro. Arrastrar mueve la escala con el dedo y cada WHEEL_STEP píxeles es un clic (las teclas
+  // W S A D siguen igual). Como en un tambor de verdad, al subir la elevación los números mayores vienen de abajo,
+  // y en la deriva, de la izquierda.
+  bindWheels() {
+    const WHEEL_STEP = 9;
+    const t = this.shooter.weapon.turret;
+    const wheels = this.wheels = {};
+    const make = (key, el, vertical, min, max, label, onClick) => {
+      const scale = el.querySelector('.scale');
+      const k0 = Math.round(min * 10), k1 = Math.round(max * 10);
+      let html = '';
+      for (let k = k0; k <= k1; k++) {
+        const pos = (vertical ? k - k0 : k1 - k) * WHEEL_STEP;
+        const cls = k % 10 === 0 ? 'int' : k % 5 === 0 ? 'half' : '';
+        html += `<i class="t ${cls}" style="${vertical ? 'top' : 'left'}:${pos}px"></i>`;
+        if (k % 10 === 0) html += `<b class="n" style="${vertical ? 'top' : 'left'}:${pos}px">${label(k / 10)}</b>`;
+      }
+      scale.innerHTML = html;
+      const w = wheels[key] = { el, scale, vertical, k0, k1, step: WHEEL_STEP, acc: 0 };
+      let last = null;
+      el.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        Audio.initAudio();
+        el.setPointerCapture(e.pointerId);
+        last = vertical ? e.clientY : e.clientX;
+        el.classList.add('turning');
+      });
+      el.addEventListener('pointermove', e => {
+        if (last === null || this.paused) return;
+        const p = vertical ? e.clientY : e.clientX, d = p - last;
+        last = p;
+        w.acc += vertical ? -d : d; // arriba / derecha = +
+        while (Math.abs(w.acc) >= WHEEL_STEP) {
+          const s = Math.sign(w.acc), before = this.shooter[key];
+          w.acc -= s * WHEEL_STEP;
+          onClick(s);
+          if (this.shooter[key] === before) w.acc = 0; // tope de la torreta
+        }
+        this.syncWheels();
+      });
+      const up = () => { last = null; w.acc = 0; el.classList.remove('turning'); this.syncWheels(); };
+      el.addEventListener('pointerup', up);
+      el.addEventListener('pointercancel', up);
+    };
+    const n = v => (v < 0 ? '−' : '') + Math.abs(v);
+    make('elev', $('wh-elev'), true, -2, t.elevMax, n, s => this.shooter.dial(s, 0));
+    make('wind', $('wh-wind'), false, -t.windMax, t.windMax, v => v ? `${Math.abs(v)}${v > 0 ? 'D' : 'I'}` : '0', s => this.shooter.dial(0, s));
+    this.syncWheels();
+  }
+  // Coloca la escala de cada rueda para que el valor marcado quede en la marca del centro (más lo que se lleva
+  // arrastrado sin llegar a un clic, para que la escala siga al dedo)
+  syncWheels() {
+    if (!this.wheels) return;
+    for (const key of ['elev', 'wind']) {
+      const w = this.wheels[key], k = Math.round(this.shooter[key] * 10);
+      const size = w.vertical ? w.el.clientHeight : w.el.clientWidth;
+      const pos = (w.vertical ? k - w.k0 : w.k1 - k) * w.step;
+      const off = size / 2 - pos + (w.vertical ? -w.acc : w.acc);
+      w.scale.style.transform = w.vertical ? `translateY(${off}px)` : `translateX(${off}px)`;
+    }
   }
 
   onResize() {
+    requestAnimationFrame(() => this.syncWheels());
     const w = innerWidth, h = innerHeight;
     this.renderer.setSize(w, h);
     for (const c of [this.camera, this.shooter.vmCamera]) { c.aspect = w / h; c.updateProjectionMatrix(); }
@@ -561,7 +620,6 @@ class PrsApp {
     const dt = Math.min(0.05, this.timer.getDelta());
     this.updateWind(this.shooter.time);
     this.field.update(this.shooter.time, this.windX, this.windZ);
-    if (this.dopeOpen && (this.dopeT = (this.dopeT || 0) + dt) > 0.5) { this.dopeT = 0; this.renderDope(); }
     if (this.settings.anemo && (this.anemoT = (this.anemoT || 0) + dt) > 0.25) { this.anemoT = 0; this.renderAnemo(); }
     if (this.settings.smart && this.shooter.scoped() && (this.smartT = (this.smartT || 0) + dt) > 0.1) { this.smartT = 0; this.renderSmart(); }
     if (!this.paused) this.updateCrono(dt);

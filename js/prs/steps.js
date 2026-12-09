@@ -11,9 +11,9 @@ const PUESTO = {
   tripod: 'Tiras de pie, con la carabina sujeta en la cabeza de un trípode.',
 };
 const PULSO = {
-  prone: 'Tendido y con bípode el pulso apenas se nota, pero la respiración sube y baja la cruz.',
-  bench: 'En la mesa y con bípode el pulso apenas se nota, pero la respiración sube y baja la cruz.',
-  tripod: 'De pie, aunque el trípode sujete la carabina, el cuerpo se balancea y la respiración mueve la cruz bastante más que tendido.',
+  prone: 'Tendido y con bípode, mientras la barra junto a los cartuchos está en verde la cruz está quieta. Si te cansas empieza a moverse con la respiración, poco en naranja y claramente en rojo: al inspirar sube, al espirar vuelve y luego hay una pausa con la cruz quieta.',
+  bench: 'En la mesa y con bípode, mientras la barra junto a los cartuchos está en verde la cruz está quieta. Si te cansas empieza a moverse con la respiración, poco en naranja y claramente en rojo: al inspirar sube, al espirar vuelve y luego hay una pausa con la cruz quieta.',
+  tripod: 'De pie con trípode aguantas mucho menos: la barra verde, con la cruz quieta, se acaba pronto, y luego el cuerpo se balancea y la respiración mueve la cruz bastante más que tendido.',
 };
 
 // Cada paso: title, text(app), hl (botones que se iluminan) y la postura:
@@ -50,8 +50,8 @@ const STEPS = [
   },
   {
     title: 'Marcar la torreta',
-    text: app => `La forma más precisa de corregir es la torreta de elevación: cada clic sube el impacto una décima de mil. ${app.touch ? 'Usa las flechas de arriba y abajo de la cruceta de la derecha' : 'Usa I para subir y K para bajar'} hasta marcar la elevación de la tabla para 100 metros, ${f1(dropMil(100))} mil. Abajo a la derecha ves lo que llevas marcado. Ahora, con la cruz en el centro del gong, el disparo da en el acero: escucha el golpe, que llega un poco después. Si activas la torreta inteligente, ${app.touch ? 'con su botón' : 'con B'}, al mirar por el visor mide la distancia a lo que hay bajo la cruz y te dice cuánto marcar en elevación y en deriva, y cuántos clics te faltan.`,
-    scope: true, zoom: 12, aim: ['g100', 0], elev: 'table', dialAt: 1.5, fire: 5, hl: ['KeyI', 'KeyK', 'KeyB'],
+    text: app => `La forma más precisa de corregir es la torreta de elevación: cada clic sube el impacto una décima de mil. ${app.touch ? 'Gira hacia arriba o hacia abajo la rueda vertical de la derecha, la de la elevación' : 'Usa W para subir y S para bajar'} hasta marcar la elevación de la tabla para 100 metros, ${f1(dropMil(100))} mil. Abajo a la derecha ves lo que llevas marcado. Ahora, con la cruz en el centro del gong, el disparo da en el acero: escucha el golpe, que llega un poco después. Si activas la torreta inteligente, ${app.touch ? 'con su botón' : 'con B'}, al mirar por el visor mide la distancia a lo que hay bajo la cruz y te dice cuánto marcar en elevación y en deriva, y cuántos clics te faltan.`,
+    scope: true, zoom: 12, aim: ['g100', 0], elev: 'table', dialAt: 1.5, fire: 5, hl: ['KeyW', 'KeyS', 'KeyB'],
   },
   {
     title: 'Corregir con la retícula',
@@ -60,8 +60,8 @@ const STEPS = [
   },
   {
     title: 'El viento',
-    text: app => `El viento empuja la bala hacia donde sopla, y cuanto más lejos, más. Las banderas te lo dicen: cuanto más tendido está el paño, más fuerte sopla. El anemómetro, ${app.touch ? 'con el botón del viento' : 'con V'}, lo mide donde estás: velocidad, de qué hora viene y cuánto es cruzado; solo se ve sin mirar por el visor. Ahora sopla hacia la derecha a unos tres metros por segundo y, con la elevación bien marcada para 150 metros, el disparo se va a la derecha del gong. Corrige con la torreta de deriva, ${app.touch ? 'las flechas de los lados de la cruceta' : 'J hacia la izquierda y L hacia la derecha'}, o apuntando hacia el lado del que viene el viento. La tabla de tiro te da cuántos mil por cada metro por segundo.`,
-    scope: true, zoom: 10, aim: ['g150', 0], elev: 'table', wind: { speed: 3, dir: 0 }, fire: 3, hl: ['KeyJ', 'KeyL', 'KeyV'],
+    text: app => `El viento empuja la bala hacia donde sopla, y cuanto más lejos, más. Las banderas te lo dicen: cuanto más tendido está el paño, más fuerte sopla. El anemómetro, ${app.touch ? 'con el botón del viento' : 'con V'}, lo mide donde estás: velocidad, de qué hora viene y cuánto es cruzado; solo se ve sin mirar por el visor. Ahora sopla hacia la derecha a unos tres metros por segundo y, con la elevación bien marcada para 150 metros, el disparo se va a la derecha del gong. Corrige con la torreta de deriva, ${app.touch ? 'girando la rueda horizontal hacia un lado o hacia el otro' : 'A hacia la izquierda y D hacia la derecha'}, o apuntando hacia el lado del que viene el viento. La tabla de tiro te da cuántos mil por cada metro por segundo.`,
+    scope: true, zoom: 10, aim: ['g150', 0], elev: 'table', wind: { speed: 3, dir: 0 }, fire: 3, hl: ['KeyA', 'KeyD', 'KeyV'],
   },
   {
     title: 'Respiración y disparo',
@@ -131,6 +131,6 @@ export class PrsTutorial extends TutorialEngine {
       this.dialAcc = (this.dialAcc || 0) + dt;
       while (this.dialAcc > 0.12 && s.elev < goal - 1e-6) { this.dialAcc -= 0.12; s.dial(1, 0); }
     }
-    if (step.fire && !this.fired && this.t > step.fire && s.adsT > 0.95) { this.fired = true; s.fire(); }
+    if (step.fire && !this.fired && this.t > step.fire && s.adsT > 0.95 && !(s.breathNow > 0.01)) { this.fired = true; s.fire(); } // dispara en la pausa
   }
 }

@@ -71,9 +71,9 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
 1. **Campo exterior** de 160 × 300 m: cielo en degradado, hierba con calle segada, taludes de tierra a los lados y al fondo (z = −235 m), árboles y puesto de tiro (esterilla tendido, mesa en mesa). Logotipos de Sports Center Gavarres y CIFE Group como lonas tendidas sobre la pendiente de los taludes, alternados y con hueco entre ellos: a lo largo de toda la **franja alta** del talud del fondo (por encima de los blancos, para no taparlos: el acero claro no se vería sobre una placa clara) y a lo largo de los dos laterales, cruzados (frente a uno, el otro). Placa clara y logotipo van en una sola textura (dos planos a 230 m pelean por la profundidad); las placas cuentan como tierra al dispararles. El tirador está fijo en el origen y mirando hacia −z, en una de las tres **posiciones** (`POSITIONS` en `js/prs/rifle.js`): **tendido** (ojos a 0,3 m, bípode sobre la esterilla), **en mesa** (sentado, ojos a 1,2 m, bípode sobre una mesa de tiro con el tablero a 0,8 m) o **de pie con trípode** (ojos a 1,55 m, la carabina en la cuna de un trípode, que va con el modelo del arma). La puntería se mueve con visor o sin él (sin visor, para girar la carabina hacia el blanco), dentro de ±0,2 rad en horizontal y ±0,1 rad en vertical.
 2. **Blancos de acero** (`TARGETS` en `js/prs/steel.js`), con el centro a 0,55 m del suelo y cartel de distancia: un **gong de 2 mil** a 25, 50, 75, 100, 150 y 200 m (1 punto) y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil. Todas valen **1 punto** (reglamento de PRS Rimfire, 3.4.2 y 3.4.4: sin puntos extra por dificultad, tampoco en KYL). Al impacto la placa se balancea (péndulo amortiguado, ω = √40) y queda la marca; el sonido del acero llega tras el tiempo de vuelo más distancia / 343 s. Un fallo levanta polvo donde cae la bala.
 3. **Carabina**: cerrojo .22 LR, cargador de 10, cerrojo de 0,9 s entre disparos, recarga 2,4 s, dispersión de 0,12 mil (σ). En pantalla solo el calibre y los aumentos.
-4. **Visor**: 4–16 aumentos en pasos de 2; campo real `22° / aumentos`, dibujado en un círculo de radio 0,46 × el lado corto de la pantalla. **Retícula MIL en primer plano focal** dibujada en `<canvas id="scope">`: cruz con marcas cada 0,5 mil y números cada 2, y árbol de puntos de 1 mil hacia abajo. Un mil de la retícula cubre un mil del campo a cualquier aumento. Sin visor no se ve el arma de cerca ni la retícula; con visor se oculta el modelo del arma.
-5. **Torretas**: clics de 0,1 mil; elevación de −2 a 12 mil (sube el impacto) y deriva ±5 mil (+ lleva el impacto a la derecha). Se leen en el HUD («Elev 2,3 · Der 0,0 mil») y en móvil se manejan con una cruceta.
-6. **Balística** (`js/prs/ballistics.js`): ver «Balística PRS». La **tabla de tiro** (C) muestra elevación y deriva por 1 m/s de cada distancia de los blancos y el viento del momento.
+4. **Visor**: 4–16 aumentos en pasos de 2; campo real `22° / aumentos`, dibujado en un círculo de radio 0,46 × el lado corto de la pantalla (0,58 en pantallas de lado corto menor de 600 px, aunque se salga un poco por los lados: el campo real es el mismo y un mil se ve mayor). **Retícula MIL en primer plano focal** dibujada en `<canvas id="scope">`: cruz con marcas cada 0,5 mil y números cada 2, y árbol de puntos de 1 mil hacia abajo. Un mil de la retícula cubre un mil del campo a cualquier aumento. Sin visor no se ve el arma de cerca ni la retícula; con visor se oculta el modelo del arma.
+5. **Torretas**: clics de 0,1 mil; elevación de −2 a 12 mil (sube el impacto) y deriva ±5 mil (+ lleva el impacto a la derecha). Se leen en el HUD («Elev 2,3 · Der 0,0 mil») y en móvil, mirando por el visor, con dos **ruedas** que se giran arrastrando (`#wheels`: vertical para la elevación, arriba = sube; horizontal para la deriva, derecha = a la derecha; un clic cada 9 px). Cada rueda lleva su escala, como el tambor de una torreta: muesca blanca por clic (más larga en el medio mil) y roja con su número en cada mil entero, leída en una marca amarilla fija en el centro; la escala sigue al dedo y se recoloca también al usar las teclas. Sin visor no se ven, para dejar la pantalla limpia; en escritorio queda la cruceta (`#tpad`) con sus teclas.
+6. **Balística** (`js/prs/ballistics.js`): ver «Balística PRS». La **tabla de tiro** (C) muestra elevación y deriva por 1 m/s cada 25 m, de 25 a 200 m; el viento del momento lo da el anemómetro, no la tabla.
 7. **Viento** (opción): sin viento, suave (1,5–3 m/s, casi constante) o variable (2–4 m/s con rachas y cambios de dirección). Tres banderas lo muestran, a los lados y alternadas (±0,185 rad, a 40, 110 y 175 m), fuera de la franja de los blancos para no tapar ninguno. El tutorial lo fija con `windOverride`. **Anemómetro** opcional (V o botón lateral; `prs.settings.anemo`), arriba a la derecha y solo sin mirar por el visor; tabla de tiro, anemómetro y medidor de ángulo ocupan el mismo sitio y solo se abre uno (`closePanels`). Muestra velocidad, de qué hora del reloj viene (12 = desde los blancos), flecha hacia donde sopla vista desde arriba y componente cruzada; se refresca cuatro veces por segundo.
 7c. **Cuenta atrás y etapa**: el tiempo se fija en el menú, en segundos enteros de 1 a 999 (campo de texto que solo admite tres cifras; `prs.settings.timer`, 120 por defecto). **X** o el botón del cronómetro arranca una **etapa** (`startStage` en `js/prs/main.js`): los blancos fijos se ocultan y `randomStage()` (`js/prs/steel.js`) monta a 25, 50, 75, 100, 150 y 200 m un grupo de 1 a 3 placas blancas (1–2 mil hasta 100 m, 1,5–2,5 mil a 150 y 200 m) en posiciones laterales barajadas; cargador lleno y casillero a cero. Hay **tantos disparos como placas** (de 6 a 18, `stage.max`; con más de 10 hay que recargar, como en competición: el reglamento no deja que los disparos superen los puntos posibles); cada placa vale **un punto**, solo la primera vez («ya contada» si se repite). Termina con la última bala, al acabarse el tiempo (las balas ya disparadas cuentan) o con X (parada). Al terminar sale el resultado y el montaje se queda para tirar libre; **T** vuelve a los blancos fijos. La cuenta atrás se ve en la quinta ventanilla del tablero (m:ss), en ámbar en marcha, roja en los últimos 10 s y parpadeando a cero; pitidos cortos a 3, 2 y 1 s y uno largo al final. No corre con el menú abierto.
 7e. **Distancias** (opción): *Fijas* (las de `TARGETS`, con cartel) o *Al azar*: `randomTargets()` pone los mismos blancos, con sus ángulos, a distancias enteras entre 25 y 200 m (de menor a mayor de izquierda a derecha, separadas al menos 8 m) y **sin carteles**; T los vuelve a colocar, y las etapas usan también seis distancias al azar. El tutorial siempre usa las fijas (`resetBase`).
@@ -84,11 +84,11 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
 
    | Posición | Respiración | Vaivén | Aguante | Cansancio | Temblor | Por disparo | Retroceso |
    |---|---|---|---|---|---|---|---|
-   | Tendido | 0,22 / 0,06 | — | 25 s | dt/35 | 0,5 | +0,04 | 1 |
-   | Mesa | 0,16 / 0,05 | — | 30 s | dt/45 | 0,4 | +0,03 | 0,9 |
-   | Trípode | 0,45 / 0,16 | 0,25 mil | 6 s | dt/8 | 1,2 | +0,12 | 1,6 |
+   | Tendido | 1,1 / 0,3 | — | 25 s | dt/35 | 0,5 | +0,04 | 1 |
+   | Mesa | 0,8 / 0,24 | — | 30 s | dt/45 | 0,4 | +0,03 | 0,9 |
+   | Trípode | 1,8 / 0,6 | 0,35 mil | 6 s | dt/8 | 1,2 | +0,12 | 1,6 |
 
-   El vaivén es un balanceo lento del cuerpo (senos de 0,2–0,8 rad/s). Sin visor, cansancio −0,3 por segundo. Misma barra verde / naranja / roja que en pistola.
+   **Todo el movimiento depende del cansancio** (`shake`): con la barra en verde (cansancio 0) la cruz y el visor están quietos; en naranja (cansancio < 0,6) el movimiento crece hasta el 30 %, ligero; en rojo, del 30 % al 100 %, y la respiración se nota claramente. Los valores de la tabla son al 100 %. La respiración sigue un ciclo de 5,2 s (`breathCurve`): inspirar (la cruz sube y se va un poco de lado), espirar y una **pausa** de 1,7 s con la cruz donde se apunta, que es el momento de disparar. El tutorial, al enseñarla, la muestra al 60 %. El vaivén es un balanceo lento del cuerpo (senos de 0,2–0,8 rad/s). Sin visor, cansancio −0,3 por segundo. Misma barra verde / naranja / roja que en pistola.
 9. **Tablero**: distancia del último disparo (verde si acertó, rojo si falló), disparos, impactos, puntos y **Crono**; casillero con los puntos de cada disparo y ✕ en los fallos. **T** limpia las marcas, para las placas y pone el casillero a cero.
 10. **Menú**: «1. Practicar» y «2. Ver el tutorial», opciones de posición, distancias, viento, cuenta atrás y voz, aviso con enlace a `prs-guia.html` y enlace a la pistola. Opciones en `localStorage` (`prs.settings`: `{ wind, voice, pos, anemo, timer, dist, smart }`).
 11. **Tutorial** (`js/prs/steps.js`): 10 pasos (los textos del puesto y de la respiración cambian con la posición) — puesto, visor, retícula, cero y caída, tabla, torreta, corrección con la retícula, viento, respiración y disparo, KYL y casillero —, con demostraciones que aciertan o fallan solas (`rifle.demo` sin dispersión ni cansancio).
@@ -107,8 +107,8 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
 | Recargar | `KeyR` | R | botón |
 | Mirar por el visor | `KeyZ` | Z, o mantener clic derecho | botón |
 | Disparar (con visor) | `KeyF` | F, o clic izquierdo | botón rojo, o toque corto de un 2.º dedo |
-| Torreta de elevación | `KeyI` / `KeyK` | I / K | cruceta |
-| Torreta de deriva | `KeyJ` / `KeyL` | J / L | cruceta |
+| Torreta de elevación | `KeyW` / `KeyS` | W / S | rueda vertical (con visor) |
+| Torreta de deriva | `KeyA` / `KeyD` | A / D | rueda horizontal (con visor) |
 | Apuntar (con o sin visor) | — | ratón o flechas | 1.er dedo |
 | Inclinar el arma | — | Mayús + ← → | dos dedos girando |
 
@@ -122,7 +122,7 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
 
 ```
 index.html        pistola: HUD (tablero, botonera, leyenda), menú y panel del tutorial
-prs.html          PRS: HUD (tablero, torretas, tabla de tiro, cruceta táctil), menú, tutorial y canvas del visor
+prs.html          PRS: HUD (tablero, torretas, tabla de tiro, cruceta de escritorio y ruedas táctiles), menú, tutorial y canvas del visor
 manifest.webmanifest  aplicación instalable: nombre, iconos, pantalla completa
 sw.js             service worker: precarga la aplicación y la sirve sin conexión
 icons/            icon.svg y sus PNG de 192 y 512 px
@@ -130,7 +130,7 @@ img/              logotipos de la pared del fondo
 tutorial.html     guía estática de la pistola con texto e imágenes (sin JavaScript, estilos propios)
 prs-guia.html     guía estática de PRS (mismos estilos que tutorial.html)
 css/style.css     estilos comunes; las clases de estado están descritas en su cabecera
-css/prs.css       estilos propios de PRS (body.prs): visor, torretas, tabla de tiro, cruceta
+css/prs.css       estilos propios de PRS (body.prs): visor, torretas, tabla de tiro, cruceta, ruedas
 js/common.js      utilidades compartidas: $, load/save, createRenderer, envMapFor, toast, makeSpriteTex, registerSW
 js/tutorial-engine.js  TutorialEngine: pasos, voz, Anterior/Siguiente, resaltado; cada modalidad define prepare/pose/reset
 js/main.js        App: render, opciones, entrada (ratón, teclado, táctil), tablero y casillero
@@ -198,7 +198,7 @@ Resultado apuntando con el guion al pie del negro (medido):
 `capacity 5 · minInterval 0,14 s · recoil 0,008 · recover 0,95 · spread 0,35 mrad · reload 1,8 s · zoom 1,96 · holeR 0,0045 m · slideLen 0,245 m`. Modelo procedural (corredera, armazón, cachas, manos); alza a z = −0,012 y guion a z = −slideLen + 0,014; ranura de 3,8 mm y poste de 2,4 mm.
 
 ### Entrada
-- Escritorio: captura de puntero (*pointer lock*) al hacer clic; Esc la libera y eso abre el menú. Tras un Esc el navegador puede negarse a recapturar el ratón enseguida: se muestra el aviso «Haz clic para capturar el ratón».
+- Escritorio: captura de puntero (*pointer lock*) al hacer clic; Esc la libera y eso abre el menú. Tras un Esc el navegador puede negarse a recapturar el ratón enseguida; basta otro clic (no hay aviso en pantalla).
 - Flechas: mueven la puntería a 3 mrad/s al pulsar y aceleran (cuadráticamente) hasta 80 mrad/s si se mantienen 1,2 s. Un toque corto mueve unos 0,25 mrad (6 mm a 25 m), para poder afinar dentro del 10.
 - Táctil: se activa con `matchMedia('(pointer: coarse)')` o al primer `touchstart` (`body.touch`). Sensibilidad del primer dedo: 0,12 × la del ratón. Toque de disparo: menos de 350 ms y menos de 14 px de recorrido.
 

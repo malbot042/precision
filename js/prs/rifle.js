@@ -21,20 +21,32 @@ import { $ } from '../common.js';
 
 // Posiciones de tiro. Con bípode (tendido y en mesa) el arma pesa en el apoyo y no en los brazos: se aguanta
 // mucho más y cada disparo apenas cansa; en el trípode el tirador sostiene parte del peso de pie.
-// eye: altura de los ojos (m) · breath: respiración [vertical, horizontal] (mil)
+// eye: altura de los ojos (m) · breath: respiración [vertical, horizontal] (mil que se mueve la cruz de la pausa
+// al pecho lleno)
 // sway: vaivén lento del cuerpo (mil) · trem: temblor máximo con cansancio (mil) · hold: segundos con el visor
 // antes de cansarse · tire: segundos para cansarse del todo · shot: cansancio por disparo · kick: retroceso relativo
 export const POSITIONS = {
-  prone: { label: 'Tendido', eye: 0.3, breath: [0.22, 0.06], sway: 0, trem: 0.5, hold: 25, tire: 35, shot: 0.04, kick: 1,
+  prone: { label: 'Tendido', eye: 0.3, breath: [1.1, 0.3], sway: 0, trem: 0.5, hold: 25, tire: 35, shot: 0.04, kick: 1,
     note: 'Tendido sobre la esterilla, con la carabina en el bípode: muy estable.' },
-  bench: { label: 'Mesa', eye: 1.2, breath: [0.16, 0.05], sway: 0, trem: 0.4, hold: 30, tire: 45, shot: 0.03, kick: 0.9,
+  bench: { label: 'Mesa', eye: 1.2, breath: [0.8, 0.24], sway: 0, trem: 0.4, hold: 30, tire: 45, shot: 0.03, kick: 0.9,
     note: 'Sentado ante una mesa de tiro, con la carabina en el bípode: la más estable y la que menos cansa.' },
-  tripod: { label: 'Trípode', eye: 1.55, breath: [0.45, 0.16], sway: 0.25, trem: 1.2, hold: 6, tire: 8, shot: 0.12, kick: 1.6,
+  tripod: { label: 'Trípode', eye: 1.55, breath: [1.8, 0.6], sway: 0.35, trem: 1.2, hold: 6, tire: 8, shot: 0.12, kick: 1.6,
     note: 'De pie con la carabina en un trípode, como en las barricadas de PRS: la cruz se mueve más y cansa antes.' },
 };
 const BASE_FOV = 55;           // campo de visión sin visor (grados)
 const TFOV = 22;               // campo real del visor por aumento (grados · aumentos)
-const SCOPE_R = 0.46;          // radio del círculo del visor, en fracción del lado corto de la pantalla
+// radio del círculo del visor, en fracción del lado corto de la pantalla: en pantallas pequeñas (móvil) más grande,
+// aunque el borde se salga un poco por los lados, para que un mil se vea mayor (el campo real no cambia)
+const scopeR = (w, h) => (Math.min(w, h) < 600 ? 0.58 : 0.46) * Math.min(w, h);
+// Ciclo de respiración de BREATH_T s: inspirar, espirar y una pausa con el pecho vacío (el momento de disparar).
+// Devuelve de 0 (pausa) a 1 (pecho lleno), con transiciones suaves.
+const BREATH_T = 5.2;
+function breathCurve(t) {
+  const p = (t % BREATH_T) / BREATH_T, s = x => x * x * (3 - 2 * x);
+  if (p < 0.34) return s(p / 0.34);              // inspirar
+  if (p < 0.68) return 1 - s((p - 0.34) / 0.34); // espirar
+  return 0;                                      // pausa
+}
 const AIM_YAW = 0.2, AIM_PITCH = 0.1; // límites de la puntería (rad)
 const CANT_MAX = 20, CANT_RATE = 8;   // inclinación del arma: límite (grados) y velocidad con Mayús + flechas (grados/s)
 // Polvo del impacto en tierra: núcleo denso de color tierra, para que destaque sobre la hierba y el talud
@@ -108,7 +120,7 @@ export class Rifle {
   // que debe tener la cámara para que el círculo abarque el campo real del visor
   scopeGeom() {
     const w = innerWidth, h = innerHeight;
-    const R = SCOPE_R * Math.min(w, h);
+    const R = scopeR(w, h);
     const tfov = THREE.MathUtils.degToRad(TFOV / this.zoom);
     const pxPerMil = 2 * R / (tfov * 1000);
     const fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(tfov / 2) * h / (2 * R)));
@@ -295,15 +307,22 @@ export class Rifle {
       if (this.reloading.t >= this.reloading.dur) { this.rounds = w.capacity; this.reloading = null; Audio.reloadSound(1); this.updateHUD(); }
     }
 
-    // respiración (sube y baja la cruz) y temblor del cansancio
+    // respiración (sube y baja la cruz), vaivén y temblor: todo crece con el cansancio (shake). Con la barra en
+    // verde (sin cansancio) la cruz está quieta; en naranja (cansancio < 0,6) empieza un movimiento ligero, hasta
+    // el 30 %; en rojo se nota claramente y llega al 100 % con el cansancio al máximo. El tutorial, al enseñar la
+    // respiración, la muestra al 60 %.
     if (aiming && this.adsT > 0.5) this.aimTime += dt; else this.aimTime = 0;
-    const calm = this.demo && !this.breathDemo ? 0 : 1;
+    const f = this.fatigue;
+    const shake = this.demo ? (this.breathDemo ? 0.6 : 0) : f < 0.6 ? f / 0.6 * 0.3 : 0.3 + (f - 0.6) / 0.4 * 0.7;
+    const calm = shake;
     const P = this.pos, t = this.time;
     // respiración y, de pie, un vaivén lento del cuerpo (suma de senos lentos, sin periodo visible)
     const sway = (a, b) => (Math.sin(t * a) + 0.7 * Math.sin(t * b + 1.9)) / 1.7;
-    const breathP = (Math.sin(t * 1.35) * P.breath[0] + sway(0.31, 0.83) * P.sway * 0.6) / 1000 * calm;
-    const breathY = (Math.sin(t * 0.7 + 0.8) * P.breath[1] + sway(0.23, 0.61) * P.sway) / 1000 * calm;
-    const trem = P.trem / 1000 * this.fatigue;
+    const b = breathCurve(t); // en la pausa la cruz está donde apuntas; al inspirar sube y se va un poco de lado
+    this.breathNow = b * calm; // 0 en la pausa (el tutorial espera a ella para disparar)
+    const breathP = (b * P.breath[0] + sway(0.31, 0.83) * P.sway * 0.6) / 1000 * calm;
+    const breathY = (b * P.breath[1] + sway(0.23, 0.61) * P.sway) / 1000 * calm;
+    const trem = P.trem / 1000 * shake;
     const tremP = (Math.sin(this.time * 21.1) + Math.sin(this.time * 33.7 + 1.3)) * 0.5 * trem;
     const tremY = (Math.sin(this.time * 17.3 + 0.7) + Math.sin(this.time * 39.9)) * 0.5 * trem;
 
@@ -316,7 +335,7 @@ export class Rifle {
     if (Math.abs(this.camera.fov - fov) > 1e-4) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     // el visor aparece al acercar el ojo
     const op = THREE.MathUtils.clamp((this.adsT - 0.45) * 4, 0, 1);
-    if (op !== this.scopeOp) { this.scopeOp = op; this.scopeCanvas.style.opacity = op; document.body.classList.toggle('scoped', op > 0.5); }
+    if (op !== this.scopeOp) { this.scopeOp = op; this.scopeCanvas.style.opacity = op; document.body.classList.toggle('scoped', op > 0.5); this.app.syncWheels?.(); }
 
     // balas en vuelo
     for (let i = this.pending.length - 1; i >= 0; i--) {
@@ -449,6 +468,9 @@ export class Rifle {
     const f = v => Math.abs(v).toFixed(1).replace('.', ',');
     $('t-elev').textContent = (this.elev < 0 ? '−' : '') + f(this.elev);
     $('t-wind').textContent = f(this.wind) + (this.wind > 0 ? ' D' : this.wind < 0 ? ' I' : '');
+    $('wh-elev-v').textContent = $('t-elev').textContent;
+    $('wh-wind-v').textContent = $('t-wind').textContent;
+    this.app.syncWheels?.();
     this.app.updateScore();
   }
 }

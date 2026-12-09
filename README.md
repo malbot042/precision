@@ -100,7 +100,7 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 - **Torretas** de elevación y deriva en clics de 0,1 mil.
 - **Viento** (opciones): sin viento, suave o variable, con banderas en el campo que lo muestran y un **anemómetro** opcional (V) con la velocidad, la dirección y el viento cruzado.
 - **Inclinación del arma** (Mayús + ← →, o dos dedos girando en móvil) con un **medidor de ángulo** opcional (N) que muestra la inclinación con nivel de burbuja y el ángulo vertical: si el arma no está a nivel, la elevación marcada lleva el impacto hacia ese lado.
-- **Respiración y cansancio** según la posición: en mesa y tendido la cruz apenas se mueve; de pie con trípode el cuerpo se balancea, la respiración se nota más y se cansa antes; **cerrojo** entre disparos y cargador de 10.
+- **Respiración y cansancio**: con la barra en verde la cruz está quieta; al cansarse empieza a moverse con la respiración, poco en naranja y claramente en rojo. En mesa y tendido se aguanta mucho; con trípode el verde dura poco y el cuerpo además se balancea; **cerrojo** entre disparos y cargador de 10.
 - **Cuenta atrás** programable (de 1 a 999 s, en el menú). Al arrancarla con X empieza una **etapa**: blancos nuevos al azar (de 1 a 3 placas a 25, 50, 75, 100, 150 y 200 m), tantos disparos como placas y un punto por placa, como en PRS Rimfire. Pitidos al final.
 - Con la voz activada, cada acierto se canta en voz alta: «Impacto».
 - **Distancias al azar** (opción): los blancos se colocan entre 25 y 200 m, sin cartel.
@@ -113,8 +113,8 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 | Ratón / flechas | un dedo | Apuntar (sin visor, para buscar el blanco; con visor, para afinar) |
 | Clic izq. / F | botón rojo · toque corto de otro dedo | Disparar |
 | Rueda · Q / E | botones de la lupa | Aumentos |
-| I / K | cruceta arriba / abajo | Torreta de elevación |
-| J / L | cruceta izquierda / derecha | Torreta de deriva |
+| W / S | rueda vertical (con visor), arrastrar arriba / abajo | Torreta de elevación |
+| A / D | rueda horizontal (con visor), arrastrar a los lados | Torreta de deriva |
 | C | botón de la libreta | Tabla de tiro |
 | V | botón del viento | Anemómetro |
 | X | botón del cronómetro | Cuenta atrás y etapa al azar: arrancar / parar (el tiempo, en el menú) |

@@ -59,7 +59,7 @@ export class TutorialEngine {
     app.shooter.resetTarget();
     $('tutorial').classList.add('hidden');
     document.body.classList.remove('in-tutorial');
-    document.querySelectorAll('#touch button.hl').forEach(b => b.classList.remove('hl'));
+    document.querySelectorAll('#touch .hl').forEach(b => b.classList.remove('hl'));
     app.syncTouch();
     if (practice) app.play();
     else { $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); }
@@ -80,6 +80,8 @@ export class TutorialEngine {
     this.prepare(step);
     app.syncTouch();
     document.querySelectorAll('#touch button').forEach(b => b.classList.toggle('hl', !!step.hl?.includes(b.dataset.act)));
+    // controles que no son botones (las ruedas de las torretas en PRS): data-hl con sus códigos, separados por espacios
+    document.querySelectorAll('#touch [data-hl]').forEach(w => w.classList.toggle('hl', w.dataset.hl.split(' ').some(k => step.hl?.includes(k))));
     this.speak();
   }
 

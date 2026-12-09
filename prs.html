@@ -72,8 +72,8 @@
       <span><kbd>N</kbd> Ángulo</span>
       <span><kbd>B</kbd> Torreta int.</span>
       <span><kbd>Rueda</kbd><kbd>Q</kbd><kbd>E</kbd> Aumentos</span>
-      <span><kbd>I</kbd><kbd>K</kbd> Elevación</span>
-      <span><kbd>J</kbd><kbd>L</kbd> Deriva</span>
+      <span><kbd>W</kbd><kbd>S</kbd> Elevación</span>
+      <span><kbd>A</kbd><kbd>D</kbd> Deriva</span>
       <span><kbd>X</kbd> Crono</span>
     </div>
     <div id="hitpop"></div>
@@ -96,15 +96,21 @@
       </div>
       <!-- Torretas: arriba / abajo = elevación, izquierda / derecha = deriva (un clic de 0,1 mil por pulsación) -->
       <div id="tpad" aria-label="Torretas del visor">
-        <button data-act="KeyI" class="up" aria-label="Elevación arriba" title="Elevación: sube el impacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><kbd>I</kbd></button>
-        <button data-act="KeyJ" class="left" aria-label="Deriva a la izquierda" title="Deriva: impacto a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><kbd>J</kbd></button>
+        <button data-act="KeyW" class="up" aria-label="Elevación arriba" title="Elevación: sube el impacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><kbd>W</kbd></button>
+        <button data-act="KeyA" class="left" aria-label="Deriva a la izquierda" title="Deriva: impacto a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><kbd>A</kbd></button>
         <span class="tlabel">Torretas</span>
-        <button data-act="KeyL" class="right" aria-label="Deriva a la derecha" title="Deriva: impacto a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><kbd>L</kbd></button>
-        <button data-act="KeyK" class="down" aria-label="Elevación abajo" title="Elevación: baja el impacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><kbd>K</kbd></button>
+        <button data-act="KeyD" class="right" aria-label="Deriva a la derecha" title="Deriva: impacto a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><kbd>D</kbd></button>
+        <button data-act="KeyS" class="down" aria-label="Elevación abajo" title="Elevación: baja el impacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><kbd>S</kbd></button>
+      </div>
+      <!-- Táctil, mirando por el visor: ruedas de las torretas en lugar de la cruceta. Se giran arrastrando:
+           la vertical (elevación) hacia arriba sube el impacto; la horizontal (deriva) hacia la derecha lo lleva a la derecha.
+           La escala (muesca blanca por clic, roja con su número en cada mil) la crea y la mueve js/prs/main.js -->
+      <div id="wheels" aria-label="Ruedas de las torretas">
+        <div class="wheel h" id="wh-wind" data-hl="KeyA KeyD" role="slider" aria-label="Deriva"><div class="drum"><div class="scale"></div><i class="index"></i></div><span class="wl">Der <b id="wh-wind-v">0,0</b></span></div>
+        <div class="wheel v" id="wh-elev" data-hl="KeyW KeyS" role="slider" aria-label="Elevación"><div class="drum"><div class="scale"></div><i class="index"></i></div><span class="wl">Elev <b id="wh-elev-v">0,0</b></span></div>
       </div>
       <button data-act="KeyF" class="tfire" aria-label="Disparar" title="Disparar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><kbd>F</kbd></button>
     </div>
-    <div id="hint">Haz clic para capturar el ratón (o juega con Z, flechas y F)</div>
   </div>
   <div id="toast"></div>
 

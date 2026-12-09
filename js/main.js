@@ -171,7 +171,6 @@ class App {
     this.paused = false;
     $('menu').classList.add('hidden');
     $('hud').classList.remove('hidden');
-    $('hint').classList.toggle('hidden', this.touch || !!document.pointerLockElement);
     if (!this.touch) this.renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
     this.syncTouch();
   }
@@ -198,7 +197,6 @@ class App {
     canvas.addEventListener('contextmenu', e => e.preventDefault());
     document.addEventListener('pointerlockchange', () => {
       this.locked = document.pointerLockElement === canvas;
-      $('hint').classList.toggle('hidden', this.locked);
       if (!this.locked && !this.paused) { this.pause(); this.escT = performance.now(); } // Esc libera el ratón → menú
     });
     canvas.addEventListener('mousedown', e => {
@@ -256,7 +254,6 @@ class App {
   setTouch(on) {
     this.touch = on;
     document.body.classList.toggle('touch', on);
-    if (on) $('hint').classList.add('hidden');
   }
   // Refleja en la botonera el estado de encare y de «ver la diana»
   syncTouch() {
