@@ -15,7 +15,6 @@ import { PrsTutorial } from './steps.js';
 import { dropMil, driftMil, ZERO } from './ballistics.js';
 
 const SETTINGS_KEY = 'prs.settings';
-const STAGE_SHOTS = 10; // disparos de una etapa con cuenta atrás
 // Distancias de los blancos: las de siempre, con cartel, o al azar entre 25 y 200 m, sin cartel
 const DISTS = {
   fixed: { label: 'Fijas', note: 'Gongs a 25, 50, 75, 100, 150 y 200 m y KYL a 50 y 100 m, cada uno con su cartel.' },
@@ -191,7 +190,7 @@ class PrsApp {
     el.innerHTML = r.hit ? `<span class="zA">Impacto · ${r.d} m${r.pts === 0 ? ' · ya contada' : ''}</span>` : `<span class="zM">Fallo${r.d ? ` · ${r.d} m` : ''}</span>`;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     this.updateScore();
-    if (st && st === this.stage && !st.done && st.resolved >= STAGE_SHOTS) this.endStage('shots');
+    if (st && st === this.stage && !st.done && st.resolved >= st.max) this.endStage('shots');
   }
 
   // Tablero y casillero: cada casilla son los puntos del disparo (✕ = fallo), en filas de 10 con su suma
@@ -316,7 +315,7 @@ class PrsApp {
 
   // ---------------- Etapa ----------------
   // Cada cuenta atrás es una etapa: blancos nuevos al azar (1 a 3 placas a cada distancia), cargador lleno,
-  // casillero a cero y 10 disparos como mucho. Termina con el décimo impacto o fallo, al acabarse el tiempo
+  // casillero a cero y tantos disparos como placas (de 6 a 18; con más de 10 hay que recargar). Termina con la última bala, al acabarse el tiempo
   // (las balas ya en el aire cuentan) o pulsando X. El montaje se queda para seguir tirando libre hasta T.
   startStage() {
     const random = this.settings.dist === 'random';
@@ -324,16 +323,16 @@ class PrsApp {
     this.refreshShootables();
     const sh = this.shooter;
     sh.rounds = sh.weapon.capacity; sh.reloading = null;
-    this.stage = { shots: 0, resolved: 0, hit: new Set(), done: false };
+    this.stage = { shots: 0, resolved: 0, hit: new Set(), done: false, max: this.steel.plates.length };
     this.last = null; this.shots = [];
     sh.updateHUD();
-    this.toast(`Etapa: ${STAGE_SHOTS} disparos, ${this.settings.timer} s. Cada placa vale un punto.`);
+    this.toast(`Etapa: ${this.stage.max} placas, ${this.stage.max} disparos, ${this.settings.timer} s. Cada placa vale un punto.`);
   }
   // Disparo en la etapa: la devuelve (para contarlo al llegar), null fuera de etapa o false si ya no quedan
   stageShot() {
     const st = this.stage;
     if (!st || st.done) return null;
-    if (st.shots >= STAGE_SHOTS) { this.toast(`Ya has hecho los ${STAGE_SHOTS} disparos de la etapa`); return false; }
+    if (st.shots >= st.max) { this.toast(`Ya has hecho los ${st.max} disparos de la etapa`); return false; }
     st.shots++;
     return st;
   }
@@ -343,7 +342,7 @@ class PrsApp {
       st.done = true;
       const used = this.settings.timer - c.left;
       const f1 = v => v.toFixed(1).replace('.', ',');
-      if (why === 'shots') this.toast(`Etapa terminada: ${st.hit.size} impactos de ${STAGE_SHOTS} en ${f1(used)} s`);
+      if (why === 'shots') this.toast(`Etapa terminada: ${st.hit.size} impactos de ${st.max} en ${f1(used)} s`);
       else if (why === 'time') this.toast(`¡Tiempo! ${st.hit.size} impactos en ${st.shots} disparos`);
       else this.toast(`Etapa parada: ${st.hit.size} impactos en ${st.shots} disparos`);
     }
