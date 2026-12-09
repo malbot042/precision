@@ -93,7 +93,7 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 
 ![PRS: por el visor, la batería KYL de 100 m con tres placas tocadas](docs/prs-kyl.jpg)
 
-- **Campo exterior** con cielo, hierba, taludes de tierra y árboles. El tirador está tendido, con la carabina sobre el bípode.
+- **Campo exterior** con cielo, hierba, taludes de tierra y árboles; en los taludes del fondo y de los lados, los logotipos de Sports Center Gavarres y CIFE Group, alternados. El tirador está tendido, con la carabina sobre el bípode.
 - **Blancos de acero**: un gong de 2 mil a 25, 50, 75, 100, 150 y 200 m, con su cartel de distancia, y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil (1 a 4 puntos). Al acertar, el acero suena (con el retraso del vuelo de la bala y del sonido de vuelta) y se balancea; un fallo levanta polvo donde cae la bala.
 - **Balística real del .22 LR** (40 gr, 330 m/s, cero a 50 m): la bala cae unos 2,3 mil a 100 m y 8,5 mil a 200 m, y el viento la desvía. La **tabla de tiro** (C) da la elevación y la deriva para cada distancia.
 - **Visor** de 4 a 16 aumentos con **retícula en mil** de primer plano focal (cruz graduada y árbol de puntos para corregir caída y viento sin tocar las torretas).

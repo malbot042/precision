@@ -141,6 +141,63 @@ export function buildField(scene) {
   berm(200, 3, 8, -46, -110, Math.PI / 2);
   berm(200, 3, 8, 54, -110, Math.PI / 2);
 
+  // Logotipos del club, de CIFE y de CIAR, alternados y con hueco entre ellos, como lonas tendidas sobre la pendiente de los
+  // taludes: a lo largo de toda la franja alta del talud del fondo (por encima de los blancos, para no taparlos: el acero
+  // claro no se vería sobre una placa clara) y a lo largo de los dos laterales, cruzados (frente a cada uno, otro distinto).
+  // Placa clara y logotipo van en una sola textura (dos planos tan juntos a 230 m pelearían por la profundidad).
+  // Las placas cuentan como tierra: un disparo que las toque levanta polvo ahí.
+  const LOGOS = [['img/logo-sports-center.png', 117 / 142], ['img/logo-cife.png', 287 / 128], ['img/logo-ciar.png', 206 / 272]];
+  const MARGIN = 0.12; // margen de la placa alrededor del logotipo, en fracción de su alto
+  const logoMats = LOGOS.map(([file, aspect]) => {
+    const c = document.createElement('canvas');
+    const pw = aspect + MARGIN * 2, ph = 1 + MARGIN * 2, k = 1024 / Math.max(pw, ph);
+    c.width = Math.round(pw * k); c.height = Math.round(ph * k);
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#e9e5dc'; ctx.fillRect(0, 0, c.width, c.height);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const img = new Image();
+    img.onload = () => { ctx.drawImage(img, MARGIN * k, MARGIN * k, aspect * k, k); tex.needsUpdate = true; };
+    img.src = file;
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 });
+  });
+  const plateSize = (i, h) => [h * (LOGOS[i][1] + MARGIN * 2), h * (1 + MARGIN * 2)];
+  // Pone una fila de placas alternadas en la cara de un talud. foot: punto del pie de la cara en el centro de la fila;
+  // yaw: giro de la cara (0 = mira hacia +z); rise/run: pendiente; h: alto del logotipo; s: centro de la placa medido
+  // sobre la pendiente; span: largo de la fila; gap: hueco entre placas; first: logotipo con que empieza; flip: la fila
+  // corre en sentido contrario (para empezar las dos filas laterales por el lado del tirador).
+  const logoRow = ({ foot, yaw, rise, run, h, s, span, gap, first, off, flip = false }) => {
+    const slope = Math.hypot(rise, run), tilt = Math.atan2(run, rise);
+    const row = [];
+    let len = -gap;
+    for (let i = first; ; i = (i + 1) % LOGOS.length) {
+      const [pw] = plateSize(i, h);
+      if (len + gap + pw > span) break;
+      row.push([i, len + gap + pw / 2]); len += gap + pw;
+    }
+    const grp = new THREE.Group();
+    grp.position.copy(foot); grp.rotation.y = yaw;
+    for (const [i, u] of row) {
+      const [pw, ph] = plateSize(i, h);
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), logoMats[i]);
+      // separada de la tierra a lo largo de la normal de la cara (hacia arriba y hacia el campo)
+      plate.position.set((flip ? -1 : 1) * (u - len / 2), s * rise / slope + off * run / slope, -s * run / slope + off * rise / slope);
+      plate.rotation.x = -tilt;
+      plate.userData.hit = { kind: 'ground' };
+      grp.add(plate); shootables.push(plate);
+    }
+    g.add(grp);
+    grp.updateMatrixWorld(true);
+  };
+  // fondo: franja alta, de punta a punta, empezando por el club a la izquierda
+  logoRow({ foot: new THREE.Vector3(0, 0, bermZ + 8), yaw: 0, rise: 9, run: 16 / 2 - 16 / 6, h: 3, s: 8.2, span: 116, gap: 5, first: 0, off: 0.3 });
+  // laterales, de z = −20 a −206, las dos filas contadas desde el lado del tirador; empiezan por logotipos distintos
+  // para quedar cruzadas
+  const sideRun = 8 / 2 - 8 / 6;
+  logoRow({ foot: new THREE.Vector3(-42, 0, -113), yaw: Math.PI / 2, rise: 3, run: sideRun, h: 1.8, s: 2, span: 186, gap: 8, first: 0, off: 0.2 });
+  logoRow({ foot: new THREE.Vector3(50, 0, -113), yaw: -Math.PI / 2, rise: 3, run: sideRun, h: 1.8, s: 2, span: 186, gap: 8, first: 1, off: 0.2, flip: true });
+
   // Arboleda lejana (conos oscuros) detrás del talud, para dar escala
   const tree = new THREE.MeshStandardMaterial({ color: 0x3d5a2e, roughness: 1 });
   for (let i = 0; i < 70; i++) {

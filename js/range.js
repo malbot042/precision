@@ -196,6 +196,20 @@ export function buildRange(scene, gal = GALLERY) {
     logo.position.copy(plate.position).z += 0.005;
     g.add(plate, logo);
   }
+  // CIAR a los dos lados, por fuera de los anteriores, a la misma distancia del eje
+  {
+    const tex = loader.load('img/logo-ciar.png');
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const h = 1.15, w = h * 206 / 272, M = 0.12, INNER = 5.2; // INNER: del eje al borde interior de la placa (m)
+    for (const side of [-1, 1]) {
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(w + M * 2, h + M * 2), new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.95 }));
+      plate.position.set(side * (INNER + M + w / 2), 1.55, minZ + 0.01);
+      const logo = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.95 }));
+      logo.position.copy(plate.position).z += 0.005;
+      g.add(plate, logo);
+    }
+  }
 
   scene.add(g);
   return { group: g, shootables };
