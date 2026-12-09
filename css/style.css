@@ -81,6 +81,10 @@ table { border-collapse: collapse; width: 100%; }
 .warn { display: flex; gap: 8px; align-items: center; margin: 14px 0 0; padding: 7px 12px; font-size: 13px; color: #3d3415; background: #fbf0c4; border: 1px solid #e6cf7a; border-radius: 7px; }
 .warn svg { flex: none; width: 16px; height: 16px; fill: none; stroke: #8a6a00; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .warn a { color: #3d3415; font-weight: 600; }
+/* enlace a la otra modalidad, al pie del menú */
+.mode-link { margin: 12px 0 0; font-size: 14px; text-align: right; }
+.mode-link a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.mode-link a:hover { text-decoration: underline; }
 
 /* ---------- Tutorial ---------- */
 /* a la izquierda, junto a la botonera, para no tapar ni las miras ni la diana (ambas en el centro de la pantalla) */

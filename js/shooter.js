@@ -11,8 +11,8 @@ import * as THREE from 'three';
 import { PISTOL, buildPistol } from './weapon.js';
 import { hitTarget, resetTarget, BLACK_RADIUS } from './target.js';
 import * as Audio from './audio.js';
+import { $, makeSpriteTex } from './common.js';
 
-const $ = id => document.getElementById(id);
 const BASE_FOV = 75;       // campo de visión sin encarar (grados)
 export const EYE = 1.65;          // altura de los ojos, de pie (m)
 const SENS = 1;            // sensibilidad del ratón
@@ -27,17 +27,6 @@ export const HOLD_GAP = 0.0018;
 const HOLD_REST = 6;       // segundos de encare antes de empezar a cansarse
 const AIM_YAW = 0.3, AIM_PITCH = 0.25; // límites de la puntería (rad): no se puede girar a mirar la galería
 
-// Textura radial para los sprites de polvo y fogonazo
-function makeSpriteTex(inner, outer) {
-  const c = document.createElement('canvas'); c.width = c.height = 64;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  g.addColorStop(0, inner); g.addColorStop(1, outer);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 const DUST_TEX = makeSpriteTex('rgba(200,180,140,0.9)', 'rgba(200,180,140,0)');
 const FLASH_TEX = makeSpriteTex('rgba(255,250,210,1)', 'rgba(255,150,30,0)');
 

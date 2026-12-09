@@ -5,7 +5,7 @@ import * as THREE from 'three';
 export const GALLERY = { width: 17, height: 2.5, backZ: 5, frontZ: -30 };
 
 // Textura a partir de un canvas dibujado por draw(ctx, w, h), repetible
-function canvasTex(w, h, draw, repeat) {
+export function canvasTex(w, h, draw, repeat) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
@@ -18,7 +18,7 @@ function canvasTex(w, h, draw, repeat) {
 }
 
 // Ruido fino sobre lo ya dibujado, para que las superficies no queden planas
-function grain(ctx, w, h, amount) {
+export function grain(ctx, w, h, amount) {
   const img = ctx.getImageData(0, 0, w, h), d = img.data;
   for (let i = 0; i < d.length; i += 4) {
     const n = (Math.random() - 0.5) * amount;

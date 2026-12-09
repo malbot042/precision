@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guía con imágenes — PRS .22</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#15171a">
+  <!-- Guía estática de la modalidad PRS: el mismo contenido que su tutorial interactivo, con texto e imágenes.
+       Mismos estilos que tutorial.html (copiados: no usa JavaScript ni css/style.css). Imágenes en docs/prs-*.jpg. -->
+  <style>
+    :root { --bg: #121416; --panel: #1b1e21; --line: #33383d; --text: #e8e6e1; --muted: #9aa0a6; --accent: #f2b31d; --green: #4cc76a; --red: #e5483b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Inter", "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: 0.06em; }
+    h1 span { display: block; font-size: 14px; font-weight: 400; letter-spacing: 0.28em; color: var(--accent); }
+    h2 { margin: 44px 0 10px; font-size: 23px; scroll-margin-top: 12px; }
+    h2 small { color: var(--accent); font-weight: 600; margin-right: 8px; }
+    p { margin: 10px 0; max-width: 68ch; }
+    a { color: var(--accent); }
+    b { color: #fff; }
+    .lead { color: var(--muted); }
+    .btn { display: inline-block; margin-top: 12px; padding: 10px 20px; border-radius: 6px; background: var(--accent); color: #1a1408; font-weight: 600; text-decoration: none; }
+    nav { margin: 18px 0 0; font-size: 15px; }
+    nav ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 30px; }
+    figure { margin: 16px 0; }
+    img { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+    figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
+    .par { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .par figure { margin: 0; }
+    .ok figcaption b { color: var(--green); } .mal figcaption b { color: var(--red); }
+    .movil { max-width: 300px; }
+    .peq { max-width: 260px; }
+    .par.tres { grid-template-columns: 1fr 1fr 1fr; }
+    table { border-collapse: collapse; margin: 14px 0; width: 100%; font-size: 15px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+    td:first-child { color: var(--accent); white-space: nowrap; }
+    kbd { font: 600 12px/1 "JetBrains Mono", Consolas, monospace; background: #2a2f34; border: 1px solid #4a5058; border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; color: var(--text); }
+    .nota { border-left: 4px solid var(--accent); background: rgba(242,179,29,0.08); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+    footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
+    @media (max-width: 600px) { body { font-size: 16px; } h1 { font-size: 26px; } .par { grid-template-columns: 1fr; } nav ol { columns: 1; } td:first-child { white-space: normal; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>PRS .22 <span>guía con imágenes</span></h1>
+    <p class="lead">Tiro de precisión con carabina del .22 y visor sobre blancos de acero de 25 a 200 metros: el visor y su retícula, la caída de la bala, las torretas y el viento. Es lo mismo que explica el tutorial de la modalidad, para leerlo con calma.</p>
+    <a class="btn" href="prs.html">Abrir PRS .22</a>
+    <nav aria-label="Contenido">
+      <ol>
+        <li><a href="#puesto">El puesto de tiro</a></li>
+        <li><a href="#visor">Mirar por el visor</a></li>
+        <li><a href="#reticula">La retícula en mil</a></li>
+        <li><a href="#caida">El cero y la caída</a></li>
+        <li><a href="#tabla">La tabla de tiro</a></li>
+        <li><a href="#torreta">Marcar la torreta</a></li>
+        <li><a href="#holdover">Corregir con la retícula</a></li>
+        <li><a href="#viento">El viento</a></li>
+        <li><a href="#disparo">Respiración y disparo</a></li>
+        <li><a href="#kyl">Placas KYL y casillero</a></li>
+        <li><a href="#controles">Controles</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <h2 id="puesto"><small>1</small>El puesto de tiro</h2>
+  <p>Estás <b>tendido</b> en un campo de tiro, con una carabina de cerrojo del .22 apoyada en su bípode y un visor de 4 a 16 aumentos. Delante hay <b>gongs de acero</b> a 25, 50, 75, 100, 150 y 200 metros, cada uno con su cartel de distancia, y dos <b>baterías KYL</b> de placas cada vez más pequeñas, a 50 y a 100 metros. Las <b>banderas</b> marcan el viento.</p>
+  <p>Es práctica libre, como la de pistola: sin cronómetro ni etapas. El tirador no se mueve; la cruz solo se mueve mirando por el visor.</p>
+  <figure><img src="docs/prs-campo.jpg" alt="El campo visto desde el puesto: la carabina sobre el bípode, los blancos al fondo contra el talud, la botonera a la izquierda y las torretas a la derecha" width="1366" height="768"><figcaption>El puesto, sin mirar por el visor. A la izquierda, la botonera; a la derecha, la cruceta de las torretas y, debajo, cartuchos, aumentos y lo que llevas marcado.</figcaption></figure>
+
+  <h2 id="visor"><small>2</small>Mirar por el visor</h2>
+  <p>Mantén pulsado el <b>botón derecho del ratón</b> o pulsa <kbd>Z</kbd> (en móvil, el botón de la cruz, el último de la barra). Solo mirando por el visor puedes <b>apuntar</b> —ratón, flechas o un dedo— y <b>disparar</b>.</p>
+  <p>Los <b>aumentos</b> van de 4 a 16: con la rueda del ratón, <kbd>Q</kbd> / <kbd>E</kbd> o los botones de la lupa. Pocos aumentos para buscar el blanco; muchos para afinar.</p>
+  <figure><img src="docs/prs-visor.jpg" alt="Vista por el visor a 16 aumentos: el gong de 100 metros en el centro de la retícula" width="1366" height="768"><figcaption>Por el visor a 16 aumentos, sobre el gong de 100 m.</figcaption></figure>
+
+  <h2 id="reticula"><small>3</small>La retícula en mil</h2>
+  <p>La retícula está graduada en <b>mil</b> (milirradianes): un mil es <b>1 cm a 10 m, 10 cm a 100 m y 20 cm a 200 m</b>. La cruz tiene marcas cada medio mil y números cada dos; debajo hay un árbol de puntos, uno por mil, para corregir caída y viento.</p>
+  <p>Está en el <b>primer plano focal</b>: a cualquier aumento, un mil de la retícula cubre un mil sobre el blanco. Los gongs miden <b>2 mil</b> a cualquier distancia (20 cm el de 100 m).</p>
+  <figure><img src="docs/prs-reticula.jpg" alt="Detalle de la retícula: el gong de 100 metros ocupa de la cruz a la segunda marca" width="500" height="400"><figcaption>El gong de 100 m ocupa 2 mil: de la cruz a la marca del 2.</figcaption></figure>
+
+  <h2 id="caida"><small>4</small>El cero y la caída</h2>
+  <p>La carabina tiene el <b>cero a 50 m</b>: con las torretas a cero, a esa distancia la bala va donde marca la cruz. La bala del .22 es lenta (unos 330 m/s) y, más lejos, <b>cae mucho</b>: unos 2,3 mil a 100 m (23 cm) y 8,5 mil a 200 m (1,7 m).</p>
+  <figure class="peq" style="max-width:420px"><img src="docs/prs-caida.jpg" alt="La cruz en el centro del gong de 100 metros y el polvo del impacto en la tierra, por debajo" width="500" height="500"><figcaption>Cruz en el centro del gong de 100 m sin corregir: la bala pasa por debajo y levanta polvo.</figcaption></figure>
+  <p>Un fallo levanta <b>polvo</b> donde cae la bala: mira dónde aparece para saber cuánto corregir.</p>
+
+  <h2 id="tabla"><small>5</small>La tabla de tiro</h2>
+  <p>La tabla de tiro (<kbd>C</kbd> o el botón de la libreta) dice cuánto corregir con esta munición: la <b>elevación</b> en mil para cada distancia y la <b>deriva</b> por cada metro por segundo de viento cruzado. Abajo da el viento del momento.</p>
+  <figure class="peq"><img src="docs/prs-tabla.jpg" alt="Tabla de tiro: elevación y deriva por distancia de 25 a 200 metros" width="252" height="330"><figcaption>La tabla de tiro.</figcaption></figure>
+  <table>
+    <tr><th>Distancia</th><th>Elevación</th><th>Caída sin corregir</th></tr>
+    <tr><td>25 m</td><td>−0,4 mil</td><td>la bala va 1 cm alta</td></tr>
+    <tr><td>50 m</td><td>0</td><td>cero</td></tr>
+    <tr><td>75 m</td><td>1,1 mil</td><td>8 cm</td></tr>
+    <tr><td>100 m</td><td>2,3 mil</td><td>23 cm</td></tr>
+    <tr><td>150 m</td><td>5,2 mil</td><td>78 cm</td></tr>
+    <tr><td>200 m</td><td>8,5 mil</td><td>1,7 m</td></tr>
+  </table>
+
+  <h2 id="torreta"><small>6</small>Marcar la torreta</h2>
+  <p>La forma más precisa de corregir es la <b>torreta de elevación</b>: cada clic sube el impacto <b>0,1 mil</b>. En escritorio, <kbd>I</kbd> sube y <kbd>K</kbd> baja; en móvil, las flechas de arriba y abajo de la cruceta. Marca lo que diga la tabla para la distancia del blanco y pon la cruz en su centro.</p>
+  <figure class="peq" style="max-width:200px"><img src="docs/prs-torreta.jpg" alt="Cruceta de las torretas y lectura: elevación 2,3, deriva 0" width="226" height="348"><figcaption>Torretas marcadas para 100 m: «Elev 2,3».</figcaption></figure>
+  <p>Al acertar, el acero <b>suena</b> y se balancea; el golpe llega un poco después, el tiempo de vuelo de la bala más lo que tarda el sonido en volver. Espera a que la placa se quede quieta antes del siguiente disparo.</p>
+
+  <h2 id="holdover"><small>7</small>Corregir con la retícula</h2>
+  <p>Sin tocar la torreta, también se puede corregir <b>con la retícula</b>: en vez de la cruz, pon sobre el blanco la marca que queda tantos mil por debajo como diga la tabla. La cruz queda alta y la bala, al caer, da en el acero. Los puntos del árbol sirven igual para el viento.</p>
+  <figure class="peq" style="max-width:420px"><img src="docs/prs-holdover.jpg" alt="La cruz por encima del gong de 100 metros, con el gong sobre la marca de 2,3 mil" width="500" height="500"><figcaption>Torreta a cero: el gong de 100 m sobre la marca de 2,3 mil.</figcaption></figure>
+
+  <h2 id="viento"><small>8</small>El viento</h2>
+  <p>El viento empuja la bala <b>hacia donde sopla</b>, y más cuanto más lejos: con 3 m/s de viento cruzado, unos 0,9 mil a 100 m y 1,3 mil a 150 m. Las <b>banderas</b> lo dicen: cuanto más tendido está el paño, más fuerte sopla.</p>
+  <p>Corrige con la <b>torreta de deriva</b> (<kbd>J</kbd> a la izquierda, <kbd>L</kbd> a la derecha; en móvil, las flechas de los lados), o apuntando hacia el lado del que viene el viento. En el menú eliges <b>sin viento</b>, <b>suave</b> o <b>variable</b>; con viento variable, dispara cuando las banderas se calmen.</p>
+  <figure><img src="docs/prs-viento.jpg" alt="Por el visor, el gong de 150 metros y una bandera tendida por el viento" width="1366" height="768"><figcaption>Viento hacia la derecha: la bandera lo marca. Sin corregir la deriva, el disparo se va a la derecha del gong.</figcaption></figure>
+
+  <h2 id="disparo"><small>9</small>Respiración y disparo</h2>
+  <p>Tendido y con bípode el pulso apenas se nota, pero la <b>respiración</b> sube y baja la cruz. Dispara en la pausa, con la cruz quieta: <b>clic izquierdo</b> o <kbd>F</kbd>; en móvil, el <b>botón rojo</b> o un toque corto con un segundo dedo.</p>
+  <p>Tras cada disparo se acciona el <b>cerrojo</b>: casi un segundo hasta el siguiente. El cargador lleva <b>diez</b> cartuchos; se recarga con <kbd>R</kbd>. Si te eternizas mirando por el visor el cansancio hace temblar la cruz (la barra junto a los cartuchos pasa de verde a naranja y rojo): aparta el ojo y descansa.</p>
+
+  <h2 id="kyl"><small>10</small>Placas KYL y casillero</h2>
+  <p>Las baterías <b>KYL</b> («conoce tus límites») tienen cuatro placas de <b>2, 1,5, 1 y 0,5 mil</b>, que valen de <b>1 a 4 puntos</b>; los gongs valen 1. El tablero muestra la distancia del último disparo (verde si acertó, rojo si falló), los disparos, los impactos y los puntos; el <b>casillero</b>, los puntos de cada disparo en filas de diez, con ✕ en los fallos. <kbd>T</kbd> limpia los blancos y deja el casillero a cero.</p>
+  <figure><img src="docs/prs-kyl.jpg" alt="Por el visor, la batería KYL de 100 metros con marcas de impactos en tres placas; el casillero muestra 1, 2, 3 y un fallo" width="1366" height="768"><figcaption>KYL de 100 m: tres placas tocadas (1 + 2 + 3 puntos) y la más pequeña fallada.</figcaption></figure>
+
+  <h2 id="controles"><small>11</small>Controles</h2>
+  <table>
+    <tr><th>Escritorio</th><th>Acción</th><th>Móvil</th></tr>
+    <tr><td>Clic derecho (mantener) · <kbd>Z</kbd></td><td>Mirar por el visor</td><td>Botón de la cruz</td></tr>
+    <tr><td>Ratón · flechas</td><td>Apuntar, mirando por el visor</td><td>Un dedo, arrastrar</td></tr>
+    <tr><td>Clic izquierdo · <kbd>F</kbd></td><td>Disparar</td><td>Botón rojo · toque corto con otro dedo</td></tr>
+    <tr><td>Rueda · <kbd>Q</kbd> / <kbd>E</kbd></td><td>Menos / más aumentos</td><td>Botones de la lupa</td></tr>
+    <tr><td><kbd>I</kbd> / <kbd>K</kbd></td><td>Torreta de elevación: subir / bajar el impacto</td><td>Cruceta: arriba / abajo</td></tr>
+    <tr><td><kbd>J</kbd> / <kbd>L</kbd></td><td>Torreta de deriva: impacto a la izquierda / derecha</td><td>Cruceta: lados</td></tr>
+    <tr><td><kbd>C</kbd></td><td>Tabla de tiro</td><td>Botón de la libreta</td></tr>
+    <tr><td><kbd>R</kbd></td><td>Recargar</td><td>Botón del cargador</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Blancos limpios y casillero a cero</td><td>Flecha circular</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Abrir y cerrar el menú</td><td>Botón de pausa</td></tr>
+  </table>
+  <figure class="movil"><img src="docs/prs-movil.jpg" alt="PRS en un móvil en vertical: el visor en el centro, la botonera a la izquierda, la cruceta de torretas y el botón de disparo a la derecha" width="780" height="1560"><figcaption>En móvil: visor, botonera, torretas y disparo.</figcaption></figure>
+
+  <footer>
+    <a class="btn" href="prs.html">Abrir PRS .22</a> &nbsp; <a href="index.html">o la pistola a 25 m</a>
+  </footer>
+</main>
+</body>
+</html>

@@ -24,8 +24,8 @@ const FINISH = {
   steel:   { metal: 0.9,  rough: 0.3 },
 };
 const matCache = {};
-// Material PBR por color y acabado, compartido entre piezas
-function mat(color, finish = 'nitride') {
+// Material PBR por color y acabado, compartido entre piezas (los helpers se exportan para el modelo de la carabina)
+export function mat(color, finish = 'nitride') {
   const key = color + finish;
   if (!matCache[key]) {
     const f = FINISH[finish];
@@ -38,7 +38,7 @@ function mat(color, finish = 'nitride') {
 // Geometría auxiliar
 // ---------------------------------------------------------------------------
 // Añade una malla al grupo g con posición y rotación
-function add(g, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) {
+export function add(g, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) {
   const mesh = new THREE.Mesh(geo, m);
   mesh.position.set(x, y, z);
   mesh.rotation.set(rx, ry, rz);
@@ -46,20 +46,20 @@ function add(g, geo, m, x, y, z, rx = 0, ry = 0, rz = 0) {
   return mesh;
 }
 // caja con bordes redondeados
-function rbox(g, w, h, d, m, x, y, z, r = 0.002, rx = 0) {
+export function rbox(g, w, h, d, m, x, y, z, r = 0.002, rx = 0) {
   const rr = Math.max(0.0002, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
   return add(g, new RoundedBoxGeometry(w, h, d, 2, rr), m, x, y, z, rx);
 }
 // caja de cantos vivos
-function box(g, w, h, d, m, x, y, z) {
+export function box(g, w, h, d, m, x, y, z) {
   return add(g, new THREE.BoxGeometry(w, h, d), m, x, y, z);
 }
 // cilindro a lo largo del eje Z
-function cylZ(g, r, len, m, x, y, z, seg = 20) {
+export function cylZ(g, r, len, m, x, y, z, seg = 20) {
   return add(g, new THREE.CylinderGeometry(r, r, len, seg), m, x, y, z, Math.PI / 2);
 }
 // Perfil lateral (pares [z, y]) extruido en X, centrado y biselado para que los cantos brillen.
-function side(g, pts, width, m, x = 0, bevel = 0.0012, holes = []) {
+export function side(g, pts, width, m, x = 0, bevel = 0.0012, holes = []) {
   const shape = new THREE.Shape(pts.map(([z, y]) => new THREE.Vector2(z, y)));
   for (const h of holes) shape.holes.push(new THREE.Path(h.map(([z, y]) => new THREE.Vector2(z, y))));
   const depth = Math.max(0.0005, width - bevel * 2);
@@ -71,7 +71,7 @@ function side(g, pts, width, m, x = 0, bevel = 0.0012, holes = []) {
 }
 
 // Mano + antebrazo. (x,y,z) = centro de la mano; s: 1 derecha, -1 izquierda
-function addHand(parent, x, y, z, s, size, armLen) {
+export function addHand(parent, x, y, z, s, size, armLen) {
   const glove = mat(0x4a4739, 'rubber');
   rbox(parent, size[0], size[1], size[2], glove, x, y, z, 0.012);
   rbox(parent, 0.016, 0.018, 0.045, glove, x - s * size[0] * 0.45, y + size[1] * 0.3, z - size[2] * 0.25, 0.006);

@@ -2,7 +2,12 @@
 
 🎯 **Jugar online:** https://malbot042.github.io/precision/
 
-Simulador web de tiro de precisión: una galería cerrada, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**. Práctica libre, en escritorio y en móvil.
+Simulador web de tiro de precisión con dos modalidades, en escritorio y en móvil:
+
+- **Pistola 25 m** (`index.html`): una galería cerrada, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**.
+- **PRS .22** (`prs.html`): carabina de cerrojo del .22 LR con **visor**, tendido en un campo exterior, sobre **acero** de 25 a 200 m con caída de la bala y viento. [Ver más abajo](#modalidad-prs-22).
+
+Las dos son práctica libre, sin series ni cronómetro.
 
 ![Puesto de tiro en escritorio: arma encarada, botonera a la izquierda y tablero con el casillero arriba](docs/escritorio-tiro.jpg)
 
@@ -82,15 +87,50 @@ Con el móvil tumbado, el tablero se pone a la izquierda, junto a la botonera:
 
 ![Móvil apaisado: tablero compacto junto a la botonera](docs/movil-apaisado.jpg)
 
+## Modalidad PRS .22
+
+Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctica libre. Se abre desde el enlace del menú de la pistola o directamente en [`prs.html`](prs.html); su guía con imágenes es [`prs-guia.html`](prs-guia.html).
+
+![PRS: por el visor, la batería KYL de 100 m con tres placas tocadas](docs/prs-kyl.jpg)
+
+- **Campo exterior** con cielo, hierba, taludes de tierra y árboles. El tirador está tendido, con la carabina sobre el bípode.
+- **Blancos de acero**: un gong de 2 mil a 25, 50, 75, 100, 150 y 200 m, con su cartel de distancia, y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil (1 a 4 puntos). Al acertar, el acero suena (con el retraso del vuelo de la bala y del sonido de vuelta) y se balancea; un fallo levanta polvo donde cae la bala.
+- **Balística real del .22 LR** (40 gr, 330 m/s, cero a 50 m): la bala cae unos 2,3 mil a 100 m y 8,5 mil a 200 m, y el viento la desvía. La **tabla de tiro** (C) da la elevación y la deriva para cada distancia.
+- **Visor** de 4 a 16 aumentos con **retícula en mil** de primer plano focal (cruz graduada y árbol de puntos para corregir caída y viento sin tocar las torretas).
+- **Torretas** de elevación y deriva en clics de 0,1 mil.
+- **Viento** (opciones): sin viento, suave o variable, con banderas en el campo que lo muestran.
+- **Respiración y cansancio** de tirador tendido; **cerrojo** entre disparos y cargador de 10.
+- **Tablero** con la distancia del último disparo, disparos, impactos y puntos, y el casillero de puntos por disparo. **Tutorial** de 10 pasos con voz.
+
+| Tecla / ratón | Móvil | Acción |
+|---|---|---|
+| Clic der. (mantener) / Z | botón de la cruz | Mirar por el visor |
+| Ratón / flechas | un dedo | Apuntar (mirando por el visor) |
+| Clic izq. / F | botón rojo · toque corto de otro dedo | Disparar |
+| Rueda · Q / E | botones de la lupa | Aumentos |
+| I / K | cruceta arriba / abajo | Torreta de elevación |
+| J / L | cruceta izquierda / derecha | Torreta de deriva |
+| C | botón de la libreta | Tabla de tiro |
+| R · T · Esc | botones | Recargar · blancos limpios · menú |
+
+| El campo | Corregir con la retícula | Móvil |
+|---|---|---|
+| ![PRS: el puesto de tiro con la carabina sobre el bípode y los blancos al fondo](docs/prs-campo.jpg) | ![PRS: el gong de 100 m sobre la marca de 2,3 mil de la retícula](docs/prs-holdover.jpg) | ![PRS en móvil: visor, botonera, torretas y botón de disparo](docs/prs-movil.jpg) |
+
 ## Estructura
 
 ```
-index.html        UI y HUD
+index.html        UI y HUD de la pistola
+prs.html          UI y HUD de la modalidad PRS
 manifest.webmanifest  datos de la aplicación instalable (nombre, iconos, pantalla completa)
 sw.js             service worker: caché para funcionar sin conexión
 icons/            icono de la aplicación (SVG y PNG de 192 y 512 px)
-tutorial.html     guía estática con texto e imágenes
-css/style.css
+tutorial.html     guía estática con texto e imágenes (pistola)
+prs-guia.html     guía estática con texto e imágenes (PRS)
+css/style.css     estilos comunes
+css/prs.css       estilos propios de PRS (visor, torretas, tabla de tiro)
+js/common.js      utilidades compartidas (renderer, opciones, avisos, service worker)
+js/tutorial-engine.js  motor del tutorial (pasos, voz, navegación) que usan las dos modalidades
 js/main.js        app, render, entrada, tablero y casillero
 js/shooter.js     tirador: puntería, disparo, retroceso y recarga
 js/tutorial.js    tutorial guiado (pasos, voz y posturas de demostración)
@@ -98,6 +138,8 @@ js/weapon.js      datos de la pistola y su modelo 3D
 js/target.js      diana de precisión: textura, anillos e impactos
 js/range.js       galería de tiro
 js/audio.js       sonido sintetizado (WebAudio)
+js/prs/           modalidad PRS: main (app), rifle (visor, torretas, disparo), ballistics (tabla de tiro),
+                  field (campo y banderas), steel (blancos de acero), model (carabina), steps (tutorial)
 docs/             capturas de pantalla del README y de la guía
 AGENTS.md         requisitos del proyecto y datos para rehacerlo (para agentes de código)
 CLAUDE.md         notas para Claude Code; importa AGENTS.md

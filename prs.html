@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>PRS .22 — carabina con visor</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="theme-color" content="#15171a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Precisión">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/prs.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body class="prs">
+  <div id="game"></div>
+  <!-- Visor: sombra del tubo y retícula en mil (lo dibuja js/prs/rifle.js) -->
+  <canvas id="scope"></canvas>
+
+  <!-- HUD: tablero, carabina y torretas, leyenda de teclas, botonera y avisos -->
+  <div id="hud" class="hidden">
+    <!-- Tablero: último blanco, disparos, impactos y puntos; debajo el casillero en filas de 10 -->
+    <div id="board">
+      <div class="stats">
+        <div><small>Último</small><b id="b-last">–</b></div>
+        <div><small>Disparos</small><b id="b-shots">0</b></div>
+        <div><small>Impactos</small><b id="b-hits">0</b></div>
+        <div class="total"><small>Puntos</small><b id="b-total">0</b></div>
+      </div>
+      <div id="tally" title="Casillero: puntos de cada disparo (✕ = fallo), en filas de 10 con su suma"></div>
+    </div>
+    <!-- Calibre y aumentos, cartuchos, barra de aguante y cansancio, y lectura de las torretas -->
+    <div id="weaponbox">
+      <div id="wname"></div><div id="ammo"></div><div class="fatigue" title="Aguante y cansancio"><i id="fatigue"></i></div>
+      <div id="turrets"><span>Elev <b id="t-elev">0,0</b></span><span>Der <b id="t-wind">0,0</b></span><small>mil</small></div>
+    </div>
+    <!-- Tabla de tiro (C) -->
+    <div id="dope" class="hidden"></div>
+    <!-- Leyenda de ratón y teclado (solo escritorio ancho) -->
+    <div id="keys">
+      <span><kbd>Clic izq.</kbd><kbd>F</kbd> Disparar</span>
+      <span><kbd>Clic der.</kbd><kbd>Z</kbd> Visor</span>
+      <span><kbd>Ratón</kbd><kbd>← ↑ ↓ →</kbd> Apuntar</span>
+      <span><kbd>Rueda</kbd><kbd>Q</kbd><kbd>E</kbd> Aumentos</span>
+      <span><kbd>I</kbd><kbd>K</kbd> Elevación</span>
+      <span><kbd>J</kbd><kbd>L</kbd> Deriva</span>
+    </div>
+    <div id="hitpop"></div>
+    <!-- Botonera: cada botón lanza act(data-act). A la izquierda la barra general; a la derecha las torretas y el disparo -->
+    <div id="touch">
+      <div class="tbar">
+        <button data-act="Escape" aria-label="Menú" title="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg><kbd>Esc</kbd></button>
+        <button data-act="KeyT" aria-label="Blancos limpios y casillero a cero" title="Blancos limpios y casillero a cero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v5h-5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><kbd>T</kbd></button>
+        <button data-act="KeyC" class="tdope" aria-label="Tabla de tiro" title="Tabla de tiro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><kbd>C</kbd></button>
+        <span class="tsep"></span>
+        <button data-act="KeyQ" aria-label="Menos aumentos" title="Menos aumentos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg><kbd>Q</kbd></button>
+        <button data-act="KeyE" aria-label="Más aumentos" title="Más aumentos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg><kbd>E</kbd></button>
+        <span class="tsep"></span>
+        <button data-act="KeyR" aria-label="Recargar" title="Recargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9h7v10.5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/><path d="M8.5 13h7M8.5 16.5h7M12 6.5V2M9.5 4.5L12 2l2.5 2.5"/></svg><kbd>R</kbd></button>
+        <button data-act="KeyZ" class="tads" aria-label="Mirar por el visor" title="Mirar por el visor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg><kbd>Z</kbd></button>
+      </div>
+      <!-- Torretas: arriba / abajo = elevación, izquierda / derecha = deriva (un clic de 0,1 mil por pulsación) -->
+      <div id="tpad" aria-label="Torretas del visor">
+        <button data-act="KeyI" class="up" aria-label="Elevación arriba" title="Elevación: sube el impacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg><kbd>I</kbd></button>
+        <button data-act="KeyJ" class="left" aria-label="Deriva a la izquierda" title="Deriva: impacto a la izquierda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><kbd>J</kbd></button>
+        <span class="tlabel">Torretas</span>
+        <button data-act="KeyL" class="right" aria-label="Deriva a la derecha" title="Deriva: impacto a la derecha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg><kbd>L</kbd></button>
+        <button data-act="KeyK" class="down" aria-label="Elevación abajo" title="Elevación: baja el impacto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><kbd>K</kbd></button>
+      </div>
+      <button data-act="KeyF" class="tfire" aria-label="Disparar" title="Disparar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><kbd>F</kbd></button>
+    </div>
+    <div id="hint">Haz clic para capturar el ratón (o juega con Z, flechas y F)</div>
+  </div>
+  <div id="toast"></div>
+
+  <!-- Menú: inicio y pausa (Esc lo abre y lo cierra) -->
+  <div id="menu" class="overlay">
+    <div class="panel">
+      <h1>PRS .22 <span>carabina con visor · campo exterior</span></h1>
+      <p class="muted">Práctica libre sobre acero de 25 a 200 m, con caída de la bala y viento. <span class="esc-note"><kbd>Esc</kbd> abre y cierra este menú.</span></p>
+      <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
+      <h3>Opciones</h3>
+      <div class="optrow"><span>Viento</span><div id="opt-wind" class="opts"></div></div>
+      <p id="wind-note" class="muted small"></p>
+      <div class="optrow"><span>Voz del tutorial</span><div id="opt-voice" class="opts"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+      <p class="warn" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.6v.4"/></svg><span>¿Primera vez? Sigue antes el <a href="#" id="warn-tutorial">tutorial</a> o mira la <a href="prs-guia.html">guía con imágenes</a>.</span></p>
+      <p class="mode-link"><a href="index.html">← Pistola 25 m (galería)</a></p>
+    </div>
+  </div>
+
+  <!-- Tutorial: panel de texto; el contenido lo pone js/prs/steps.js -->
+  <div id="tutorial" class="hidden">
+    <div class="thead">
+      <span id="tut-step"></span>
+      <label class="chk"><input type="checkbox" id="tut-audio"> Voz</label>
+      <button id="tut-exit">Salir</button>
+    </div>
+    <h2 id="tut-title"></h2>
+    <p id="tut-text"></p>
+    <div class="btnrow"><button id="tut-prev">← Anterior</button><button id="tut-next" class="primary">Siguiente →</button></div>
+  </div>
+
+  <script type="module" src="js/prs/main.js"></script>
+</body>
+</html>

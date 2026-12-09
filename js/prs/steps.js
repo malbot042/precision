@@ -1,0 +1,125 @@
+// Tutorial de la modalidad PRS: pasos y posturas de demostración (el motor está en ../tutorial-engine.js).
+import * as THREE from 'three';
+import { TutorialEngine } from '../tutorial-engine.js';
+import { dropMil } from './ballistics.js';
+import { EYE } from './rifle.js';
+
+const f1 = v => v.toFixed(1).replace('.', ',');
+
+// Cada paso: title, text(app), hl (botones que se iluminan) y la postura:
+//   scope: mirando por el visor · zoom: aumentos (zoomTo: los cambia a mitad del paso)
+//   aim: [id del blanco, placa] · hold: mil que se sube la cruz sobre el blanco (corrección con la retícula)
+//   elev: 'table' (la de la tabla de tiro para ese blanco), un número o nada (0) · dialAt: segundos hasta marcarla
+//   wind: viento fijo { speed, dir } (si no, en calma) · fire: dispara a los segundos indicados
+//   dope: tabla de tiro abierta · breath: respiración visible
+const STEPS = [
+  {
+    title: 'El puesto de tiro',
+    text: app => `Estás tendido en un campo de tiro, con una carabina de cerrojo del .22 apoyada en su bípode y un visor de 4 a 16 aumentos. Delante hay blancos de acero a 25, 50, 75, 100, 150 y 200 metros, cada uno con su cartel de distancia, y dos baterías de placas cada vez más pequeñas, a 50 y a 100 metros. Las banderas marcan el viento. ${app.touch ? 'A la izquierda tienes la barra de botones; a la derecha, las torretas del visor y el botón rojo de disparo.' : 'Cada botón lleva escrita su tecla, y abajo hay una leyenda con los controles.'}`,
+    hl: ['Escape', 'KeyT', 'KeyC', 'KeyQ', 'KeyE', 'KeyR', 'KeyZ'],
+  },
+  {
+    title: 'Mirar por el visor',
+    text: app => `${app.touch ? 'Toca el botón de la cruz, el último de la barra,' : 'Mantén pulsado el botón derecho del ratón, o pulsa Z,'} para mirar por el visor. Solo mirando por el visor puedes apuntar y disparar: ${app.touch ? 'arrastra un dedo por la pantalla para mover la cruz' : 'mueve el ratón o usa las flechas'}. Con ${app.touch ? 'los botones de la lupa' : 'la rueda del ratón, o con Q y E,'} cambias los aumentos: pocos para buscar el blanco y muchos para afinar.`,
+    scope: true, zoom: 4, zoomTo: [2.5, 12], aim: ['g100', 0], hl: ['KeyZ', 'KeyQ', 'KeyE'],
+  },
+  {
+    title: 'La retícula en mil',
+    text: () => 'La retícula está graduada en mil, o milirradianes: un mil es un centímetro a diez metros, diez centímetros a cien y veinte a doscientos. Las marcas de la cruz van cada medio mil, con números cada dos. Está en el primer plano focal: aumente lo que aumente, un mil mide siempre lo mismo sobre el blanco. Fíjate en el gong de cien metros: mide dos mil, de la cruz a la segunda marca.',
+    scope: true, zoom: 12, aim: ['g100', 0],
+  },
+  {
+    title: 'El cero y la caída',
+    text: () => `La carabina tiene el cero a 50 metros: con las torretas a cero, la bala va donde marca la cruz a esa distancia. Más lejos, la bala del .22, que es lenta, cae mucho: a 100 metros, unos ${f1(dropMil(100))} mil, más de veinte centímetros. Mira: la cruz está en el centro del gong de cien metros, sin corregir nada, y el disparo levanta polvo por debajo.`,
+    scope: true, zoom: 12, aim: ['g100', 0], fire: 2.5,
+  },
+  {
+    title: 'La tabla de tiro',
+    text: app => `La tabla de tiro dice cuántos mil hay que corregir a cada distancia con esta munición. Ábrela con ${app.touch ? 'el botón de la libreta' : 'la tecla C o el botón de la libreta'}. La primera columna es la elevación: lo que hay que subir el impacto. La segunda, la deriva por cada metro por segundo de viento cruzado.`,
+    scope: true, zoom: 12, aim: ['g100', 0], dope: true, hl: ['KeyC'],
+  },
+  {
+    title: 'Marcar la torreta',
+    text: app => `La forma más precisa de corregir es la torreta de elevación: cada clic sube el impacto una décima de mil. ${app.touch ? 'Usa las flechas de arriba y abajo de la cruceta de la derecha' : 'Usa I para subir y K para bajar'} hasta marcar la elevación de la tabla para 100 metros, ${f1(dropMil(100))} mil. Abajo a la derecha ves lo que llevas marcado. Ahora, con la cruz en el centro del gong, el disparo da en el acero: escucha el golpe, que llega un poco después.`,
+    scope: true, zoom: 12, aim: ['g100', 0], elev: 'table', dialAt: 1.5, fire: 5, hl: ['KeyI', 'KeyK'],
+  },
+  {
+    title: 'Corregir con la retícula',
+    text: () => `Cuando no hay tiempo de tocar la torreta se corrige con la retícula. Con la torreta a cero, en vez de poner la cruz sobre el blanco, pon encima la marca que queda ${f1(dropMil(100))} mil por debajo, entre la segunda y la tercera: la cruz queda alta y la bala, al caer, da en el gong. Los puntos de debajo de la cruz sirven igual para el viento.`,
+    scope: true, zoom: 12, aim: ['g100', 0], hold: 'table', fire: 3,
+  },
+  {
+    title: 'El viento',
+    text: app => `El viento empuja la bala hacia donde sopla, y cuanto más lejos, más. Las banderas te lo dicen: cuanto más tendido está el paño, más fuerte sopla. Ahora sopla hacia la derecha a unos tres metros por segundo y, con la elevación bien marcada para 150 metros, el disparo se va a la derecha del gong. Corrige con la torreta de deriva, ${app.touch ? 'las flechas de los lados de la cruceta' : 'J hacia la izquierda y L hacia la derecha'}, o apuntando hacia el lado del que viene el viento. La tabla de tiro te da cuántos mil por cada metro por segundo.`,
+    scope: true, zoom: 10, aim: ['g150', 0], elev: 'table', wind: { speed: 3, dir: 0 }, fire: 3, hl: ['KeyJ', 'KeyL'],
+  },
+  {
+    title: 'Respiración y disparo',
+    text: app => `Tendido y con bípode el pulso apenas se nota, pero la respiración sube y baja la cruz. Dispara en la pausa entre respiraciones, con la cruz quieta sobre el blanco, ${app.touch ? 'con el botón rojo o con un toque corto de un segundo dedo' : 'con el botón izquierdo del ratón o con F'}. Tras cada disparo se acciona el cerrojo: hay casi un segundo hasta el siguiente. El cargador lleva diez cartuchos; recarga con ${app.touch ? 'el botón del cargador' : 'R'}. Si te eternizas mirando por el visor, el cansancio hace temblar la cruz: aparta el ojo y descansa.`,
+    scope: true, zoom: 10, aim: ['g75', 0], elev: 'table', breath: true, fire: 4, hl: ['KeyF', 'KeyR'],
+  },
+  {
+    title: 'Placas KYL y casillero',
+    text: app => `Las baterías KYL, «conoce tus límites», tienen cuatro placas de dos, uno y medio, uno y medio mil: valen de uno a cuatro puntos. En el tablero ves la distancia del último disparo, los impactos y los puntos, y en el casillero los puntos de cada disparo, con una equis en los fallos. ${app.touch ? 'El botón de la flecha circular' : 'T'} limpia los blancos y deja el casillero a cero. Ya puedes practicar.`,
+    scope: true, zoom: 16, aim: ['k100', 2], elev: 'table', fire: 3, hl: ['KeyT'],
+  },
+];
+
+export class PrsTutorial extends TutorialEngine {
+  constructor(app) { super(app, STEPS); }
+
+  // Dirección (yaw, pitch) hacia el centro de una placa
+  aimAt(id, i = 0) {
+    const p = this.app.steel.plates.filter(q => q.target.id === id)[i];
+    const pos = p.plate.getWorldPosition(new THREE.Vector3());
+    return { yaw: Math.atan2(-pos.x, -pos.z), pitch: Math.atan2(pos.y - EYE, Math.hypot(pos.x, pos.z)), d: p.d };
+  }
+
+  reset() {
+    const app = this.app, s = app.shooter;
+    s.ads = false; s.adsHold = false;
+    s.zoom = 8; s.drawScope();
+    s.elev = s.wind = 0;
+    s.yaw = s.pitch = 0;
+    s.fatigue = 0; s.breathDemo = false;
+    s.rounds = s.weapon.capacity; s.reloading = null;
+    app.windOverride = null;
+    app.toggleDope(false);
+    s.updateHUD();
+  }
+
+  prepare(step) {
+    const app = this.app, s = app.shooter;
+    s.ads = !!step.scope;
+    s.reloading = null;
+    s.rounds = s.weapon.capacity;
+    s.recoilPitch = s.recoilYaw = 0;
+    s.fatigue = 0;
+    s.breathDemo = !!step.breath;
+    if (step.zoom && s.zoom !== step.zoom) { s.zoom = step.zoom; s.drawScope(); }
+    s.elev = 0; s.wind = 0;
+    if (step.elev === 'table' && !step.dialAt) s.elev = this.tableElev(step);
+    app.windOverride = step.wind || { speed: 0, dir: 0 };
+    app.toggleDope(!!step.dope);
+    s.updateHUD();
+  }
+
+  tableElev(step) { return Math.round(dropMil(this.aimAt(...step.aim).d) * 10) / 10; }
+
+  pose(step, dt) {
+    const s = this.app.shooter;
+    if (step.aim) {
+      const a = this.aimAt(...step.aim);
+      const hold = step.hold === 'table' ? dropMil(a.d) / 1000 : 0;
+      s.yaw = a.yaw; s.pitch = a.pitch + hold;
+    } else { s.yaw = 0; s.pitch = 0; }
+    if (step.zoomTo && this.t > step.zoomTo[0] && s.zoom !== step.zoomTo[1]) { s.zoom = step.zoomTo[1]; s.drawScope(); s.updateHUD(); }
+    // marca la torreta clic a clic, a unos 8 clics por segundo
+    if (step.elev === 'table' && step.dialAt && this.t > step.dialAt) {
+      const goal = this.tableElev(step);
+      this.dialAcc = (this.dialAcc || 0) + dt;
+      while (this.dialAcc > 0.12 && s.elev < goal - 1e-6) { this.dialAcc -= 0.12; s.dial(1, 0); }
+    }
+    if (step.fire && !this.fired && this.t > step.fire && s.adsT > 0.95) { this.fired = true; s.fire(); }
+  }
+}

@@ -1,10 +1,8 @@
-// Tutorial guiado: cada paso explica una parte de la técnica (texto y, si se quiere, voz)
+// Tutorial guiado de la pistola (el motor está en tutorial-engine.js): cada paso explica una parte de la técnica (texto y, si se quiere, voz)
 // y coloca al tirador en la postura correspondiente para verla en la galería.
 import { EYE, HOLD_GAP } from './shooter.js';
 import { BLACK_RADIUS } from './target.js';
-import * as Audio from './audio.js';
-
-const $ = id => document.getElementById(id);
+import { TutorialEngine } from './tutorial-engine.js';
 
 // Cada paso: title, text(app) y la postura de demostración:
 //   ads: arma encarada · aim: 'wall' (pared del fondo, junto a la diana), 'hold' (punto de puntería
@@ -69,74 +67,24 @@ const STEPS = [
   },
 ];
 
-export class Tutorial {
-  constructor(app) {
-    this.app = app;
-    this.active = false;
-    this.i = 0;
-    this.t = 0; // tiempo en el paso actual
-    this.canSpeak = 'speechSynthesis' in window;
-    $('tut-prev').onclick = () => this.go(this.i - 1);
-    $('tut-next').onclick = () => (this.i === STEPS.length - 1 ? this.exit(true) : this.go(this.i + 1));
-    $('tut-exit').onclick = () => this.exit(false);
-    const chk = $('tut-audio');
-    chk.parentElement.classList.toggle('hidden', !this.canSpeak);
-    chk.onchange = () => {
-      app.setVoice(chk.checked);
-      if (chk.checked) this.speak(); else speechSynthesis.cancel();
-    };
-  }
+// Tutorial de la pistola: los pasos de arriba y las posturas de demostración
+export class Tutorial extends TutorialEngine {
+  constructor(app) { super(app, STEPS); }
 
-  // Abre el tutorial: tarjeta limpia, modo demostración (sin desalineación ni cansancio automáticos)
-  start() {
-    const app = this.app;
-    Audio.initAudio();
-    this.active = true;
-    app.paused = true; // la entrada del tirador queda bloqueada: el tutorial mueve el arma
-    $('menu').classList.add('hidden');
-    $('hud').classList.remove('hidden');
-    $('tutorial').classList.remove('hidden');
-    document.body.classList.add('in-tutorial');
-    app.shooter.resetTarget();
-    app.shooter.demo = true;
-    $('tut-audio').checked = !!app.settings.voice;
-    this.go(0);
-  }
-
-  // Cierra el tutorial y deja al tirador como al empezar. practice: pasa a la práctica; si no, al menú
-  exit(practice) {
+  // Deja al tirador como al empezar
+  reset() {
     const app = this.app, s = app.shooter;
-    if (this.canSpeak) speechSynthesis.cancel();
-    this.active = false;
     app.viewing = false;
     s.ads = false;
-    s.demo = false;
     s.fatigue = 0;
     s.yaw = s.pitch = 0;
     s.sightAdj.x = s.sightAdj.y = 0;
     s.mag = s.weapon.capacity;
-    s.resetTarget();
-    $('tutorial').classList.add('hidden');
-    document.body.classList.remove('in-tutorial');
-    document.querySelectorAll('#touch button.hl').forEach(b => b.classList.remove('hl'));
-    app.syncTouch();
-    if (practice) app.play();
-    else { $('hud').classList.add('hidden'); $('menu').classList.remove('hidden'); }
   }
 
-  // Va al paso i: texto, postura de partida, botones iluminados y voz
-  go(i) {
-    if (i < 0 || i >= STEPS.length) return;
-    this.i = i;
-    this.t = 0;
-    this.fired = false;
-    const step = STEPS[i], app = this.app, s = app.shooter;
-    $('tut-step').textContent = `Tutorial · paso ${i + 1} de ${STEPS.length}`;
-    $('tut-title').textContent = step.title;
-    $('tut-text').textContent = step.text(app);
-    $('tut-prev').disabled = i === 0;
-    $('tut-next').textContent = i === STEPS.length - 1 ? 'Practicar' : 'Siguiente →';
-    // postura de partida del paso
+  // Postura de partida del paso
+  prepare(step) {
+    const app = this.app, s = app.shooter;
     app.viewing = !!step.view;
     s.ads = !!step.ads;
     s.reloading = null;
@@ -145,36 +93,11 @@ export class Tutorial {
     s.sightAdj.x = step.adj ? step.adj[0] : 0;
     s.sightAdj.y = step.adj ? step.adj[1] : 0;
     s.updateHUD();
-    app.syncTouch();
-    // ilumina en la botonera los botones de los que habla el paso
-    document.querySelectorAll('#touch button').forEach(b => b.classList.toggle('hl', !!step.hl?.includes(b.dataset.act)));
-    this.speak();
-  }
-
-  // Lee el paso con la síntesis de voz del navegador (si la voz está activada)
-  speak() {
-    if (!this.canSpeak) return;
-    speechSynthesis.cancel();
-    if (!this.app.settings.voice) return;
-    const step = STEPS[this.i];
-    const u = new SpeechSynthesisUtterance(`${step.title}. ${step.text(this.app)}`);
-    u.lang = 'es-ES';
-    const voice = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('es'));
-    if (voice) u.voice = voice;
-    speechSynthesis.speak(u);
-  }
-
-  // Flechas: anterior / siguiente · Esc: salir
-  onKey(e) {
-    if (e.code === 'ArrowRight' || e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); $('tut-next').click(); }
-    else if (e.code === 'ArrowLeft') { e.preventDefault(); this.go(this.i - 1); }
-    else if (e.code === 'Escape') this.exit(false);
   }
 
   // Mantiene la postura del paso en cada fotograma
-  update(dt) {
-    const step = STEPS[this.i], app = this.app, s = app.shooter;
-    this.t += dt;
+  pose(step, dt) {
+    const app = this.app, s = app.shooter;
     const d = app.settings.distance;
     const pitchTo = y => Math.atan((y - EYE) / d);
     if (step.aim === 'wall') {

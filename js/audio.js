@@ -71,3 +71,30 @@ export function reloadSound(stage = 0) {
   noise(t, 0.05, { freq: stage ? 2500 : 1600, type: 'bandpass', q: 3, gain: 0.5 });
   tone(t, stage ? 600 : 300, 0.05, { type: 'triangle', gain: 0.15 });
 }
+
+// ---- Modalidad PRS ----
+
+// Campana del acero. delay: segundos hasta que llega el sonido (tiempo de vuelo + vuelta del sonido)
+// size: diámetro de la placa (m): las grandes suenan más graves
+export function steelRing(delay, size = 0.2) {
+  if (!ctx) return;
+  const t = ctx.currentTime + delay;
+  const f = 900 + 1800 * Math.max(0, 0.4 - size) / 0.4;
+  const far = Math.max(0.35, 1 - delay * 0.6); // más lejos, más flojo
+  noise(t, 0.02, { freq: 6000, type: 'highpass', gain: 0.5 * far });
+  for (const [k, g] of [[1, 0.22], [2.76, 0.1], [5.4, 0.05]]) tone(t, f * k, 0.5 / Math.sqrt(k), { type: 'sine', gain: g * far, attack: 0.001 });
+}
+
+// Clic de las torretas del visor
+export function turretClick() {
+  if (!ctx) return;
+  noise(ctx.currentTime, 0.015, { freq: 4200, type: 'bandpass', q: 6, gain: 0.25 });
+}
+
+// Cerrojo: stage 0 abre y saca la vaina, 1 lo cierra con un cartucho nuevo
+export function boltSound(stage = 0) {
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  noise(t, 0.06, { freq: stage ? 1800 : 2600, type: 'bandpass', q: 2.5, gain: 0.35 });
+  tone(t + 0.02, stage ? 420 : 700, 0.04, { type: 'triangle', gain: 0.08 });
+}

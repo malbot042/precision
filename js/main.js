@@ -6,22 +6,18 @@
 //   - tutorial (tutorial.active): la entrada queda bloqueada y el tutorial mueve el arma.
 // Todas las acciones del tirador pasan por act(código de tecla), que comparten teclado y botonera.
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { buildRange } from './range.js';
 import { createTarget, CARD } from './target.js';
 import { Shooter } from './shooter.js';
 import { Tutorial } from './tutorial.js';
 import * as Audio from './audio.js';
+import { $, load, save, createRenderer, envMapFor, toast, registerSW } from './common.js';
 
-const $ = id => document.getElementById(id);
 const DISTANCES = [1, 5, 10, 15, 20, 25]; // distancias a las que se puede colocar la tarjeta (m)
 const HOLDS = { six: 'pie de negro', center: 'centro' };
 const CENTER_HEIGHT = 1.6;                    // altura del centro de la diana (m)
 const CARD_HEIGHT = CENTER_HEIGHT - CARD.h / 2; // altura del borde inferior de la tarjeta (m)
 const SETTINGS_KEY = 'precision.settings';
-// localStorage con tolerancia a fallos (modo privado, cuota…)
-const load = (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } };
-const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
 
 class App {
   constructor() {
@@ -36,21 +32,13 @@ class App {
     this.cardCenterY = CARD_HEIGHT + CARD.h / 2;
 
     // Render
-    const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(devicePixelRatio, 2));
-    r.outputColorSpace = THREE.SRGBColorSpace;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.05;
-    r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFShadowMap;
-    r.autoClear = false;
-    $('game').appendChild(r.domElement);
+    const r = this.renderer = createRenderer();
 
     const scene = this.scene = new THREE.Scene();
     scene.background = new THREE.Color(0xd8d2c8);
     this.camera = new THREE.PerspectiveCamera(75, 1, 0.03, 1500);
     // mapa de entorno: reflejos realistas en el metal del arma
-    this.envMap = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+    this.envMap = envMapFor(r);
     scene.environment = this.envMap;
     scene.environmentIntensity = 0.12;
     // luz base suave; la galería aporta su iluminación interior
@@ -145,13 +133,7 @@ class App {
 
   // ---------------- HUD ----------------
   // Aviso breve bajo el tablero
-  toast(msg) {
-    const el = $('toast');
-    el.textContent = msg;
-    el.classList.add('on');
-    clearTimeout(this.toastT);
-    this.toastT = setTimeout(() => el.classList.remove('on'), 1400);
-  }
+  toast(msg) { toast(msg); }
   // Tras cada disparo. ring: null (fuera de la tarjeta), 0 (en la cartulina, sin puntuar) o 1-10.
   shotFired(ring) {
     this.last = ring;
@@ -364,4 +346,4 @@ class App {
 window.app = new App(); // expuesto a propósito: sirve para depurar y para las pruebas desde la consola
 
 // Sin conexión: el service worker guarda la aplicación en caché (ver sw.js). Solo existe en HTTPS o localhost.
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* sin service worker se sigue jugando en línea */ });
+registerSW();
