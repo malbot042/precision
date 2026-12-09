@@ -6,7 +6,7 @@ Simulador web de tiro del .22 LR con tres modalidades, en escritorio y en móvil
 
 - **Pistola 25 m** (`index.html`): una galería cerrada, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**.
 - **PRS .22** (`prs.html`): carabina de cerrojo del .22 LR con **visor**, tendido, en mesa o de pie con trípode, en un campo exterior, sobre **acero** de 25 a 200 m con caída de la bala y viento. [Ver más abajo](#modalidad-prs-22).
-- **IPSC .22** (`ipsc.html`): tiro dinámico en la misma galería, con tarjetas IPSC, no-shoots, metales y un blanco móvil, pistola o mini rifle con miras abiertas o punto rojo, temporizador y Hit Factor. [Ver más abajo](#modalidad-ipsc-22).
+- **IPSC** (`ipsc.html`): tiro dinámico en la misma galería, con tarjetas IPSC, no-shoots, metales y un blanco móvil, pistola o mini rifle con miras abiertas o punto rojo, temporizador y Hit Factor. [Ver más abajo](#modalidad-ipsc-22).
 
 Las tres son práctica libre; PRS tiene una cuenta atrás opcional e IPSC un temporizador de tiro.
 
@@ -128,7 +128,7 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 |---|---|---|
 | ![PRS: el puesto de tiro con la carabina sobre el bípode y los blancos al fondo](docs/prs-campo.jpg) | ![PRS: el gong de 100 m sobre la marca de 2,3 mil de la retícula](docs/prs-holdover.jpg) | ![PRS en móvil: visor, botonera, torretas y botón de disparo](docs/prs-movil.jpg) |
 
-## Modalidad IPSC .22
+## Modalidad IPSC
 
 Tiro dinámico con puntuación **IPSC** en la galería de la pistola. Se abre desde el pie del menú de las otras modalidades o directamente en [`ipsc.html`](ipsc.html); su guía con imágenes es [`ipsc-guia.html`](ipsc-guia.html).
 
@@ -136,14 +136,15 @@ Tiro dinámico con puntuación **IPSC** en la galería de la pistola. Se abre de
 
 - **Blancos**, todos a la vista y a la distancia elegida (5, 10, 15, 20 o 25 m):
   - una **tarjeta IPSC**;
-  - una tarjeta con un **no-shoot** que tapa media tarjeta;
-  - una **batería T-NS-T** en vertical;
-  - una **placa** metálica;
-  - un **popper** amarillo;
-  - un **bidón azul** con una **tarjeta móvil** detrás, en péndulo. El popper, al caer, la suelta: asoma, oscila y vuelve a esconderse.
-- **Armas** del .22 LR, con cargador de 10: **pistola** o **mini rifle**, con **miras abiertas** o **punto rojo**. El punto rojo admite un **magnificador** ×3.
+  - una tarjeta con un **no-shoot** delante que tapa su mitad de abajo (diagrama 31 del [manual de blancos de IPSC](https://www.ipsc.org/wp-content/uploads/2019/10/Target-Arrays-2019.pdf));
+  - una **batería T-NS-T** en vertical (diagrama 38);
+  - una **placa** metálica, amarilla;
+  - un **popper**, amarillo;
+  - un **bidón azul** con una **tarjeta móvil** tumbada detrás. El popper, al caer, la suelta: se levanta sobre su base y oscila de lado a lado por encima del bidón, hasta 50° a cada lado, sin pararse hasta poner blancos nuevos.
+- **Armas**: **pistola del 9 mm** (cargador de 15, como en Production) o **mini rifle del .22 LR** (de 25), que se cambian también con **C**, con **miras abiertas** o **punto rojo**. El punto rojo admite un **magnificador** ×3.
   - Con miras abiertas, las miras saltan con cada disparo y vuelven solas: tirar demasiado deprisa abre el tiro.
   - Con punto rojo, el disparo va donde está el punto.
+  - Tras cada disparo la boca del cañón queda desplazada, cada vez hacia un lado distinto (y más en una pareja rápida): hay que volver a llevar las miras a la A.
 - **Puntuación IPSC** con factor menor:
 
   | Impacto | Puntos |
@@ -157,14 +158,17 @@ Tiro dinámico con puntuación **IPSC** en la galería de la pistola. Se abre de
 
   - En cada tarjeta cuentan los dos mejores impactos.
   - El área puntuable es impenetrable.
-  - El móvil, que desaparece, no da Miss.
-- **Temporizador** (X): pitido de salida tras una espera al azar y tiempo de cada disparo en el casillero. Al terminar, el resultado por blanco con A, C, D, Miss y no-shoot, los puntos, el tiempo y el **Hit Factor**.
+  - Los Miss solo se cuentan al terminar: por impacto que le falte a una tarjeta para llegar a dos y por metal en pie (también el móvil necesita dos impactos).
+- **Andar** por toda la galería con WASD; X y T devuelven al puesto. La puntería llega a 90° a cada lado (regla de los 180°).
+- **Temporizador** (X): reparte los seis elementos al azar por la galería (metales a 8 m o más de la marca de salida, tarjetas a 5 m o más); T vuelve al montaje fijo. Pitido de salida tras una espera al azar y tiempo de cada disparo en el casillero. Con el tiempo en marcha no se canta ningún impacto: solo se ven los puntos; el tablero lleva el **Hit Factor** del momento. Al terminar, el resultado por blanco con A, C, D, Miss y no-shoot, los puntos, el tiempo y el **Hit Factor**.
 - **Tutorial** de 8 pasos con demostraciones.
 
 | Tecla / ratón | Móvil | Acción |
 |---|---|---|
 | Clic der. (mantener) / Z | botón de encarar | Encarar |
 | Ratón / flechas | un dedo | Apuntar (encarado o no) |
+| W A S D | — | Andar por la galería |
+| C | botón del arma | Cambiar de arma |
 | Clic izq. / F | botón rojo · toque corto de otro dedo | Disparar |
 | X | botón del cronómetro | Temporizador: blancos nuevos, arrancar / terminar |
 | M | botón de la lupa | Magnificador ×3 (punto rojo) |

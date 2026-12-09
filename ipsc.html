@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>IPSC .22 — tiro dinámico en galería</title>
+  <title>IPSC — tiro dinámico en galería</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -22,7 +22,7 @@
   <div id="dot"></div>
 
   <div id="hud" class="hidden">
-    <!-- Tablero: distancia y arma, disparos, último, puntos y tiempo; cuentas A C D M NS; casillero con zona y tiempo de cada disparo -->
+    <!-- Tablero: distancia y arma, disparos, último, puntos, tiempo y Hit Factor; cuentas A C D M NS; casillero con zona y tiempo de cada disparo -->
     <div id="board">
       <div class="stats">
         <div><small id="b-weap"></small><b id="b-dist"></b></div>
@@ -30,8 +30,9 @@
         <div><small>Último</small><b id="b-last">–</b></div>
         <div class="total"><small>Puntos</small><b id="b-total">0</b></div>
         <div class="crono"><small>Tiempo</small><b id="b-time">–</b></div>
+        <div class="hf"><small>HF</small><b id="b-hf">–</b></div>
       </div>
-      <div id="counts" title="Disparos en A, C y D, sin puntuar (M) y en no-shoot (NS)">
+      <div id="counts" title="Disparos en A, C y D y en no-shoot (NS); Miss (M) al terminar el ejercicio">
         <span class="zA">A <b id="n-A">0</b></span><span class="zC">C <b id="n-C">0</b></span><span class="zD">D <b id="n-D">0</b></span><span class="zM">M <b id="n-M">0</b></span><span class="zNS">NS <b id="n-NS">0</b></span>
       </div>
       <div id="tally" title="Casillero: zona de cada disparo y, con el temporizador, su tiempo"></div>
@@ -42,8 +43,10 @@
       <span><kbd>Clic der.</kbd><kbd>Z</kbd> Encarar</span>
       <span><kbd>Ratón</kbd><kbd>← ↑ ↓ →</kbd> Apuntar</span>
       <span><kbd>X</kbd> Temporizador</span>
+      <span><kbd>C</kbd> Arma</span>
       <span class="dot-only"><kbd>M</kbd> Magnificador</span>
       <span><kbd>R</kbd> Recargar</span>
+      <span><kbd>W A S D</kbd> Andar</span>
       <span><kbd>Rueda</kbd> Distancia</span>
     </div>
     <div id="hitpop"></div>
@@ -66,6 +69,7 @@
         <button data-act="KeyQ" aria-label="Acercar los blancos" title="Acercar los blancos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="3.5"/><circle cx="12" cy="5.5" r="1" fill="currentColor" stroke="none"/><path d="M12 11.5v9M7.5 16.5l4.5 4.5 4.5-4.5"/></svg><kbd>Q</kbd></button>
         <button data-act="KeyE" aria-label="Alejar los blancos" title="Alejar los blancos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="3.5"/><circle cx="12" cy="5.5" r="1" fill="currentColor" stroke="none"/><path d="M12 21.5v-9M7.5 17l4.5-4.5 4.5 4.5"/></svg><kbd>E</kbd></button>
         <span class="tsep"></span>
+        <button data-act="KeyC" aria-label="Cambiar de arma" title="Cambiar de arma: pistola o mini rifle, miras abiertas o punto rojo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h13l2-2h3v4h-3l-1 1H9l-1 3H5l1-3H3z" fill="currentColor" stroke="none"/><path d="M6 17h12M15 14.5l3 2.5-3 2.5"/></svg><kbd>C</kbd></button>
         <button data-act="KeyM" class="tmag dot-only" aria-label="Magnificador del punto rojo" title="Magnificador del punto rojo (×3)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/><circle cx="10.5" cy="10.5" r="1.6" fill="currentColor" stroke="none"/></svg><kbd>M</kbd></button>
         <button data-act="KeyR" aria-label="Recargar" title="Recargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9h7v10.5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/><path d="M8.5 13h7M8.5 16.5h7M12 6.5V2M9.5 4.5L12 2l2.5 2.5"/></svg><kbd>R</kbd></button>
         <button data-act="KeyZ" class="tads" aria-label="Encarar" title="Encarar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3.2" fill="currentColor" stroke="none"/><path d="M3 21V12h5.5v5h7v-5H21v9z" fill="currentColor" stroke="none"/><rect x="10.9" y="9.5" width="2.2" height="7.5" fill="currentColor" stroke="none"/></svg><kbd>Z</kbd></button>
@@ -78,7 +82,7 @@
   <!-- Menú: inicio y pausa (Esc lo abre y lo cierra) -->
   <div id="menu" class="overlay">
     <div class="panel">
-      <h1>IPSC .22 <span>tiro dinámico · galería</span></h1>
+      <h1>IPSC <span>tiro dinámico · galería</span></h1>
       <p class="muted">Tarjetas IPSC, no-shoots, metales y un móvil, con temporizador y Hit Factor. <span class="esc-note"><kbd>Esc</kbd> abre y cierra este menú.</span></p>
       <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
       <h3>Opciones</h3>

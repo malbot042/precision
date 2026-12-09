@@ -8,7 +8,7 @@ Simulador web de tiro del .22 LR con tres modalidades de práctica libre (PRS ti
 
 - **Pistola 25 m** (`index.html`): pistola de precisión en una galería cerrada, contra la **diana olímpica ISSF de 25 m**. Requisitos en «Requisitos funcionales».
 - **PRS .22** (`prs.html`): carabina de cerrojo con visor, tendido, en mesa o de pie con trípode, en un campo exterior, sobre **acero de 25 a 200 m** con caída de la bala y viento. Requisitos en «Modalidad PRS».
-- **IPSC .22** (`ipsc.html`): tiro dinámico en la misma galería que la pistola, con tarjetas IPSC, no-shoots, metales y un blanco móvil, pistola o mini rifle con miras abiertas o punto rojo, temporizador y Hit Factor. Requisitos en «Modalidad IPSC».
+- **IPSC** (`ipsc.html`): tiro dinámico en la misma galería que la pistola, con tarjetas IPSC, no-shoots, metales y un blanco móvil, pistola o mini rifle con miras abiertas o punto rojo, temporizador y Hit Factor. Requisitos en «Modalidad IPSC».
 
 Las tres comparten `js/common.js`, `js/tutorial-engine.js`, `js/audio.js`, `css/style.css`, el manifiesto y el service worker; IPSC usa además la galería (`js/range.js`) y piezas del modelo de la pistola (`js/weapon.js`). Cada página enlaza las otras desde el pie de su menú (`.mode-link`).
 
@@ -121,15 +121,15 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
 
 ## Modalidad IPSC (`ipsc.html`)
 
-Tiro dinámico con puntuación IPSC en la galería de la pistola (`buildRange`, misma luz). El tirador está fijo en el origen, ojos a 1,65 m (`EYE` en `js/ipsc/shooter.js`); la puntería se mueve encarado o no, dentro de ±0,75 rad en horizontal y ±0,4 rad en vertical, y solo se dispara encarado.
+Tiro dinámico con puntuación IPSC en la galería de la pistola (`buildRange`, misma luz). El puesto está en el origen, ojos a 1,65 m (`EYE` en `js/ipsc/shooter.js`). Con **WASD** el tirador anda por toda la galería (`shooter.pos`, 1,6 m/s, la mitad encarado), hacia donde mira, sin pasar a menos de 1 m de la línea de blancos ni atravesar las paredes; X, T y el tutorial lo devuelven al puesto (`toBox`). La puntería se mueve encarado o no, dentro de ±90° en horizontal (regla de los 180°) y ±0,4 rad en vertical, y solo se dispara encarado.
 
 1. **Blancos** (`buildIpscArray` en `js/ipsc/targets.js`), todos a la vez y a la distancia elegida (5, 10, 15, 20 o 25 m; cambiarla pone blancos nuevos). De izquierda a derecha (`X`):
    - **Tarjeta 1** IPSC.
-   - **Tarjeta 2** con un **no-shoot** blanco delante que tapa media tarjeta.
-   - **Batería** vertical T-NS-T: tarjeta abajo, no-shoot en medio y tarjeta arriba, solapados.
-   - **Placa** metálica blanca de 20 cm de diámetro sobre poste.
+   - **Tarjeta 2** con un **no-shoot** blanco delante que tapa su mitad de abajo: diagrama 31 del *IPSC Target Array Handbook* (2019, https://www.ipsc.org/wp-content/uploads/2019/10/Target-Arrays-2019.pdf).
+   - **Batería** vertical T-NS-T, diagrama 38: tarjeta arriba (detrás), no-shoot delante de ella y tarjeta abajo delante del no-shoot; cada cartón tapa unos 0,24 m del siguiente.
+   - **Placa** metálica amarilla de 20 cm de diámetro sobre poste.
    - **Popper** amarillo.
-   - **Bidón azul** y, detrás, un pórtico del que cuelga la **tarjeta móvil** en péndulo (`MOVER`). El popper, al caer, la suelta: oscila con amortiguamiento (`amp·e^(−damp·t)·sin ωt`, ω = √(g/L)) y vuelve a esconderse en unos 14 s. El pórtico se coloca en x según la distancia (`X.drum·d/(d − DRUM.front)`) para que en reposo el bidón lo tape desde el puesto.
+   - **Bidón azul** y, detrás, la **tarjeta móvil** (`MOVER`) sobre un mástil con el eje a ras de suelo. En reposo está tumbada hacia atrás en el suelo y el bidón (0,88 m, 0,55 m más cerca) la tapa. El popper, al caer, la suelta: se levanta en 0,6 s, con la tarjeta entera **por encima del bidón** (borde inferior a 0,95 m), oscila de lado a lado **sin parar**, entre +50° y −50° (`amp·sin ωt`, ω = 1,8 rad/s), hasta que se reinician los blancos (T, X, distancia o tutorial). Su base se coloca en x según la distancia (`X.drum·d/(d − DRUM.front)`) y el conjunto gira para mirar al puesto, de modo que se tumba a lo largo de la línea de mira y queda oculto a cualquier distancia.
    Tarjetas con la geometría de la tienda (45 × 57 cm, zonas A, C y D, borde troquelado de 5 mm); los metales caen girando hacia atrás.
 2. **Puntuación** (factor menor):
 
@@ -144,27 +144,29 @@ Tiro dinámico con puntuación IPSC en la galería de la pistola (`buildRange`, 
 
    - **Zonas**: el agujero (radio 2,8 mm) que toca una línea vale la zona mejor.
    - **Área impenetrable**: la bala se queda en el primer cartón que toca, salvo que rompa el borde troquelado o caiga entera en él. El bidón, las estacas, los postes y las bases son duros: paran la bala sin puntuar.
-   - **Dos impactos por tarjeta**: cuentan los dos mejores y cada uno que falte es un Miss.
-   - **Metales**: un metal en pie es un Miss.
+   - **Miss, solo al terminar** el ejercicio: uno por cada impacto que le falte a una tarjeta para llegar a dos (cuentan los dos mejores) y uno por cada metal en pie. Un disparo que no toca nada que puntúe no es un Miss por sí mismo (código `O`: «Mike» en el aviso de pantalla y «·» en el casillero).
    - **No-shoot**: como mucho dos impactos penalizados por no-shoot.
-   - **Móvil**: es un blanco que desaparece, así que nunca da Miss.
+   - **Móvil**: como no desaparece (una vez suelto se ve hasta el final), es una tarjeta más: dos impactos o Miss. `scoreArray` admite blancos que desaparecen (`disappearing`, sin Miss), pero ahora ninguno lo es.
    - **Puntos**: nunca menos de cero (`scoreArray`).
-3. **Armas** (`WEAPONS` en `js/ipsc/weapons.js`), las dos del .22 LR con cargador de 10. En pantalla, solo el nombre, el calibre y las miras.
-   - **Pistola**: corredera de 21 cm, intervalo mínimo 0,1 s, recarga 2 s.
-   - **Mini rifle**: intervalo mínimo 0,09 s, recarga 2,3 s, menos retroceso.
+3. **Armas** (`WEAPONS` en `js/ipsc/weapons.js`), pistola del **9 mm** y mini rifle del **.22 LR**, los dos de factor menor. En pantalla, solo el nombre, el calibre y las miras. **C** pasa de uno a otro: pistola con miras abiertas, con punto rojo, mini rifle con miras abiertas, con punto rojo (`cycleLoadout`).
+   - **Pistola**: 9 mm, cargador de 15 (división Production / Production Optics), corredera de 21 cm, intervalo mínimo 0,12 s, recarga 2 s, más retroceso que el rifle y agujero de 9 mm.
+   - **Mini rifle**: cargador de 25 (el máximo para mini rifle), intervalo mínimo 0,09 s, recarga 2,3 s, menos retroceso.
    - **Miras**:
      - *Miras abiertas*: alza en U y guion en la pistola; diópter y poste con orejas en el rifle.
      - *Punto rojo*: ventana abierta en la pistola; tubo en el rifle.
    - **Magnificador** ×3: con punto rojo, con `M`. Multiplica el zoom, oculta el arma y pone una viñeta (`#magnifier`).
-4. **Miras abiertas**: al encarar (`upMis`) y tras cada disparo (`kickMis`) las miras se desalinean y vuelven solas con `exp(−dt/settle)` (0,22 s pistola, 0,14 s rifle). El disparo se desvía `sightAdj · 4,5` (`LEVER`), así que tirar deprisa abre el tiro. Medido a 25 m con pistola, el segundo disparo de una pareja se abre unos 8 cm a 0,09 s y 0,8 cm a 0,6 s. Con **punto rojo** el disparo va al centro de la pantalla (`#dot`). En los dos casos hay dispersión y un vaivén suave (sin cansancio).
+4. **Miras abiertas**: al encarar (`upMis`) y tras cada disparo (`kickMis`) las miras se desalinean y vuelven solas con `exp(−dt/settle)` (0,26 s pistola, 0,14 s rifle). El disparo se desvía `sightAdj · 4,5` (`LEVER`), así que tirar deprisa abre el tiro. Medido a 25 m con pistola, el segundo disparo de una pareja se abre unos 11 cm a 0,09 s y 1,5 cm a 0,6 s (solo por las miras; aparte va el desplazamiento del cañón). Con **punto rojo** el disparo va al centro de la pantalla (`#dot`). En los dos casos hay dispersión y un vaivén suave (sin cansancio).
+   **Desplazamiento del cañón** (todas las armas, `drift`): tras cada disparo, además del salto que se recupera, la puntería queda desplazada en una dirección al azar a más de 90° de la anterior: 7–10 mrad con la pistola y 4–6 con el mini rifle, ×1,5 si el disparo sigue a menos de 0,6 s del anterior y ×1,2 a menos de 1,2 s (a 10 m, de 7 a 15 cm: sale de la A). Obliga a volver a llevar las miras a la A en cada disparo. No actúa en las demostraciones del tutorial (`demo`).
 5. **Tablero**:
-   - Arriba: arma y distancia, disparos, último, puntos y tiempo. Los puntos se cuentan en vivo, sin los Miss.
-   - Debajo, la fila `#counts`: A, C, D, M (disparos que no tocan nada que puntúe) y NS.
+   - Arriba: arma y distancia, disparos, último, puntos, tiempo y **HF** (puntos / tiempo, con 4 decimales; en marcha, con los puntos del momento). Los puntos se cuentan en vivo, sin los Miss.
+   - Debajo, la fila `#counts`: A, C, D, M y NS. M se llena al terminar la serie, con los Miss del resultado.
    - El casillero: filas de 10, con la zona y, con el temporizador, el tiempo de cada disparo (*split*).
    - **T** pone blancos nuevos, deja el casillero a cero y para el temporizador.
 6. **Temporizador** (X):
+   - **Montaje al azar** (`randomize` en `js/ipsc/targets.js`): cada elemento es un grupo (`units`: t1, t2, bat, plate, popper, drum) que se coloca entero. Al arrancar, los seis se reparten por la galería (|x| ≤ 6,8 m, z de −3 a −27 m, hasta ±54° del frente), cada uno mirando a la marca de salida: metales a 8 m o más de ella, tarjetas (y el bidón) a 5 m o más, separados al menos 2,2 m (3 m del bidón, por el móvil) y 5° vistos desde la salida para no taparse. La base del móvil va 0,55 m detrás del bidón en la línea de mira (`putDrum`), así que sigue oculto en reposo. El tablero pone «Al azar» en vez de la distancia; el montaje se queda al terminar y T, la distancia o el tutorial vuelven al fijo (`place`). Andando, no se pasa a menos de 1 m del elemento más cercano (`layout.front`).
    - **Salida**: pone blancos nuevos y, tras una espera al azar de 1,5–3,5 s, da el pitido.
-   - **Final**: termina con X, o solo 2 s después de completar los blancos con el móvil ya quieto. El tiempo es el del último disparo. No corre con el menú abierto.
+   - **Sin cantar impactos** (`blind()`): en espera y en marcha no se dice dónde da cada disparo: el aviso solo da el tiempo, «Último» y el casillero muestran «?» (con el tiempo de cada disparo) y las cuentas A/C/D/NS «–». Sí se ven los puntos y el HF del tablero. Al terminar se muestra todo.
+   - **Final**: termina con X, o solo 2 s después de completar los blancos (dos impactos en cada tarjeta, también el móvil, y metales abatidos). El tiempo es el del último disparo. No corre con el menú abierto.
    - **Resultado** (`#result`): cada blanco con sus impactos y puntos, los totales A/C/D/M/NS, los puntos, el tiempo y el **Hit Factor** (puntos / tiempo, con 4 decimales). En escritorio va bajo el tablero, a la derecha; en móvil vertical, encima del botón de disparo; en apaisado, bajo el tablero.
 7. **Menú**: «1. Practicar» y «2. Ver el tutorial»; opciones de arma, miras, distancia y voz; aviso con enlace a `ipsc-guia.html`; enlaces a las otras modalidades. Las opciones se guardan en `localStorage` (`ipsc.settings`: `{ weapon, sight, distance, voice }`).
 8. **Tutorial** (`js/ipsc/steps.js`): 8 pasos con demostraciones que disparan solas:
@@ -174,7 +176,7 @@ Tiro dinámico con puntuación IPSC en la galería de la pistola (`buildRange`, 
    4. velocidad y precisión (pareja rápida y pausada, con dispersión real)
    5. no-shoot
    6. batería
-   7. metales y móvil (sigue al móvil y le dispara cuando asoma)
+   7. metales y móvil (sigue al móvil y le dispara cerca de los extremos de la oscilación)
    8. temporizador y Hit Factor
 
    Las demostraciones esperan 0,35 s a que la puntería se asiente antes de disparar.
@@ -184,13 +186,15 @@ Tiro dinámico con puntuación IPSC en la galería de la pistola (`buildRange`, 
 |---|---|---|---|
 | Menú | `Escape` | Esc | botón |
 | Blancos nuevos, casillero a cero | `KeyT` | T | botón |
-| Temporizador: arrancar / terminar | `KeyX` | X | botón |
+| Temporizador: blancos al azar y arrancar / terminar | `KeyX` | X | botón |
 | Acercar / alejar los blancos | `KeyQ` / `KeyE` | Q / E, rueda | botones |
+| Cambiar de arma | `KeyC` | C | botón |
 | Magnificador (punto rojo) | `KeyM` | M | botón |
 | Recargar | `KeyR` | R | botón |
 | Encarar | `KeyZ` | Z, o mantener clic derecho | botón |
 | Disparar (encarado) | `KeyF` | F, o clic izquierdo | botón rojo, o toque corto de un 2.º dedo |
 | Apuntar | — | ratón o flechas | 1.er dedo |
+| Andar por la galería | — | W A S D | — |
 
 ## Estructura
 

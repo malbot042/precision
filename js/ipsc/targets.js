@@ -2,11 +2,14 @@
 //
 // Todos van en un grupo (`array`) que se coloca a la distancia elegida (z = −d); en él, de izquierda a derecha:
 //   t1      tarjeta IPSC
-//   t2/ns2  tarjeta IPSC con un no-shoot delante que tapa más o menos su mitad derecha
-//   b1/bns/b2  batería T-NS-T en vertical: tarjeta abajo, no-shoot en medio (delante) y tarjeta arriba, solapadas
-//   plate   placa metálica redonda de 20 cm
+//   t2/ns2  diagrama 31 del IPSC Target Array Handbook (2019): tarjeta arriba y no-shoot delante que tapa su mitad
+//           de abajo; de la tarjeta queda libre la parte alta
+//   b2/bns/b1  diagrama 38: tarjeta arriba, no-shoot delante de ella y tarjeta abajo delante del no-shoot, solapados;
+//           de la de arriba solo asoma la parte alta
+//   plate   placa metálica redonda de 20 cm, amarilla
 //   popper  popper IPSC, amarillo: al caer suelta el móvil
-//   mover   tarjeta móvil colgada como un péndulo detrás de un bidón azul que la tapa en reposo
+//   mover   tarjeta móvil sobre un mástil que bascula desde su base, detrás de un bidón azul: en reposo está tumbada
+//           hacia atrás en el suelo, oculta por el bidón; el popper la levanta y oscila por encima del bidón
 //
 // Tarjeta IPSC oficial (Reglamento IPSC, apéndice B2): octógono de 45 × 57 cm, zona A de 15 × 32,5 cm, zona C de
 // 30 × 45 cm, el resto D, y un borde de 0,5 cm sin puntuación. Geometría y regla de impacto tomadas de gun-shop.
@@ -25,7 +28,7 @@ const ZONE_A = [
 export const CARD = { w: 0.45, h: 0.57 };
 const EDGE = 0.005; // borde no puntuable
 
-// Puntuación IPSC con factor menor (el del .22): A 5, C 3, D 1; metal abatido 5; Miss y no-shoot −10
+// Puntuación IPSC con factor menor (9 mm en Production; .22 en mini rifle): A 5, C 3, D 1; metal abatido 5; Miss y no-shoot −10
 export const POINTS = { A: 5, C: 3, D: 1, S: 5, M: -10, NS: -10 };
 
 function pointInPoly(x, y, poly) {
@@ -117,7 +120,6 @@ function paperGeometry() {
 
 const woodMat = new THREE.MeshStandardMaterial({ color: 0x8a6a42, roughness: 0.9 });
 const yellowPaint = new THREE.MeshStandardMaterial({ color: 0xf2c21b, roughness: 0.55, metalness: 0.15 });
-const whitePaint = new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: 0.6, metalness: 0.1 });
 const steelDark = new THREE.MeshStandardMaterial({ color: 0x4a4f54, roughness: 0.5, metalness: 0.6 });
 const drumMat = new THREE.MeshStandardMaterial({ color: 0x1f5fb8, roughness: 0.45, metalness: 0.2 });
 const holeMats = {};
@@ -166,34 +168,54 @@ function addStakes(group, shootables, x, top, z = -0.02) {
   group.add(base);
 }
 
-// Posición de cada blanco en el grupo (m)
+// Montaje fijo: x de cada elemento (m), todos en la línea z = −distancia
 const X = { t1: -3.2, t2: -1.9, bat: -0.6, plate: 0.5, popper: 1.4, drum: 3.0 };
+// Montaje al azar (al arrancar el temporizador): distancia mínima a la marca de salida (el origen) de cada elemento
+// (metales 8 m, tarjetas 5 m; el bidón lleva el móvil detrás), separación mínima entre ellos (m) y zona de la galería
+const RANDOM = {
+  min: { t1: 5, t2: 5, bat: 5, plate: 8, popper: 8, drum: 5 },
+  gap: 2.2, gapDrum: 3, // el móvil oscila ±1,1 m a los lados del bidón
+  xMax: 6.8, zMin: -27, zMax: -3, maxAngle: 0.95, minSep: 0.09, // ángulo máximo desde el frente y mínimo entre dos (rad)
+};
 const DRUM = { r: 0.29, h: 0.88, front: 0.55 }; // el bidón va 0,55 m por delante de la línea de blancos
-const MOVER = { pivotY: 1.98, cardY: 0.1, amp: 0.55, damp: 0.22, life: 14 }; // péndulo: altura del eje y del borde inferior de la tarjeta, amplitud (rad), amortiguación (1/s) y duración (s)
+// Móvil: eje a ras de suelo, mástil y tarjeta encima. Altura del eje y del borde inferior de la tarjeta (de pie,
+// todo por encima del bidón, que desde el puesto llega a lo sumo a 0,87 m en el plano de la tarjeta), amplitud de la
+// oscilación (rad: ±50°), pulsación (rad/s) y tiempo para levantarse (s). Tumbada en el suelo detrás del bidón, el
+// bidón la tapa desde el puesto a cualquier distancia; una vez suelta oscila sin parar hasta que se reinician los blancos.
+const MOVER = { pivotY: 0.04, cardY: 0.95, amp: 50 * Math.PI / 180, w: 1.8, rise: 0.6 };
 
 // Construye todos los blancos. Devuelve { group, shootables, targets, update(dt), reset(), place(d), releaseMover() }.
 export function buildIpscArray(scene) {
   const group = new THREE.Group();
   const shootables = [];
   const targets = [];
-  const paper = (...a) => { const s = makePaper(group, shootables, ...a); targets.push(s); return s; };
+  // Cada elemento es un grupo (unit) que se coloca y orienta entero; sus piezas van en x = 0
+  const units = {};
+  const unit = key => { const u = new THREE.Group(); group.add(u); return (units[key] = u); };
+  let cur = null;
+  const paper = (...a) => { const s = makePaper(cur, shootables, ...a); targets.push(s); return s; };
 
   // 1. Tarjeta IPSC
-  paper('t1', 'Tarjeta 1', 'paper', X.t1, 0.95, 0);
-  addStakes(group, shootables, X.t1, 1.1);
-  // 2. Tarjeta con no-shoot delante, que tapa más o menos su mitad derecha
-  paper('t2', 'Tarjeta 2', 'paper', X.t2, 0.95, 0);
-  paper('ns2', 'No-shoot 2', 'noshoot', X.t2 + 0.21, 0.98, 0.02);
-  addStakes(group, shootables, X.t2, 1.1);
-  addStakes(group, shootables, X.t2 + 0.21, 1.1, -0.03);
-  // 3. Batería T-NS-T en vertical
-  paper('b1', 'Batería abajo', 'paper', X.bat, 0.3, 0);
-  paper('bns', 'No-shoot batería', 'noshoot', X.bat, 0.75, 0.02);
-  paper('b2', 'Batería arriba', 'paper', X.bat, 1.2, 0);
-  addStakes(group, shootables, X.bat, 1.45);
+  cur = unit('t1');
+  paper('t1', 'Tarjeta 1', 'paper', 0, 0.95, 0);
+  addStakes(cur, shootables, 0, 1.1);
+  // 2. Diagrama 31: tarjeta arriba y no-shoot delante, que tapa su mitad de abajo (medidas tomadas del dibujo:
+  //    el no-shoot empieza 0,25 m por debajo del borde alto de la tarjeta)
+  cur = unit('t2');
+  paper('t2', 'Tarjeta 2', 'paper', 0, 1.05, 0);
+  paper('ns2', 'No-shoot 2', 'noshoot', 0, 1.05 + CARD.h - 0.25 - CARD.h, 0.02);
+  addStakes(cur, shootables, 0, 1.4);
+  // 3. Diagrama 38: tarjeta arriba (detrás), no-shoot en medio y tarjeta abajo (delante); cada cartón tapa unos
+  //    0,24 m del siguiente
+  cur = unit('bat');
+  paper('b1', 'Batería abajo', 'paper', 0, 0.6, 0.04);
+  paper('bns', 'No-shoot batería', 'noshoot', 0, 0.835, 0.02);
+  paper('b2', 'Batería arriba', 'paper', 0, 1.075, 0);
+  addStakes(cur, shootables, 0, 1.45);
 
-  // 4. Placa redonda de 20 cm sobre un poste; cae hacia atrás
-  const steel = (id, name, x, build) => {
+  // 4. Placa redonda de 20 cm sobre un poste, amarilla; cae hacia atrás
+  const steel = (id, name, build) => {
+    cur = unit(id);
     const pivot = new THREE.Group();
     const state = { id, name, kind: 'steel', pivot, hits: [], holes: [], down: false, anim: null };
     const face = build(pivot, state);
@@ -201,17 +223,16 @@ export function buildIpscArray(scene) {
     face.userData.hit = { kind: 'steel', state };
     state.face = face;
     shootables.push(face);
-    pivot.position.x = x;
-    group.add(pivot);
+    cur.add(pivot);
     targets.push(state);
     return state;
   };
-  steel('plate', 'Placa', X.plate, (pivot, st) => {
+  steel('plate', 'Placa', (pivot, st) => {
     const post = hard(new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.05, 0.04), steelDark), shootables);
-    post.position.set(X.plate, 0.525, -0.05);
-    group.add(post);
+    post.position.set(0, 0.525, -0.05);
+    cur.add(post);
     pivot.position.y = 1.05;
-    const face = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 32), whitePaint);
+    const face = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 32), yellowPaint);
     face.rotation.x = Math.PI / 2;
     face.position.y = 0.1;
     st.frontZ = 0.006;
@@ -219,10 +240,10 @@ export function buildIpscArray(scene) {
     return face;
   });
   // 5. Popper IPSC (85 cm) sobre una base alta de 35 cm, amarillo
-  steel('popper', 'Popper', X.popper, (pivot, st) => {
+  steel('popper', 'Popper', (pivot, st) => {
     const base = hard(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.35, 0.35), steelDark), shootables);
-    base.position.set(X.popper, 0.175, -0.05);
-    group.add(base);
+    base.position.set(0, 0.175, -0.05);
+    cur.add(base);
     pivot.position.y = 0.35;
     const shape = new THREE.Shape();
     shape.moveTo(-0.075, 0); shape.lineTo(0.075, 0); shape.lineTo(0.05, 0.52);
@@ -236,47 +257,98 @@ export function buildIpscArray(scene) {
     return face;
   });
 
-  // 6. Bidón azul y, detrás, la tarjeta móvil colgada de un pórtico
+  // 6. Bidón azul y, detrás, la tarjeta móvil que bascula sobre su base
+  cur = unit('drum');
   const drum = hard(new THREE.Mesh(new THREE.CylinderGeometry(DRUM.r, DRUM.r, DRUM.h, 32), drumMat), shootables);
-  drum.position.set(X.drum, DRUM.h / 2, DRUM.front);
-  group.add(drum);
+  drum.position.set(0, DRUM.h / 2, 0);
+  cur.add(drum);
   for (const y of [0.22, 0.66]) { // aros del bidón
     const ring = new THREE.Mesh(new THREE.TorusGeometry(DRUM.r + 0.004, 0.012, 8, 32), drumMat);
     ring.rotation.x = Math.PI / 2;
-    ring.position.set(X.drum, y, DRUM.front);
-    group.add(ring);
+    ring.position.set(0, y, 0);
+    cur.add(ring);
   }
-  const gantry = new THREE.Group(); // pórtico: dos postes y travesaño; se mueve con el péndulo (ver place)
-  group.add(gantry);
-  for (const s of [-1, 1]) {
-    const p = hard(new THREE.Mesh(new THREE.BoxGeometry(0.05, MOVER.pivotY + 0.05, 0.05), steelDark), shootables);
-    p.position.set(s * 1.05, (MOVER.pivotY + 0.05) / 2, -0.12);
-    gantry.add(p);
+  const swRoot = new THREE.Group(); // base del móvil: detrás del bidón en la línea de mira (ver putDrum)
+  group.add(swRoot);
+  const foot = hard(new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.03, 0.3), steelDark), shootables);
+  foot.position.set(0, 0.015, -0.06);
+  swRoot.add(foot);
+  for (const s of [-1, 1]) { // horquilla del eje
+    const ear = hard(new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.07, 0.06), steelDark), shootables);
+    ear.position.set(s * 0.04, 0.05, -0.03);
+    swRoot.add(ear);
   }
-  const bar = hard(new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.05, 0.05), steelDark), shootables);
-  bar.position.set(0, MOVER.pivotY + 0.025, -0.12);
-  gantry.add(bar);
-  const swing = new THREE.Group(); // eje del péndulo
-  swing.position.y = MOVER.pivotY;
-  gantry.add(swing);
-  const armLen = MOVER.pivotY - (MOVER.cardY + CARD.h);
-  const arm = hard(new THREE.Mesh(new THREE.BoxGeometry(0.02, armLen, 0.02), steelDark), shootables);
-  arm.position.set(0, -armLen / 2, -0.02);
-  swing.add(arm);
-  const mover = makePaper(swing, shootables, 'mover', 'Móvil', 'paper', 0, MOVER.cardY - MOVER.pivotY, 0, { disappearing: true });
+  const face = new THREE.Group(); // eje del móvil (el conjunto mira a la marca de salida: se tumba en la línea de mira)
+  face.position.y = MOVER.pivotY;
+  swRoot.add(face);
+  const swing = new THREE.Group(); // eje de basculación a los lados (z)
+  face.add(swing);
+  const fold = new THREE.Group(); // tumbado hacia atrás (x): −π/2 en reposo, 0 de pie
+  fold.rotation.x = -Math.PI / 2;
+  swing.add(fold);
+  const armLen = MOVER.cardY + 0.15 - MOVER.pivotY; // el mástil sube hasta medio palmo dentro de la tarjeta, por detrás
+  const arm = hard(new THREE.Mesh(new THREE.BoxGeometry(0.025, armLen, 0.02), steelDark), shootables);
+  arm.position.set(0, armLen / 2, -0.03);
+  fold.add(arm);
+  const mover = makePaper(fold, shootables, 'mover', 'Móvil', 'paper', 0, MOVER.cardY - MOVER.pivotY, 0);
   targets.push(mover);
-  const mv = { t: 0, active: false };
+  const mv = { t: 0, active: false, up: false };
 
   scene.add(group);
 
-  // Coloca el grupo a d metros. El móvil se desplaza un poco hacia fuera para que, visto desde el puesto, quede
-  // entero detrás del bidón a cualquier distancia (el bidón está más cerca: la perspectiva lo separa).
+  const layout = { random: false, front: 0 }; // front: z del elemento más cercano (para no pasar de él andando)
+  const facing = (x, z) => Math.atan2(-x, -z); // giro para mirar a la marca de salida (el origen)
+  // El bidón en (x, z) y la base del móvil 0,55 m más allá en la línea de mira desde la marca de salida, mirando a
+  // ella: así se tumba a lo largo de la línea de mira y el bidón lo tapa entero.
+  function putDrum(x, z) {
+    units.drum.position.set(x, 0, z);
+    const r = Math.hypot(x, z);
+    swRoot.position.set(x + x / r * DRUM.front, 0, z + z / r * DRUM.front);
+    swRoot.rotation.y = facing(swRoot.position.x, swRoot.position.z);
+  }
+  // Montaje fijo: todos en línea a d metros, de frente
   function place(d) {
-    group.position.z = -d;
-    gantry.position.x = X.drum * d / (d - DRUM.front);
+    for (const k of ['t1', 't2', 'bat', 'plate', 'popper']) { units[k].position.set(X[k], 0, -d); units[k].rotation.y = 0; }
+    putDrum(X.drum, -d + DRUM.front);
+    Object.assign(layout, { random: false, front: -d });
     group.updateMatrixWorld(true);
   }
-  // El popper, al caer, suelta el péndulo: sale de detrás del bidón, oscila y vuelve a quedar oculto
+  // Montaje al azar por la galería, cada elemento mirando a la marca de salida: metales a 8 m o más, tarjetas a 5 m o
+  // más, todos por delante (hasta ±54° del frente), separados entre sí y sin taparse unos a otros desde la salida.
+  function randomize() {
+    const keys = ['drum', 'plate', 'popper', 't1', 't2', 'bat']; // primero los que más sitio piden
+    for (let attempt = 0; attempt < 200; attempt++) {
+      const pos = {};
+      let ok = true;
+      for (const k of keys) {
+        let found = null;
+        for (let i = 0; i < 300 && !found; i++) {
+          const x = (Math.random() * 2 - 1) * RANDOM.xMax;
+          const z = RANDOM.zMin + Math.random() * (RANDOM.zMax - RANDOM.zMin);
+          const r = Math.hypot(x, z), ang = Math.atan2(x, -z);
+          if (r < RANDOM.min[k] || Math.abs(ang) > RANDOM.maxAngle) continue;
+          const clash = Object.entries(pos).some(([k2, p]) => {
+            const gap = k === 'drum' || k2 === 'drum' ? RANDOM.gapDrum : RANDOM.gap;
+            return Math.hypot(p.x - x, p.z - z) < gap || Math.abs(p.ang - ang) < RANDOM.minSep;
+          });
+          if (!clash) found = { x, z, ang };
+        }
+        if (!found) { ok = false; break; }
+        pos[k] = found;
+      }
+      if (!ok) continue;
+      for (const k of keys) {
+        const { x, z } = pos[k];
+        if (k === 'drum') putDrum(x, z);
+        else { units[k].position.set(x, 0, z); units[k].rotation.y = facing(x, z); }
+      }
+      Object.assign(layout, { random: true, front: Math.max(...keys.map(k => pos[k].z)) });
+      group.updateMatrixWorld(true);
+      return true;
+    }
+    return false;
+  }
+  // El popper, al caer, suelta el móvil: se levanta y oscila de lado a lado por encima del bidón, entre +50° y −50°
   function releaseMover() { if (!mv.active && mv.t === 0) mv.active = true; }
 
   function update(dt) {
@@ -289,9 +361,11 @@ export function buildIpscArray(scene) {
     }
     if (mv.active) {
       mv.t += dt;
-      const w = Math.sqrt(9.81 / (MOVER.pivotY - MOVER.cardY - CARD.h / 2));
-      swing.rotation.z = MOVER.amp * Math.exp(-MOVER.damp * mv.t) * Math.sin(w * mv.t);
-      if (mv.t > MOVER.life) { mv.active = false; swing.rotation.z = 0; }
+      const t = mv.t, ease = k => k * k * (3 - 2 * k);
+      const up = t < MOVER.rise ? ease(t / MOVER.rise) : 1;
+      fold.rotation.x = -Math.PI / 2 * (1 - up);
+      swing.rotation.z = MOVER.amp * Math.sin(MOVER.w * t); // sin amortiguar: no se para hasta reiniciar
+      mv.up = up > 0.99;
     }
   }
 
@@ -303,10 +377,10 @@ export function buildIpscArray(scene) {
       s.holes.length = 0;
       if (s.kind === 'steel') { s.down = false; s.anim = null; s.pivot.rotation.x = 0; }
     }
-    mv.t = 0; mv.active = false; swing.rotation.z = 0;
+    mv.t = 0; mv.active = false; mv.up = false; swing.rotation.z = 0; fold.rotation.x = -Math.PI / 2;
   }
 
-  return { group, shootables, targets, mover, moverState: mv, place, releaseMover, update, reset };
+  return { group, shootables, targets, units, layout, mover, moverState: mv, moverSwing: swing, place, randomize, releaseMover, update, reset };
 }
 
 // Impacto en cartón (punto de mundo): agujero por las dos caras y zona. Devuelve { zone, pass } (ver scorePaperHit).

@@ -1,19 +1,22 @@
-// Armas de la modalidad IPSC: pistola y mini rifle del .22 LR, con miras abiertas o con punto rojo.
+// Armas de la modalidad IPSC: pistola del 9 mm y mini rifle del .22 LR, con miras abiertas o con punto rojo.
 //
 // Datos de cada arma (unidades: s, rad, mrad, m):
 //   capacity · minInterval (cadencia) · reload · recoil (salto de cañón) · recover (recuperación del salto)
 //   spread: dispersión propia (mrad) · sway: vaivén del pulso (mrad) · zoom: acercamiento al encarar
 //   settle: segundos que tardan las miras abiertas en volver a alinearse solas tras el disparo (constante de tiempo)
 //   kickMis: desalineación de las miras abiertas tras cada disparo (mrad, mín. y máx.) · upMis: al encarar
+//   drift: desplazamiento de la boca del cañón que queda tras cada disparo, en una dirección distinta cada vez
+//     (mrad, mín. y máx.; ×1,5 si sigue a menos de 0,6 s del anterior, ×1,2 a menos de 1,2 s)
+//   capacity 15 en la pistola: cargador de la división Production / Production Optics
 //   holeR: radio del agujero (m)
 import * as THREE from 'three';
 import { PISTOL, buildPistol, mat, rbox, box, cylZ, add, addHand } from '../weapon.js';
 
 export const WEAPONS = {
-  pistol: { name: 'Pistola', caliber: '.22 LR', capacity: 10, minInterval: 0.1, reload: 2.0, recoil: 0.011, recover: 1.0,
-    spread: 0.9, sway: 0.45, zoom: 1.7, settle: 0.22, kickMis: [0.8, 1.4], upMis: [0.4, 0.8], holeR: 0.0028, loud: 0.4 },
-  rifle: { name: 'Mini rifle', caliber: '.22 LR', capacity: 10, minInterval: 0.09, reload: 2.3, recoil: 0.0045, recover: 1.4,
-    spread: 0.6, sway: 0.25, zoom: 1.8, settle: 0.14, kickMis: [0.25, 0.5], upMis: [0.25, 0.5], holeR: 0.0028, loud: 0.45 },
+  pistol: { name: 'Pistola', caliber: '9 mm', capacity: 15, minInterval: 0.12, reload: 2.0, recoil: 0.02, recover: 0.9,
+    spread: 0.9, sway: 0.45, zoom: 1.7, settle: 0.26, kickMis: [1.0, 1.7], upMis: [0.4, 0.8], drift: [7, 10], holeR: 0.0045, loud: 0.9 },
+  rifle: { name: 'Mini rifle', caliber: '.22 LR', capacity: 25, minInterval: 0.09, reload: 2.3, recoil: 0.0045, recover: 1.4,
+    spread: 0.6, sway: 0.25, zoom: 1.8, settle: 0.14, kickMis: [0.25, 0.5], upMis: [0.25, 0.5], drift: [4, 6], holeR: 0.0028, loud: 0.45 },
 };
 export const SIGHTS = { iron: 'Miras abiertas', dot: 'Punto rojo' };
 export const MAGNIFIER = 3; // aumentos del magnificador del punto rojo

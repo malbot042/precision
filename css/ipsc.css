@@ -4,7 +4,9 @@
    #touch.timer  temporizador en espera o en marcha · #touch.mag  magnificador puesto (su botón en amarillo)
    Colores: .zA A · .zC C · .zD D · .zM Miss · .zNS no-shoot · .zS metal abatido · .zH metal ya caído */
 
-#board .stats { grid-template-columns: auto repeat(4, 1fr); }
+#board .stats { grid-template-columns: auto repeat(4, 1fr) auto; }
+#board .stats .hf b { color: #c9b8ff; font-variant-numeric: tabular-nums; }
+#board .stats .hf.end b { color: #fff; }
 #board .stats .crono b { color: #9fd3ff; text-shadow: 0 0 10px rgba(120,190,255,0.4); font-variant-numeric: tabular-nums; }
 #board .stats .crono.run b { color: var(--accent); text-shadow: 0 0 10px rgba(242,179,29,0.45); }
 #board .stats .crono.end b { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.35); }
@@ -63,6 +65,10 @@ body:not(.dot) .dot-only { display: none !important; }
 
 /* móvil vertical: tablero a lo ancho y resultado abajo, sobre el botón de disparo */
 @media (max-width: 600px) {
+  /* seis ventanillas: todas del mismo ancho y cifras más pequeñas, para que quepa el HF (0,0000) */
+  #board .stats { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+  #board .stats b { font-size: 16px; }
+  #board .stats small { font-size: 8px; letter-spacing: 0.03em; overflow: hidden; text-overflow: ellipsis; }
   #counts span { font-size: 11.5px; }
   #tally .row { grid-template-columns: 12px repeat(10, 1fr); }
   #tally.timed .row span { height: 30px; line-height: 16px; }

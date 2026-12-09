@@ -13,10 +13,12 @@ import { WEAPONS, MAGNIFIER, buildWeapon } from './weapons.js';
 import { hitPaper, hitSteel } from './targets.js';
 import * as Audio from '../audio.js';
 import { $, makeSpriteTex } from '../common.js';
+import { GALLERY } from '../range.js';
 
 const BASE_FOV = 75;
 export const EYE = 1.65;
-const AIM_YAW = 0.75, AIM_PITCH = 0.4; // límites de la puntería (rad): toda la línea de blancos cabe a 5 m
+const AIM_YAW = Math.PI / 2, AIM_PITCH = 0.4; // límites de la puntería (rad): ±90°, la regla de los 180° de IPSC
+const WALK = 1.6;                      // velocidad al andar con WASD (m/s)
 const SIGHT_GAIN = 7;                  // giro del arma en pantalla por radián de desalineación
 const LEVER = 4.5;                     // rad de desvío del disparo por rad de desalineación de las miras abiertas
 const ARROW_MIN = 0.01, ARROW_MAX = 0.5, ARROW_RAMP = 0.8; // flechas: rad/s inicial y máximo, y segundos hasta el máximo
@@ -30,6 +32,7 @@ export class IpscShooter {
     this.app = app;
     this.camera = app.camera;
     this.yaw = 0; this.pitch = -0.05;
+    this.pos = new THREE.Vector3(); // dónde está el tirador en el suelo (y = 0); el puesto es el origen
     this.recoilPitch = 0; this.recoilYaw = 0;
     this.ads = false; this.adsHold = false; this.adsT = 0;
     this.kick = 0;
@@ -122,6 +125,7 @@ export class IpscShooter {
     if (this.time - this.lastShot < w.minInterval) return;
     if (this.rounds <= 0) { Audio.dryClick(); this.app.toast('Vacío — R para recargar'); return; }
     this.rounds--;
+    const gap = this.time - this.lastShot; // tiempo desde el disparo anterior (pareja o ráfaga si es corto)
     this.lastShot = this.time;
     Audio.gunshot(w.loud);
 
@@ -158,13 +162,20 @@ export class IpscShooter {
     }
     this.app.shotFired(codes, where);
 
-    // Retroceso: salto de cañón al azar que se recupera; un 15 % queda como desplazamiento de la puntería
+    // Retroceso: salto de cañón al azar que se recupera
     const k = w.recoil * 1.6;
     const dp = k * (0.55 + (Math.random() - 0.5) * 0.8);
     const dy = (Math.random() - 0.5) * k * 0.9;
     this.recoilPitch += dp;
     this.recoilYaw += dy;
-    this.aimBy(dy * 0.15, dp * 0.15);
+    // y la boca del cañón no vuelve al mismo sitio: queda desplazada, cada vez hacia una dirección distinta (al menos
+    // 90° de la anterior), y más si el disparo sigue de cerca al anterior (pareja, ráfaga). Hay que volver a encarar
+    // y llevar las miras a la A antes del siguiente. Sin efecto en las demostraciones del tutorial.
+    if (!this.demo) {
+      this.driftDir = (this.driftDir ?? Math.random() * Math.PI * 2) + Math.PI / 2 + Math.random() * Math.PI;
+      const m = rnd(w.drift) / 1000 * (gap < 0.6 ? 1.5 : gap < 1.2 ? 1.2 : 1);
+      this.aimBy(Math.cos(this.driftDir) * m, Math.sin(this.driftDir) * m);
+    }
     this.misalign(rnd(w.kickMis));
     this.kick = 1;
     this.flash.visible = true;
@@ -186,10 +197,14 @@ export class IpscShooter {
   // Blancos nuevos (los pone la app) y cargador lleno
   resetTarget() {
     this.app.resetTargets();
+    this.toBox();
     this.rounds = this.weapon.capacity;
     this.reloading = null;
     this.updateHUD();
   }
+
+  // Vuelve al puesto, mirando a los blancos
+  toBox() { this.pos.set(0, 0, 0); this.yaw = 0; this.pitch = -0.05; }
 
   // ---------------- Bucle ----------------
   update(dt, keys) {
@@ -204,6 +219,19 @@ export class IpscShooter {
     const kk = Math.min(1, this.arrowHold / ARROW_RAMP);
     const sp = (ARROW_MIN + (ARROW_MAX - ARROW_MIN) * kk * kk) * dt / Math.max(1, this.currentZoom() * 0.85);
     this.aimBy(ax * sp, ay * sp);
+
+    // WASD: andar por la galería, hacia donde se mira; sin pasar de la línea de blancos ni atravesar las paredes
+    const fw = (keys.has('KeyW') ? 1 : 0) - (keys.has('KeyS') ? 1 : 0);
+    const st = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+    if (fw || st) {
+      const v = WALK * dt / Math.hypot(fw, st) * (aiming ? 0.5 : 1);
+      const sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
+      this.pos.x += (-sy * fw + cy * st) * v;
+      this.pos.z += (-cy * fw - sy * st) * v;
+      const half = GALLERY.width / 2 - 0.4;
+      this.pos.x = THREE.MathUtils.clamp(this.pos.x, -half, half);
+      this.pos.z = THREE.MathUtils.clamp(this.pos.z, this.app.targets.layout.front + 1, GALLERY.backZ - 0.5); // hasta 1 m del blanco más cercano
+    }
 
     // Miras abiertas: suben desalineadas al encarar y vuelven solas a su sitio
     if (aiming && !this.wasAiming) { this.sightAdj.x = this.sightAdj.y = 0; this.misalign(rnd(w.upMis)); }
@@ -236,7 +264,7 @@ export class IpscShooter {
     const sp1 = (Math.sin(this.time * 1.3) + 0.6 * Math.sin(this.time * 2.9 + 1.1)) * 0.6 * sway;
     const sy1 = (Math.sin(this.time * 0.9 + 0.5) + 0.5 * Math.sin(this.time * 2.3)) * 0.6 * sway;
 
-    this.camera.position.set(0, EYE, 0);
+    this.camera.position.set(this.pos.x, EYE, this.pos.z);
     this.camera.rotation.order = 'YXZ';
     this.camera.rotation.set(this.pitch + this.recoilPitch + sp1, this.yaw + this.recoilYaw + sy1, 0);
     const fov = BASE_FOV / this.currentZoom();

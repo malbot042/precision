@@ -16,8 +16,9 @@ import { $, load, save, createRenderer, envMapFor, toast, registerSW } from '../
 const DISTANCES = [5, 10, 15, 20, 25];
 const SETTINGS_KEY = 'ipsc.settings';
 // Texto y clase de color de cada resultado de disparo
-const LABEL = { A: 'A', C: 'C', D: 'D', NS: 'NS', S: 'Metal', s: 'Metal', M: 'M' };
-const CLS = { A: 'zA', C: 'zC', D: 'zD', NS: 'zNS', S: 'zS', s: 'zH', M: 'zM' };
+// O: disparo que no da en nada que puntúe; no es un Miss (los Miss solo se cuentan al terminar, por blanco)
+const LABEL = { A: 'A', C: 'C', D: 'D', NS: 'NS', S: 'Metal', s: 'Metal', O: '·' };
+const CLS = { A: 'zA', C: 'zC', D: 'zD', NS: 'zNS', S: 'zS', s: 'zH', O: 'zH' };
 const f2 = v => v.toFixed(2).replace('.', ',');
 
 class IpscApp {
@@ -84,11 +85,18 @@ class IpscApp {
     this.shooter.setLoadout(weapon, sight);
     this.optionsChanged();
   }
+  // C: pasa al siguiente modelo de arma (pistola o mini rifle, con miras abiertas o punto rojo)
+  cycleLoadout() {
+    const order = [['pistol', 'iron'], ['pistol', 'dot'], ['rifle', 'iron'], ['rifle', 'dot']];
+    const i = order.findIndex(([w, s]) => w === this.settings.weapon && s === this.settings.sight);
+    this.setLoadout(...order[(i + 1) % order.length]);
+    this.toast($('wname').textContent);
+  }
   setVoice(on) { this.settings.voice = on; if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); this.optionsChanged(); }
   optionsChanged() {
     save(SETTINGS_KEY, this.settings);
     const { distance, weapon, sight } = this.settings;
-    $('b-dist').textContent = `${distance} m`;
+    $('b-dist').textContent = this.targets.layout.random ? 'Al azar' : `${distance} m`;
     $('b-weap').textContent = `${WEAPONS[weapon].name}${sight === 'dot' ? ' · punto rojo' : ''}`;
     const mark = (sel, attr, val) => document.querySelectorAll(`${sel} button`).forEach(b => b.classList.toggle('active', b.dataset[attr] === String(val)));
     mark('#opt-dist', 'd', distance);
@@ -113,42 +121,48 @@ class IpscApp {
   // ---------------- Disparos y tablero ----------------
   toast(msg) { toast(msg); }
 
-  // Tras cada disparo: lo tocado (lista de códigos, vacía = Miss) y el tiempo con el temporizador en marcha
+  // Tras cada disparo: lo tocado (lista de códigos, vacía = sin impacto) y el tiempo con el temporizador en marcha
   shotFired(codes) {
     const t = this.timer;
-    const code = codes[0] || 'M';
+    const code = codes[0] || 'O';
     let split = null;
     if (t.state === 'running') { split = t.el - t.last; t.last = t.el; t.lastShot = t.el; }
     this.shots.push({ code, codes, split });
     const el = $('hitpop');
-    el.innerHTML = codes.length
+    // con el temporizador en marcha no se canta el impacto: solo el tiempo (la zona se ve al terminar)
+    if (this.blind()) el.innerHTML = `<small>${f2(split ?? 0)} s</small>`;
+    else el.innerHTML = codes.length
       ? codes.map(c => `<span class="${CLS[c]}">${c === 's' ? 'Metal ya caído' : c === 'S' ? 'Metal' : LABEL[c]}</span>`).join(' + ')
-      : '<span class="zM">Miss</span>';
-    if (split != null) el.innerHTML += ` <small>${f2(split)} s</small>`;
+      : '<span class="zH">Mike</span>';
+    if (split != null && !this.blind()) el.innerHTML += ` <small>${f2(split)} s</small>`;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     this.updateScore();
   }
 
-  // Tablero: distancia y arma, disparos, último, puntos (sin los Miss, que solo cuentan al final) y tiempo;
-  // cuentas A C D M NS (M: disparos que no tocan nada que puntúe); casillero con la letra y el tiempo de cada disparo.
+  // Tablero: distancia y arma, disparos, último, puntos (sin los Miss, que solo cuentan al final), tiempo y Hit Factor;
+  // cuentas A C D M NS (M: los Miss del resultado, solo al terminar); casillero con la letra y el tiempo de cada disparo.
+  // Serie en marcha: no se cantan los impactos (ni último, ni cuentas, ni zonas del casillero); sí los puntos y los tiempos
+  blind() { return this.timer.state === 'running' || this.timer.state === 'standby'; }
   updateScore() {
-    const shots = this.shots;
+    const shots = this.shots, blind = this.blind();
     const l = scoreArray(this.targets.targets);
     const pts = Math.max(0, l.A * POINTS.A + l.C * POINTS.C + l.D * POINTS.D + l.steel * POINTS.S + l.NS * POINTS.NS); // los Miss por blanco, solo al terminar
     $('b-shots').textContent = shots.length;
     $('b-total').textContent = this.timer.state === 'done' ? this.result.points : pts;
+    this.livePts = pts;
     const last = $('b-last'), lc = shots.length ? shots[shots.length - 1].code : null;
-    last.textContent = lc ? (lc === 'S' || lc === 's' ? '●' : LABEL[lc]) : '–';
-    last.className = lc ? CLS[lc] : '';
+    last.textContent = !lc ? '–' : blind ? '?' : lc === 'S' || lc === 's' ? '●' : LABEL[lc];
+    last.className = lc && !blind ? CLS[lc] : '';
     const count = c => shots.filter(s => s.codes.includes(c)).length;
-    for (const c of ['A', 'C', 'D', 'NS']) $(`n-${c}`).textContent = count(c);
-    $('n-M').textContent = shots.filter(s => !s.codes.length).length;
+    for (const c of ['A', 'C', 'D', 'NS']) $(`n-${c}`).textContent = blind ? '–' : count(c);
+    $('n-M').textContent = this.timer.state === 'done' ? this.result.M : '–';
     const cur = Math.max(0, Math.ceil(shots.length / 10) - 1);
     const row = (r, prev) => {
       const part = shots.slice(r * 10, r * 10 + 10);
       const cells = Array.from({ length: 10 }, (_, i) => {
         const s = part[i];
         if (!s) return '<span></span>';
+        if (blind) return `<span class="zH">?${s.split != null ? `<small>${f2(s.split)}</small>` : ''}</span>`;
         const txt = s.code === 'S' || s.code === 's' ? '●' : LABEL[s.code];
         return `<span class="${CLS[s.code]}">${txt}${s.split != null ? `<small>${f2(s.split)}</small>` : ''}</span>`;
       }).join('');
@@ -160,11 +174,13 @@ class IpscApp {
   }
 
   // ---------------- Temporizador ----------------
-  // X: con el temporizador parado o terminado, blancos nuevos y espera; en espera o en marcha, lo para.
+  // X: con el temporizador parado o terminado, blancos nuevos repartidos al azar y espera; en espera o en marcha, lo para.
   toggleTimer() {
     const t = this.timer;
     if (t.state === 'standby' || t.state === 'running') { this.endTimer(); return; }
     this.shooter.resetTarget();
+    this.targets.randomize(); // cada serie, los seis elementos repartidos al azar por la galería
+    this.optionsChanged();
     Object.assign(t, { state: 'standby', el: 0, last: 0, lastShot: null, quiet: 0, wait: 1.5 + Math.random() * 2 });
     this.toast('¿Preparado? Espera el pitido');
     this.renderTime();
@@ -192,22 +208,26 @@ class IpscApp {
       if (t.wait <= 0) { t.state = 'running'; t.el = 0; Audio.timerBeep(true); this.syncTouch(); }
     } else if (t.state === 'running') {
       t.el += dt;
-      // termina solo 2 s después de completar los blancos (y con el móvil ya quieto)
-      const done = this.complete() && !this.targets.moverState.active;
+      // termina solo 2 s después de completar los blancos
+      const done = this.complete();
       t.quiet = done ? t.quiet + dt : 0;
       if (t.quiet > 2) this.endTimer();
     }
     this.renderTime();
   }
-  // Blancos completos: dos impactos en cada tarjeta fija y los metales abatidos
+  // Blancos completos: dos impactos en cada tarjeta (también el móvil) y los metales abatidos
   complete() {
-    return this.targets.targets.every(s => s.kind === 'noshoot' || s.disappearing
+    return this.targets.targets.every(s => s.kind === 'noshoot'
       || (s.kind === 'steel' ? s.down : s.hits.length >= 2));
   }
   renderTime() {
     const t = this.timer, cell = $('b-time').parentElement;
     const v = t.state === 'running' ? t.el : t.state === 'done' ? t.final : null;
     $('b-time').textContent = t.state === 'standby' ? '···' : v == null ? '–' : f2(v);
+    // Hit Factor: puntos / tiempo, con 4 decimales; en marcha, con los puntos de momento (sin los Miss)
+    const pts = t.state === 'done' ? this.result.points : this.livePts || 0;
+    $('b-hf').textContent = v > 0 ? (pts / v).toFixed(4).replace('.', ',') : '–';
+    $('b-hf').parentElement.classList.toggle('end', t.state === 'done');
     cell.classList.toggle('run', t.state === 'running' || t.state === 'standby');
     cell.classList.toggle('end', t.state === 'done');
   }
@@ -230,6 +250,7 @@ class IpscApp {
   // Blancos nuevos, metales en pie, casillero a cero y temporizador parado
   resetTargets() {
     this.targets.reset();
+    if (this.targets.layout.random) { this.targets.place(this.settings.distance); this.optionsChanged(); } // T: vuelve al montaje fijo
     this.shots = [];
     if (this.timer.state !== 'standby') this.timer.state = 'idle';
     this.hideResult();
@@ -306,6 +327,7 @@ class IpscApp {
       case 'KeyQ': this.stepDistance(-1); break;
       case 'KeyE': this.stepDistance(1); break;
       case 'KeyX': this.toggleTimer(); break;
+      case 'KeyC': this.cycleLoadout(); break;
       case 'KeyM': if (sh.toggleMag()) this.toast(sh.mag ? 'Magnificador puesto (×3)' : 'Magnificador quitado'); break;
       case 'KeyT': sh.resetTarget(); this.toast('Blancos nuevos: casillero a cero'); break;
     }
