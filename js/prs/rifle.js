@@ -27,7 +27,7 @@ import { $ } from '../common.js';
 export const POSITIONS = {
   prone: { label: 'Tendido', eye: 0.3, breath: [0.22, 0.06], sway: 0, trem: 0.5, hold: 25, tire: 35, shot: 0.04, kick: 1,
     note: 'Tendido sobre la esterilla, con la carabina en el bípode: muy estable.' },
-  bench: { label: 'En mesa', eye: 1.2, breath: [0.16, 0.05], sway: 0, trem: 0.4, hold: 30, tire: 45, shot: 0.03, kick: 0.9,
+  bench: { label: 'Mesa', eye: 1.2, breath: [0.16, 0.05], sway: 0, trem: 0.4, hold: 30, tire: 45, shot: 0.03, kick: 0.9,
     note: 'Sentado ante una mesa de tiro, con la carabina en el bípode: la más estable y la que menos cansa.' },
   tripod: { label: 'Trípode', eye: 1.55, breath: [0.45, 0.16], sway: 0.25, trem: 1.2, hold: 6, tire: 8, shot: 0.12, kick: 1.6,
     note: 'De pie con la carabina en un trípode, como en las barricadas de PRS: la cruz se mueve más y cansa antes.' },

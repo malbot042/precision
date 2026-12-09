@@ -228,8 +228,10 @@ export function buildField(scene) {
   bench.visible = false;
   g.add(bench);
 
-  // Banderas de viento entre las calles de los blancos (distancia, ángulo en rad, color)
-  const flags = [[40, -0.075, 0xe8542f], [110, 0.012, 0xf2c230], [175, 0.11, 0xe8542f]].map(([d, a, c]) => {
+  // Banderas de viento a los lados, alternadas (distancia, ángulo en rad, color). Fuera de la franja de los blancos
+  // (fijos o de etapa: ±0,16 rad con soportes y carteles) para que el mástil no tape ninguna placa; el paño va
+  // a casi 3 m, por encima de la línea de mira. Con ±0,2 rad de puntería se alcanzan a ver por el visor.
+  const flags = [[40, -0.185, 0xe8542f], [110, 0.185, 0xf2c230], [175, -0.185, 0xe8542f]].map(([d, a, c]) => {
     const f = windFlag(c);
     f.group.position.set(Math.tan(a) * d, 0, -d);
     g.add(f.group);
