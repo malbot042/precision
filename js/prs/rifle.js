@@ -1,27 +1,42 @@
-// Tirador tendido con carabina y visor (modalidad PRS).
+// Tirador con carabina y visor (modalidad PRS): tendido, en mesa o de pie con trípode (POSITIONS).
 //
 // Modelo de puntería (radianes y mil; 1 mil = 1 mrad = 10 cm a 100 m):
-//   - yaw/pitch: hacia dónde mira la cámara. Solo se mueve mirando por el visor (ratón, flechas o 1.er dedo).
+//   - yaw/pitch: hacia dónde mira la cámara. Se mueve con el ratón, las flechas o el 1.er dedo, con visor o sin él
+//     (sin visor, para buscar el blanco; con visor, para afinar).
 //   - El centro de la retícula es siempre el centro de la pantalla; la respiración, el temblor y el retroceso
 //     mueven la cámara, y con ella la retícula sobre el blanco.
 //   - Disparo: se sigue la trayectoria en tramos de 2 m; a x metros la bala está, respecto a la cruz, en mil:
 //       arriba  = elevación de la torreta − caída(x)                    (+ dispersión)
 //       derecha = deriva de la torreta + deriva del viento cruzado(x)   (+ dispersión)
 //     El impacto llega tras el tiempo de vuelo; el sonido del acero, además, tras la vuelta del sonido.
+//   - Inclinación del arma (cant, Mayús + ← →, o dos dedos girando): gira la retícula y, con ella, las torretas y
+//     el ángulo del cañón, pero no la gravedad; así la elevación marcada lleva el impacto hacia el lado inclinado.
 //   - Visor de 4 a 16 aumentos con retícula en mil en primer plano focal: las marcas miden lo mismo a
 //     cualquier aumento. Campo real del visor: 22° / aumentos.
 import * as THREE from 'three';
 import { RIFLE, buildRifle } from './model.js';
-import { dropMil, driftMil, timeOfFlight } from './ballistics.js';
+import { boreMil, gravityMil, driftMil, timeOfFlight } from './ballistics.js';
 import * as Audio from '../audio.js';
 import { $ } from '../common.js';
 
-export const EYE = 0.3;        // altura de los ojos, tendido (m)
+// Posiciones de tiro. Con bípode (tendido y en mesa) el arma pesa en el apoyo y no en los brazos: se aguanta
+// mucho más y cada disparo apenas cansa; en el trípode el tirador sostiene parte del peso de pie.
+// eye: altura de los ojos (m) · breath: respiración [vertical, horizontal] (mil)
+// sway: vaivén lento del cuerpo (mil) · trem: temblor máximo con cansancio (mil) · hold: segundos con el visor
+// antes de cansarse · tire: segundos para cansarse del todo · shot: cansancio por disparo · kick: retroceso relativo
+export const POSITIONS = {
+  prone: { label: 'Tendido', eye: 0.3, breath: [0.22, 0.06], sway: 0, trem: 0.5, hold: 25, tire: 35, shot: 0.04, kick: 1,
+    note: 'Tendido sobre la esterilla, con la carabina en el bípode: muy estable.' },
+  bench: { label: 'En mesa', eye: 1.2, breath: [0.16, 0.05], sway: 0, trem: 0.4, hold: 30, tire: 45, shot: 0.03, kick: 0.9,
+    note: 'Sentado ante una mesa de tiro, con la carabina en el bípode: la más estable y la que menos cansa.' },
+  tripod: { label: 'De pie, trípode', eye: 1.55, breath: [0.45, 0.16], sway: 0.25, trem: 1.2, hold: 6, tire: 8, shot: 0.12, kick: 1.6,
+    note: 'De pie con la carabina en un trípode, como en las barricadas de PRS: la cruz se mueve más y cansa antes.' },
+};
 const BASE_FOV = 55;           // campo de visión sin visor (grados)
 const TFOV = 22;               // campo real del visor por aumento (grados · aumentos)
 const SCOPE_R = 0.46;          // radio del círculo del visor, en fracción del lado corto de la pantalla
 const AIM_YAW = 0.2, AIM_PITCH = 0.1; // límites de la puntería (rad)
-const HOLD_REST = 10;          // segundos mirando por el visor antes de empezar a cansarse
+const CANT_MAX = 20, CANT_RATE = 8;   // inclinación del arma: límite (grados) y velocidad con Mayús + flechas (grados/s)
 // Polvo del impacto en tierra: núcleo denso de color tierra, para que destaque sobre la hierba y el talud
 const DUST_TEX = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -47,7 +62,9 @@ export class Rifle {
     this.kick = 0;
     this.zoom = 8;                  // aumentos del visor
     this.elev = 0; this.wind = 0;   // torretas (mil): elevación (+ sube el impacto) y deriva (+ lo lleva a la derecha)
+    this.cant = 0;                  // inclinación del arma sobre el eje del cañón (grados, + = arriba hacia la derecha)
     this.aimTime = 0; this.fatigue = 0;
+    this.pos = POSITIONS.prone;     // posición de tiro (setPosition)
     this.demo = false;              // tutorial: sin cansancio ni dispersión
     this.reloading = null;
     this.lastShot = -10; this.boltT = 1;
@@ -74,6 +91,15 @@ export class Rifle {
     this.updateHUD();
   }
 
+  // Cambia la posición de tiro: altura de los ojos, apoyo de la carabina y estabilidad
+  setPosition(key) {
+    this.pos = POSITIONS[key] || POSITIONS.prone;
+    this.fatigue = 0; this.aimTime = 0;
+    this.model.getObjectByName('bipod').visible = this.pos !== POSITIONS.tripod;
+    this.model.getObjectByName('tripod').visible = this.pos === POSITIONS.tripod;
+  }
+  get eye() { return this.pos.eye; }
+
   isAiming() { return this.ads || this.adsHold; }
   scoped() { return this.adsT > 0.5; }
   canFire() { return this.isAiming() && this.adsT > 0.9 && !this.reloading && this.time - this.lastShot >= this.weapon.bolt; }
@@ -90,11 +116,13 @@ export class Rifle {
   }
 
   // Mueve la puntería (dx, dy en píxeles): un píxel de ratón mueve un píxel de imagen
+  // (también sin visor: se gira la carabina sobre su apoyo para buscar el blanco)
   look(dx, dy) {
-    if (!this.isAiming()) return;
     const k = THREE.MathUtils.degToRad(this.camera.fov) / innerHeight;
     this.aimBy(-dx * k, -dy * k);
   }
+  // Inclina el arma (grados)
+  cantBy(deg) { this.cant = THREE.MathUtils.clamp(this.cant + deg, -CANT_MAX, CANT_MAX); }
   aimBy(dyaw, dpitch) {
     this.yaw = THREE.MathUtils.clamp(this.yaw + dyaw, -AIM_YAW, AIM_YAW);
     this.pitch = THREE.MathUtils.clamp(this.pitch + dpitch, -AIM_PITCH, AIM_PITCH);
@@ -141,18 +169,26 @@ export class Rifle {
     // Trayectoria: se sigue la bala en tramos de 2 m desde el ojo, en los ejes de la cámara. A x metros va
     //   x · (torretas + dispersión)      ángulo fijo que da la corrección marcada
     //   − x · caída(x) + x · deriva(x)   lo que cae y lo que la lleva el viento a esa distancia
-    // y el primer objeto que corta un tramo es el impacto. Así da igual qué haya detrás de la cruz:
+    // y el primer objeto que corta un tramo es el impacto. Con el arma inclinada, torretas y ángulo del cañón
+    // giran con ella, pero la gravedad sigue tirando hacia el suelo: la elevación marcada se va de lado. Así da igual qué haya detrás de la cruz:
     // corrigiendo con la retícula (cruz alta) la bala cae sobre el blanco igual que marcando la torreta.
     this.camera.updateMatrixWorld();
     const q = this.camera.quaternion;
     const origin = new THREE.Vector3().setFromMatrixPosition(this.camera.matrixWorld);
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(q);
-    const upV = new THREE.Vector3(0, 1, 0).applyQuaternion(q), rightV = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
+    // ejes a nivel (la gravedad y el viento) y ejes del visor, girados con la inclinación del arma
+    const rightL = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+    const upL = new THREE.Vector3().crossVectors(rightL, fwd);
+    const c = THREE.MathUtils.degToRad(this.cant), cc = Math.cos(c), sc = Math.sin(c);
+    const upV = upL.clone().multiplyScalar(cc).addScaledVector(rightL, sc);
+    const rightV = rightL.clone().multiplyScalar(cc).addScaledVector(upL, -sc);
     const sp = this.demo ? 0 : this.weapon.spread;
     const up0 = (this.elev + gauss() * sp) / 1000, right0 = (this.wind + gauss() * sp) / 1000;
     const pointAt = x => origin.clone().addScaledVector(fwd, x)
-      .addScaledVector(upV, x * (up0 - dropMil(x) / 1000))
-      .addScaledVector(rightV, x * (right0 + driftMil(x, this.app.windX) / 1000));
+      .addScaledVector(upV, x * (up0 + boreMil(x) / 1000))
+      .addScaledVector(rightV, x * right0)
+      .addScaledVector(upL, -x * gravityMil(x) / 1000)
+      .addScaledVector(rightL, x * driftMil(x, this.app.windX) / 1000);
     let hit = null, prev = origin, x = 0;
     const seg = new THREE.Vector3();
     while (!hit && x < 300) {
@@ -170,11 +206,12 @@ export class Rifle {
     const dist = hit ? hit.point.distanceTo(origin) : null;
     this.pending.push({ t: this.time + (dist ? timeOfFlight(dist) : 0.8), hit, dist });
 
-    // retroceso leve (tendido con bípode) y cansancio por disparo
-    this.recoilPitch += 0.0025 + Math.random() * 0.001;
-    this.recoilYaw += (Math.random() - 0.5) * 0.0012;
+    // retroceso (leve con bípode, más en el trípode) y cansancio por disparo
+    const kk = this.pos.kick;
+    this.recoilPitch += (0.0025 + Math.random() * 0.001) * kk;
+    this.recoilYaw += (Math.random() - 0.5) * 0.0012 * kk;
     this.kick = 1;
-    if (!this.demo) this.fatigue = Math.min(1, this.fatigue + 0.08);
+    if (!this.demo) this.fatigue = Math.min(1, this.fatigue + this.pos.shot);
     this.updateHUD();
   }
 
@@ -213,19 +250,25 @@ export class Rifle {
     const w = this.weapon;
     const aiming = this.isAiming();
 
-    // flechas: empiezan finas y aceleran; la velocidad es proporcional al campo de visión
-    if (aiming) {
+    // flechas: empiezan finas y aceleran; la velocidad es proporcional al campo de visión.
+    // Con Mayús, ← → inclinan el arma
+    const shift = keys.has('ShiftLeft') || keys.has('ShiftRight');
+    if (shift) {
+      const c = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
+      if (c) this.cantBy(c * CANT_RATE * dt);
+      this.arrowHold = 0;
+    } else {
       const ax = (keys.has('ArrowLeft') ? 1 : 0) - (keys.has('ArrowRight') ? 1 : 0);
       const ay = (keys.has('ArrowUp') ? 1 : 0) - (keys.has('ArrowDown') ? 1 : 0);
       this.arrowHold = ax || ay ? (this.arrowHold || 0) + dt : 0;
       const k = Math.min(1, this.arrowHold / 1.2);
       const speed = THREE.MathUtils.degToRad(this.camera.fov) * (0.03 + 0.6 * k * k) * dt;
       this.aimBy(ax * speed, ay * speed);
-    } else this.arrowHold = 0;
+    }
 
-    // cansancio: mirando por el visor más de HOLD_REST segundos; descansa al apartar el ojo
+    // cansancio: mirando por el visor más de pos.hold segundos; descansa al apartar el ojo
     if (!this.demo) {
-      if (aiming && this.adsT > 0.5) { if (this.aimTime > HOLD_REST) this.fatigue = Math.min(1, this.fatigue + dt / 12); }
+      if (aiming && this.adsT > 0.5) { if (this.aimTime > this.pos.hold) this.fatigue = Math.min(1, this.fatigue + dt / this.pos.tire); }
       else this.fatigue = Math.max(0, this.fatigue - dt * 0.3);
     }
     const target = aiming && !this.reloading ? 1 : 0;
@@ -251,15 +294,20 @@ export class Rifle {
     // respiración (sube y baja la cruz) y temblor del cansancio
     if (aiming && this.adsT > 0.5) this.aimTime += dt; else this.aimTime = 0;
     const calm = this.demo && !this.breathDemo ? 0 : 1;
-    const breathP = Math.sin(this.time * 1.35) * 0.00022 * calm;
-    const breathY = Math.sin(this.time * 0.7 + 0.8) * 0.00006 * calm;
-    const trem = 0.0007 * this.fatigue;
+    const P = this.pos, t = this.time;
+    // respiración y, de pie, un vaivén lento del cuerpo (suma de senos lentos, sin periodo visible)
+    const sway = (a, b) => (Math.sin(t * a) + 0.7 * Math.sin(t * b + 1.9)) / 1.7;
+    const breathP = (Math.sin(t * 1.35) * P.breath[0] + sway(0.31, 0.83) * P.sway * 0.6) / 1000 * calm;
+    const breathY = (Math.sin(t * 0.7 + 0.8) * P.breath[1] + sway(0.23, 0.61) * P.sway) / 1000 * calm;
+    const trem = P.trem / 1000 * this.fatigue;
     const tremP = (Math.sin(this.time * 21.1) + Math.sin(this.time * 33.7 + 1.3)) * 0.5 * trem;
     const tremY = (Math.sin(this.time * 17.3 + 0.7) + Math.sin(this.time * 39.9)) * 0.5 * trem;
 
-    this.camera.position.set(0, EYE, 0);
+    this.camera.position.set(0, P.eye, 0);
     this.camera.rotation.order = 'YXZ';
-    this.camera.rotation.set(this.pitch + this.recoilPitch + breathP + tremP, this.yaw + this.recoilYaw + breathY + tremY, 0);
+    // mirando por el visor, la retícula gira con el arma; sin visor la cabeza sigue a nivel
+    const roll = -THREE.MathUtils.degToRad(this.cant) * THREE.MathUtils.clamp((this.adsT - 0.45) * 4, 0, 1);
+    this.camera.rotation.set(this.pitch + this.recoilPitch + breathP + tremP, this.yaw + this.recoilYaw + breathY + tremY, roll);
     const fov = this.scoped() ? this.scopeGeom().fov : BASE_FOV;
     if (Math.abs(this.camera.fov - fov) > 1e-4) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     // el visor aparece al acercar el ojo
@@ -281,9 +329,18 @@ export class Rifle {
     }
     this.updateViewModel();
 
+    // nivel de burbuja: la burbuja sube, es decir, se va al lado contrario de la inclinación
+    const cantTxt = (this.cant < -0.05 ? '−' : '') + Math.abs(this.cant).toFixed(1).replace('.', ',') + '°';
+    if (cantTxt !== this.cantTxt) {
+      this.cantTxt = cantTxt;
+      $('cant-v').textContent = cantTxt;
+      $('cant-bubble').style.transform = `translateX(${(-THREE.MathUtils.clamp(this.cant / 10, -1, 1) * 44).toFixed(1)}px)`;
+      $('cant').classList.toggle('off', Math.abs(this.cant) >= 0.5);
+    }
+
     // barra de aguante y cansancio (como en la pistola): verde que se vacía, luego naranja y roja
     const tired = this.fatigue > 0;
-    const pct = Math.round((tired ? this.fatigue : 1 - Math.min(1, this.aimTime / HOLD_REST)) * 100);
+    const pct = Math.round((tired ? this.fatigue : 1 - Math.min(1, this.aimTime / this.pos.hold)) * 100);
     const state = tired ? (pct >= 60 ? 'high' : 'tired') : '';
     if (pct !== this.barPct || state !== this.barState) {
       this.barPct = pct; this.barState = state;
@@ -294,7 +351,7 @@ export class Rifle {
     }
   }
 
-  // Carabina ante la cámara: apoyada en el bípode y, al mirar por el visor, con el ocular ante el ojo
+  // Carabina ante la cámara: en su apoyo (bípode o trípode) y, al mirar por el visor, con el ocular ante el ojo
   updateViewModel() {
     const S = this.model.userData.sightLine;
     const rest = new THREE.Vector3(0.11, -0.2, -0.78); // apoyada, abajo a la derecha
@@ -308,7 +365,7 @@ export class Rifle {
     let rx = this.kick * 0.05, ry = (1 - this.adsT) * 0.06;
     if (this.reloading) { const c = Math.sin(Math.min(1, this.reloading.t / this.reloading.dur) * Math.PI); rx -= 0.25 * c; p.y -= 0.05 * c; }
     this.holder.position.copy(p);
-    this.holder.rotation.set(rx, ry, 0);
+    this.holder.rotation.set(rx, ry, -THREE.MathUtils.degToRad(this.cant));
   }
 
   // Retícula en mil (primer plano focal) y sombra del tubo, en el lienzo #scope. Se redibuja al cambiar

@@ -1,5 +1,6 @@
 /* Modalidad PRS: visor, torretas, tabla de tiro y enlaces entre modalidades. Se carga después de style.css.
-   Clases de estado: body.scoped  mirando por el visor (se aparta la leyenda; el tablero y la botonera siguen) */
+   Clases de estado: body.scoped  mirando por el visor (se aparta la leyenda y se oculta el anemómetro; el tablero y la botonera siguen)
+   #touch.dope / #touch.anemo  tabla de tiro / anemómetro a la vista (su botón en amarillo) */
 
 /* visor: lienzo a pantalla completa entre el juego y el HUD; su opacidad la lleva rifle.js */
 #scope { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; z-index: 1; }
@@ -13,6 +14,35 @@
 
 /* casillas del casillero: puntos (verde) o fallo (rojo) */
 #board .stats #b-last small { display: inline; font-size: 12px; text-transform: none; letter-spacing: 0; color: inherit; }
+
+/* anemómetro: arriba a la derecha, con aspecto de marcador; solo sin mirar por el visor */
+#anemo { position: absolute; right: calc(20px + env(safe-area-inset-right)); top: 12px; width: 168px; padding: 6px 8px 7px; border-radius: 10px;
+  background: linear-gradient(180deg, #2a2d31, #17191c); border: 1px solid #000; box-shadow: 0 4px 14px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08); }
+#anemo > small { display: block; font: 600 9px/1.2 system-ui, sans-serif; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+#anemo .an-body { display: flex; align-items: center; gap: 8px; background: #050607; border-radius: 5px; padding: 5px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.9); }
+#anemo svg { width: 54px; height: 54px; flex: none; }
+#anemo .an-ring { fill: none; stroke: rgba(255,255,255,0.25); stroke-width: 2; }
+#anemo .an-ticks { stroke: rgba(255,255,255,0.35); stroke-width: 2; }
+#anemo .an-front { fill: var(--green); }
+#anemo .an-shaft { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+#anemo .an-head { fill: var(--accent); }
+#anemo .an-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; min-width: 0; }
+#anemo .an-read b { font: 700 26px/1 "JetBrains Mono", Consolas, monospace; color: var(--accent); text-shadow: 0 0 10px rgba(242,179,29,0.45); }
+#anemo .an-read span { font-size: 11px; color: var(--muted); }
+#anemo .an-read em { flex-basis: 100%; font: normal 11px/1.3 system-ui, sans-serif; color: var(--text); margin-top: 3px; white-space: nowrap; }
+#anemo .an-cross { margin-top: 5px; font-size: 11px; color: var(--muted); text-align: right; }
+#anemo .an-cross b { font: 700 13px "JetBrains Mono", Consolas, monospace; color: var(--accent); }
+.scoped #anemo { display: none; }
+#touch.anemo .tanemo { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
+
+/* nivel de burbuja: abajo, dentro del círculo del visor (y en el mismo sitio sin visor) */
+#cant { position: absolute; left: 50%; top: calc(50% + min(100vw, 100vh) * 0.34); transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+  padding: 4px 8px; border-radius: 12px; background: rgba(0,0,0,0.55); font: 600 12px "JetBrains Mono", Consolas, monospace; color: var(--green); }
+#cant .tube { position: relative; width: 104px; height: 14px; border-radius: 7px; background: linear-gradient(180deg, #a7c07a, #6f8a45); box-shadow: inset 0 1px 3px rgba(0,0,0,0.6); overflow: hidden; }
+#cant .mark { position: absolute; left: 50%; top: 0; bottom: 0; width: 16px; margin-left: -8px; border-left: 1px solid #222; border-right: 1px solid #222; }
+#cant-bubble { position: absolute; left: 50%; top: 2px; width: 14px; height: 10px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff, #e6f0d0 60%, #b9cc90); transition: transform 0.08s linear; }
+#cant.off { color: #ff8c3a; }
+#cant span { min-width: 44px; text-align: right; }
 
 /* tabla de tiro */
 /* arriba a la derecha, por encima de la cruceta de las torretas */
@@ -36,17 +66,36 @@
 .prs.touch #weaponbox { right: calc(132px + env(safe-area-inset-right)); }
 .touch #turrets { font-size: 12px; } .touch #turrets b { font-size: 13px; }
 
+/* cuenta atrás: quinta ventanilla del tablero; roja en los últimos 10 s y parpadeando al llegar a cero */
+.prs #board .stats { grid-template-columns: repeat(5, 1fr); }
+#board .stats .crono b { color: #9fd3ff; text-shadow: 0 0 10px rgba(120,190,255,0.4); font-variant-numeric: tabular-nums; }
+#board .stats .crono.run b { color: var(--accent); text-shadow: 0 0 10px rgba(242,179,29,0.45); }
+#board .stats .crono.low b { color: var(--red); text-shadow: 0 0 10px rgba(230,70,70,0.5); }
+#board .stats .crono.end b { color: var(--red); animation: crono-end 0.5s steps(2) 6; }
+@keyframes crono-end { 50% { opacity: 0.15; } }
+#touch.crono .tcrono { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
+/* campo del tiempo en el menú */
+.timer-in { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.timer-in input { width: 4.2em; padding: 6px 8px; font: 600 15px "JetBrains Mono", Consolas, monospace; text-align: right; color: var(--text); background: #0b0d10; border: 1px solid var(--line); border-radius: 6px; }
+.timer-in input:focus { outline: none; border-color: var(--accent); }
+.touch .key-only { display: none; }
+
 /* el tablero de PRS tiene una ventanilla «Último» con la distancia: algo más ancha */
 .prs #board .stats div:first-child { min-width: 100px; }
 
 @media (max-width: 600px) {
   .prs #board .stats div:first-child { min-width: 0; }
+  #anemo { top: calc(98px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); width: 150px; }
   #dope { right: auto; left: 50%; top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(300px, 92vw); }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .touch #tpad { bottom: calc(110px + env(safe-area-inset-bottom)); grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); }
   .touch #tpad button { width: 36px; height: 36px; }
   #dope { top: 54px; transform: none; max-height: calc(100vh - 70px); overflow: auto; }
+  #anemo { top: 6px; right: calc(8px + env(safe-area-inset-right)); width: 150px; padding: 4px 6px 5px; }
+  #anemo svg { width: 44px; height: 44px; }
+  #anemo .an-read b { font-size: 22px; }
+  #hud:has(#dope:not(.hidden)) #anemo { display: none; }
 }
 
 /* tutorial: la cruceta de torretas no debe quedar bajo el panel */

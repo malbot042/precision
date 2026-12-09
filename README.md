@@ -5,9 +5,9 @@
 Simulador web de tiro de precisión con dos modalidades, en escritorio y en móvil:
 
 - **Pistola 25 m** (`index.html`): una galería cerrada, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**.
-- **PRS .22** (`prs.html`): carabina de cerrojo del .22 LR con **visor**, tendido en un campo exterior, sobre **acero** de 25 a 200 m con caída de la bala y viento. [Ver más abajo](#modalidad-prs-22).
+- **PRS .22** (`prs.html`): carabina de cerrojo del .22 LR con **visor**, tendido, en mesa o de pie con trípode, en un campo exterior, sobre **acero** de 25 a 200 m con caída de la bala y viento. [Ver más abajo](#modalidad-prs-22).
 
-Las dos son práctica libre, sin series ni cronómetro.
+Las dos son práctica libre, sin series; PRS tiene además una cuenta atrás opcional.
 
 ![Puesto de tiro en escritorio: arma encarada, botonera a la izquierda y tablero con el casillero arriba](docs/escritorio-tiro.jpg)
 
@@ -93,24 +93,29 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 
 ![PRS: por el visor, la batería KYL de 100 m con tres placas tocadas](docs/prs-kyl.jpg)
 
-- **Campo exterior** con cielo, hierba, taludes de tierra y árboles; en los taludes del fondo y de los lados, los logotipos de Sports Center Gavarres y CIFE Group, alternados. El tirador está tendido, con la carabina sobre el bípode.
+- **Campo exterior** con cielo, hierba, taludes de tierra y árboles; en los taludes del fondo y de los lados, los logotipos de Sports Center Gavarres y CIFE Group, alternados. El tirador elige en el menú la **posición**: tendido con bípode, sentado ante una mesa de tiro o de pie con la carabina en un trípode, como en las barricadas de PRS.
 - **Blancos de acero**: un gong de 2 mil a 25, 50, 75, 100, 150 y 200 m, con su cartel de distancia, y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil (1 a 4 puntos). Al acertar, el acero suena (con el retraso del vuelo de la bala y del sonido de vuelta) y se balancea; un fallo levanta polvo donde cae la bala.
 - **Balística real del .22 LR** (40 gr, 330 m/s, cero a 50 m): la bala cae unos 2,3 mil a 100 m y 8,5 mil a 200 m, y el viento la desvía. La **tabla de tiro** (C) da la elevación y la deriva para cada distancia.
 - **Visor** de 4 a 16 aumentos con **retícula en mil** de primer plano focal (cruz graduada y árbol de puntos para corregir caída y viento sin tocar las torretas).
 - **Torretas** de elevación y deriva en clics de 0,1 mil.
-- **Viento** (opciones): sin viento, suave o variable, con banderas en el campo que lo muestran.
-- **Respiración y cansancio** de tirador tendido; **cerrojo** entre disparos y cargador de 10.
-- **Tablero** con la distancia del último disparo, disparos, impactos y puntos, y el casillero de puntos por disparo. **Tutorial** de 10 pasos con voz.
+- **Viento** (opciones): sin viento, suave o variable, con banderas en el campo que lo muestran y un **anemómetro** opcional (V) con la velocidad, la dirección y el viento cruzado.
+- **Inclinación del arma** (Mayús + ← →, o dos dedos girando en móvil) con nivel de burbuja: si el arma no está a nivel, la elevación marcada lleva el impacto hacia ese lado.
+- **Respiración y cansancio** según la posición: en mesa y tendido la cruz apenas se mueve; de pie con trípode el cuerpo se balancea, la respiración se nota más y se cansa antes; **cerrojo** entre disparos y cargador de 10.
+- **Cuenta atrás** programable (de 1 a 999 s, en el menú) que se arranca y para con X, con pitidos al final.
+- **Tablero** con la distancia del último disparo, disparos, impactos, puntos y crono, y el casillero de puntos por disparo. **Tutorial** de 10 pasos con voz.
 
 | Tecla / ratón | Móvil | Acción |
 |---|---|---|
 | Clic der. (mantener) / Z | botón de la cruz | Mirar por el visor |
-| Ratón / flechas | un dedo | Apuntar (mirando por el visor) |
+| Ratón / flechas | un dedo | Apuntar (sin visor, para buscar el blanco; con visor, para afinar) |
 | Clic izq. / F | botón rojo · toque corto de otro dedo | Disparar |
 | Rueda · Q / E | botones de la lupa | Aumentos |
 | I / K | cruceta arriba / abajo | Torreta de elevación |
 | J / L | cruceta izquierda / derecha | Torreta de deriva |
 | C | botón de la libreta | Tabla de tiro |
+| V | botón del viento | Anemómetro |
+| X | botón del cronómetro | Cuenta atrás: arrancar / parar (el tiempo, en el menú) |
+| Mayús + ← → | dos dedos girando | Inclinar el arma |
 | R · T · Esc | botones | Recargar · blancos limpios · menú |
 
 | El campo | Corregir con la retícula | Móvil |

@@ -65,14 +65,15 @@ function zeroAngle() {
 }
 
 function buildTable() {
-  const { height, time } = trajectory(zeroAngle());
+  const angle = zeroAngle();
+  const { height, time } = trajectory(angle);
   const drop = [0], drift = [0], tof = [0];
   for (let m = 1; m <= MAX_RANGE; m++) {
     drop[m] = -height[m] / m * 1000;                  // mil por debajo de la línea de mira
     drift[m] = 1 * (time[m] - m / AMMO.v0) / m * 1000; // mil por 1 m/s de viento cruzado
     tof[m] = time[m];
   }
-  return { drop, drift, tof };
+  return { drop, drift, tof, angle };
 }
 
 export const TABLE = buildTable();
@@ -86,4 +87,9 @@ function at(arr, d) {
 export const dropMil = d => at(TABLE.drop, d);
 export const driftMil = (d, crossWind) => at(TABLE.drift, d) * crossWind;
 export const timeOfFlight = d => at(TABLE.tof, d);
+// La caída se descompone en lo que gira con el arma al inclinarla y lo que no:
+//   caída = gravedad − cañón,  con  cañón = ángulo de cero − altura del visor / d   (mil)
+// boreMil va en el «arriba» del visor (se inclina con la carabina); gravityMil, siempre hacia el suelo.
+export const boreMil = d => (TABLE.angle - SIGHT_H / Math.max(1, d)) * 1000;
+export const gravityMil = d => dropMil(d) + boreMil(d);
 export const velocityAt = d => { const x = Math.max(1.5, Math.min(MAX_RANGE - 2, d)); return 1 / (at(TABLE.tof, x + 0.5) - at(TABLE.tof, x - 0.5)); };

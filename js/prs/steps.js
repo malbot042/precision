@@ -2,9 +2,19 @@
 import * as THREE from 'three';
 import { TutorialEngine } from '../tutorial-engine.js';
 import { dropMil } from './ballistics.js';
-import { EYE } from './rifle.js';
 
 const f1 = v => v.toFixed(1).replace('.', ',');
+// Frases que cambian con la posición de tiro
+const PUESTO = {
+  prone: 'Tiras tendido sobre una esterilla, con la carabina apoyada en su bípode.',
+  bench: 'Tiras sentado ante una mesa de tiro, con la carabina apoyada en su bípode sobre la mesa.',
+  tripod: 'Tiras de pie, con la carabina sujeta en la cabeza de un trípode.',
+};
+const PULSO = {
+  prone: 'Tendido y con bípode el pulso apenas se nota, pero la respiración sube y baja la cruz.',
+  bench: 'En la mesa y con bípode el pulso apenas se nota, pero la respiración sube y baja la cruz.',
+  tripod: 'De pie, aunque el trípode sujete la carabina, el cuerpo se balancea y la respiración mueve la cruz bastante más que tendido.',
+};
 
 // Cada paso: title, text(app), hl (botones que se iluminan) y la postura:
 //   scope: mirando por el visor · zoom: aumentos (zoomTo: los cambia a mitad del paso)
@@ -15,12 +25,12 @@ const f1 = v => v.toFixed(1).replace('.', ',');
 const STEPS = [
   {
     title: 'El puesto de tiro',
-    text: app => `Estás tendido en un campo de tiro, con una carabina de cerrojo del .22 apoyada en su bípode y un visor de 4 a 16 aumentos. Delante hay blancos de acero a 25, 50, 75, 100, 150 y 200 metros, cada uno con su cartel de distancia, y dos baterías de placas cada vez más pequeñas, a 50 y a 100 metros. Las banderas marcan el viento. ${app.touch ? 'A la izquierda tienes la barra de botones; a la derecha, las torretas del visor y el botón rojo de disparo.' : 'Cada botón lleva escrita su tecla, y abajo hay una leyenda con los controles.'}`,
+    text: app => `Estás en un campo de tiro con una carabina de cerrojo del .22 y un visor de 4 a 16 aumentos. ${PUESTO[app.settings.pos]} En el menú puedes elegir la posición: tendido, en mesa o de pie con trípode. Delante hay blancos de acero a 25, 50, 75, 100, 150 y 200 metros, cada uno con su cartel de distancia, y dos baterías de placas cada vez más pequeñas, a 50 y a 100 metros. Las banderas marcan el viento. ${app.touch ? 'A la izquierda tienes la barra de botones; a la derecha, las torretas del visor y el botón rojo de disparo.' : 'Cada botón lleva escrita su tecla, y abajo hay una leyenda con los controles.'}`,
     hl: ['Escape', 'KeyT', 'KeyC', 'KeyQ', 'KeyE', 'KeyR', 'KeyZ'],
   },
   {
     title: 'Mirar por el visor',
-    text: app => `${app.touch ? 'Toca el botón de la cruz, el último de la barra,' : 'Mantén pulsado el botón derecho del ratón, o pulsa Z,'} para mirar por el visor. Solo mirando por el visor puedes apuntar y disparar: ${app.touch ? 'arrastra un dedo por la pantalla para mover la cruz' : 'mueve el ratón o usa las flechas'}. Con ${app.touch ? 'los botones de la lupa' : 'la rueda del ratón, o con Q y E,'} cambias los aumentos: pocos para buscar el blanco y muchos para afinar.`,
+    text: app => `${app.touch ? 'Toca el botón de la cruz, el último de la barra,' : 'Mantén pulsado el botón derecho del ratón, o pulsa Z,'} para mirar por el visor. Solo mirando por el visor puedes disparar. Para apuntar, ${app.touch ? 'arrastra un dedo por la pantalla' : 'mueve el ratón o usa las flechas'}: sin visor giras la carabina hacia el blanco, y con visor mueves la cruz para afinar. Con ${app.touch ? 'los botones de la lupa' : 'la rueda del ratón, o con Q y E,'} cambias los aumentos: pocos para buscar el blanco y muchos para afinar.`,
     scope: true, zoom: 4, zoomTo: [2.5, 12], aim: ['g100', 0], hl: ['KeyZ', 'KeyQ', 'KeyE'],
   },
   {
@@ -50,18 +60,18 @@ const STEPS = [
   },
   {
     title: 'El viento',
-    text: app => `El viento empuja la bala hacia donde sopla, y cuanto más lejos, más. Las banderas te lo dicen: cuanto más tendido está el paño, más fuerte sopla. Ahora sopla hacia la derecha a unos tres metros por segundo y, con la elevación bien marcada para 150 metros, el disparo se va a la derecha del gong. Corrige con la torreta de deriva, ${app.touch ? 'las flechas de los lados de la cruceta' : 'J hacia la izquierda y L hacia la derecha'}, o apuntando hacia el lado del que viene el viento. La tabla de tiro te da cuántos mil por cada metro por segundo.`,
-    scope: true, zoom: 10, aim: ['g150', 0], elev: 'table', wind: { speed: 3, dir: 0 }, fire: 3, hl: ['KeyJ', 'KeyL'],
+    text: app => `El viento empuja la bala hacia donde sopla, y cuanto más lejos, más. Las banderas te lo dicen: cuanto más tendido está el paño, más fuerte sopla. El anemómetro, ${app.touch ? 'con el botón del viento' : 'con V'}, lo mide donde estás: velocidad, de qué hora viene y cuánto es cruzado; solo se ve sin mirar por el visor. Ahora sopla hacia la derecha a unos tres metros por segundo y, con la elevación bien marcada para 150 metros, el disparo se va a la derecha del gong. Corrige con la torreta de deriva, ${app.touch ? 'las flechas de los lados de la cruceta' : 'J hacia la izquierda y L hacia la derecha'}, o apuntando hacia el lado del que viene el viento. La tabla de tiro te da cuántos mil por cada metro por segundo.`,
+    scope: true, zoom: 10, aim: ['g150', 0], elev: 'table', wind: { speed: 3, dir: 0 }, fire: 3, hl: ['KeyJ', 'KeyL', 'KeyV'],
   },
   {
     title: 'Respiración y disparo',
-    text: app => `Tendido y con bípode el pulso apenas se nota, pero la respiración sube y baja la cruz. Dispara en la pausa entre respiraciones, con la cruz quieta sobre el blanco, ${app.touch ? 'con el botón rojo o con un toque corto de un segundo dedo' : 'con el botón izquierdo del ratón o con F'}. Tras cada disparo se acciona el cerrojo: hay casi un segundo hasta el siguiente. El cargador lleva diez cartuchos; recarga con ${app.touch ? 'el botón del cargador' : 'R'}. Si te eternizas mirando por el visor, el cansancio hace temblar la cruz: aparta el ojo y descansa.`,
+    text: app => `${PULSO[app.settings.pos]} Mantén el arma a nivel, con la burbuja centrada: si la inclinas, la elevación marcada se va hacia ese lado. Se inclina ${app.touch ? 'girando dos dedos sobre la pantalla' : 'con Mayús y las flechas izquierda y derecha'}. Dispara en la pausa entre respiraciones, con la cruz quieta sobre el blanco, ${app.touch ? 'con el botón rojo o con un toque corto de un segundo dedo' : 'con el botón izquierdo del ratón o con F'}. Tras cada disparo se acciona el cerrojo: hay casi un segundo hasta el siguiente. El cargador lleva diez cartuchos; recarga con ${app.touch ? 'el botón del cargador' : 'R'}. Si te eternizas mirando por el visor, el cansancio hace temblar la cruz: aparta el ojo y descansa.`,
     scope: true, zoom: 10, aim: ['g75', 0], elev: 'table', breath: true, fire: 4, hl: ['KeyF', 'KeyR'],
   },
   {
     title: 'Placas KYL y casillero',
-    text: app => `Las baterías KYL, «conoce tus límites», tienen cuatro placas de dos, uno y medio, uno y medio mil: valen de uno a cuatro puntos. En el tablero ves la distancia del último disparo, los impactos y los puntos, y en el casillero los puntos de cada disparo, con una equis en los fallos. ${app.touch ? 'El botón de la flecha circular' : 'T'} limpia los blancos y deja el casillero a cero. Ya puedes practicar.`,
-    scope: true, zoom: 16, aim: ['k100', 2], elev: 'table', fire: 3, hl: ['KeyT'],
+    text: app => `Las baterías KYL, «conoce tus límites», tienen cuatro placas de dos, uno y medio, uno y medio mil: valen de uno a cuatro puntos. En el tablero ves la distancia del último disparo, los impactos y los puntos, y en el casillero los puntos de cada disparo, con una equis en los fallos. ${app.touch ? 'El botón de la flecha circular' : 'T'} limpia los blancos y deja el casillero a cero. Si quieres tirar contra reloj, fija una cuenta atrás en el menú y arráncala ${app.touch ? 'con el botón del cronómetro' : 'con X'}. Ya puedes practicar.`,
+    scope: true, zoom: 16, aim: ['k100', 2], elev: 'table', fire: 3, hl: ['KeyT', 'KeyX'],
   },
 ];
 
@@ -72,7 +82,7 @@ export class PrsTutorial extends TutorialEngine {
   aimAt(id, i = 0) {
     const p = this.app.steel.plates.filter(q => q.target.id === id)[i];
     const pos = p.plate.getWorldPosition(new THREE.Vector3());
-    return { yaw: Math.atan2(-pos.x, -pos.z), pitch: Math.atan2(pos.y - EYE, Math.hypot(pos.x, pos.z)), d: p.d };
+    return { yaw: Math.atan2(-pos.x, -pos.z), pitch: Math.atan2(pos.y - this.app.shooter.eye, Math.hypot(pos.x, pos.z)), d: p.d };
   }
 
   reset() {
@@ -80,7 +90,7 @@ export class PrsTutorial extends TutorialEngine {
     s.ads = false; s.adsHold = false;
     s.zoom = 8; s.drawScope();
     s.elev = s.wind = 0;
-    s.yaw = s.pitch = 0;
+    s.yaw = s.pitch = 0; s.cant = 0;
     s.fatigue = 0; s.breathDemo = false;
     s.rounds = s.weapon.capacity; s.reloading = null;
     app.windOverride = null;
@@ -97,7 +107,7 @@ export class PrsTutorial extends TutorialEngine {
     s.fatigue = 0;
     s.breathDemo = !!step.breath;
     if (step.zoom && s.zoom !== step.zoom) { s.zoom = step.zoom; s.drawScope(); }
-    s.elev = 0; s.wind = 0;
+    s.elev = 0; s.wind = 0; s.cant = 0;
     if (step.elev === 'table' && !step.dialAt) s.elev = this.tableElev(step);
     app.windOverride = step.wind || { speed: 0, dir: 0 };
     app.toggleDope(!!step.dope);

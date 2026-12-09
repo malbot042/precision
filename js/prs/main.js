@@ -10,7 +10,7 @@ import * as Audio from '../audio.js';
 import { $, load, save, createRenderer, envMapFor, toast, registerSW } from '../common.js';
 import { buildField } from './field.js';
 import { buildSteel } from './steel.js';
-import { Rifle } from './rifle.js';
+import { Rifle, POSITIONS } from './rifle.js';
 import { PrsTutorial } from './steps.js';
 import { dropMil, driftMil, ZERO } from './ballistics.js';
 
@@ -22,6 +22,9 @@ const WINDS = {
   gusty: { label: 'Variable', base: [2, 4], gust: 1.6, veer: 0.45, note: 'Viento racheado que cambia de fuerza y algo de dirección. Dispara cuando las banderas se calmen.' },
 };
 
+// Segundos de la cuenta atrás: entero de 1 a 999 (tres cifras)
+const clampTimer = v => Math.min(999, Math.max(1, Math.round(Number(v)) || 120));
+
 class PrsApp {
   constructor() {
     this.keys = new Set();
@@ -29,8 +32,11 @@ class PrsApp {
     this.last = null;   // último disparo: { hit, d, pts }
     this.shots = [];    // casillero
     this.dopeOpen = false;
-    this.settings = Object.assign({ wind: 'light', voice: true }, load(SETTINGS_KEY, {}));
+    this.settings = Object.assign({ wind: 'light', voice: true, pos: 'prone', anemo: true, timer: 120 }, load(SETTINGS_KEY, {}));
     if (!WINDS[this.settings.wind]) this.settings.wind = 'light';
+    if (!POSITIONS[this.settings.pos]) this.settings.pos = 'prone';
+    this.settings.timer = clampTimer(this.settings.timer);
+    this.crono = { left: this.settings.timer, running: false, ended: false }; // cuenta atrás (X)
     this.newWind();
 
     const r = this.renderer = createRenderer();
@@ -62,6 +68,8 @@ class PrsApp {
     this.bindInput();
     this.bindOptions();
     this.optionsChanged();
+    this.toggleAnemo(!!this.settings.anemo);
+    this.renderCrono();
     this.onResize();
     addEventListener('resize', () => this.onResize());
     this.timer = new THREE.Timer();
@@ -93,6 +101,7 @@ class PrsApp {
 
   // ---------------- Opciones ----------------
   setWind(k) { this.settings.wind = k; this.newWind(); this.optionsChanged(); }
+  setPos(k) { this.settings.pos = k; this.optionsChanged(); }
   setVoice(on) { this.settings.voice = on; if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); this.optionsChanged(); }
   optionsChanged() {
     save(SETTINGS_KEY, this.settings);
@@ -100,11 +109,27 @@ class PrsApp {
     document.querySelectorAll('#opt-voice button').forEach(b => b.classList.toggle('active', (b.dataset.v === '1') === !!this.settings.voice));
     $('tut-audio').checked = !!this.settings.voice;
     $('wind-note').textContent = WINDS[this.settings.wind].note;
+    document.querySelectorAll('#opt-pos button').forEach(b => b.classList.toggle('active', b.dataset.p === this.settings.pos));
+    $('pos-note').textContent = POSITIONS[this.settings.pos].note;
+    if (this.shooter.pos !== POSITIONS[this.settings.pos]) { this.shooter.setPosition(this.settings.pos); this.field.setPosition(this.settings.pos); }
   }
   bindOptions() {
     $('opt-wind').innerHTML = Object.entries(WINDS).map(([k, v]) => `<button data-w="${k}">${v.label}</button>`).join('');
     document.querySelectorAll('#opt-wind button').forEach(b => b.onclick = () => this.setWind(b.dataset.w));
+    $('opt-pos').innerHTML = Object.entries(POSITIONS).map(([k, v]) => `<button data-p="${k}">${v.label}</button>`).join('');
+    document.querySelectorAll('#opt-pos button').forEach(b => b.onclick = () => this.setPos(b.dataset.p));
     document.querySelectorAll('#opt-voice button').forEach(b => b.onclick = () => this.setVoice(b.dataset.v === '1'));
+    // cuenta atrás: solo cifras, tres como mucho; al confirmar se ajusta a 1–999 y se pone el crono a ese tiempo
+    const ti = $('opt-timer');
+    ti.value = this.settings.timer;
+    ti.addEventListener('input', () => { const v = ti.value.replace(/\D/g, '').slice(0, 3); if (v !== ti.value) ti.value = v; });
+    ti.addEventListener('change', () => {
+      this.settings.timer = clampTimer(ti.value);
+      ti.value = this.settings.timer;
+      save(SETTINGS_KEY, this.settings);
+      this.resetCrono();
+    });
+    ti.addEventListener('keydown', e => { if (e.key === 'Enter') ti.blur(); });
   }
 
   // ---------------- HUD ----------------
@@ -115,7 +140,7 @@ class PrsApp {
     this.last = r;
     this.shots.push(r);
     const el = $('hitpop');
-    el.innerHTML = r.hit ? `<span class="zA">¡Acero! ${r.d} m${r.pts > 1 ? ` · ${r.pts} puntos` : ''}</span>` : `<span class="zM">Fallo${r.d ? ` · ${r.d} m` : ''}</span>`;
+    el.innerHTML = r.hit ? `<span class="zA">Impacto · ${r.d} m${r.pts > 1 ? ` · ${r.pts} puntos` : ''}</span>` : `<span class="zM">Fallo${r.d ? ` · ${r.d} m` : ''}</span>`;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
     this.updateScore();
   }
@@ -153,6 +178,67 @@ class PrsApp {
       <table><tr><th>m</th><th>Elev. (mil)</th><th>Viento 1 m/s</th></tr>${rows}</table>
       <p>Marca la elevación en la torreta, o súbete esos mil con la retícula. El viento empuja la bala hacia donde sopla: corrige hacia el otro lado.<br>${wind}</p>`;
   }
+  // Anemómetro (V): opcional, se guarda con las opciones; solo se ve sin mirar por el visor (css/prs.css)
+  toggleAnemo(on = !this.settings.anemo) {
+    this.settings.anemo = on;
+    save(SETTINGS_KEY, this.settings);
+    $('anemo').classList.toggle('hidden', !on);
+    if (on) this.renderAnemo();
+  }
+  // Lectura del anemómetro: velocidad, de dónde viene el viento (en horas del reloj, 12 = desde los blancos)
+  // y componente cruzada (la que cuenta en la tabla de tiro). La flecha va hacia donde sopla, vista desde arriba
+  // con los blancos hacia arriba.
+  renderAnemo() {
+    const wx = this.windX, wz = this.windZ, speed = Math.hypot(wx, wz);
+    const f1 = v => v.toFixed(1).replace('.', ',');
+    $('an-speed').textContent = f1(speed);
+    const arrow = $('an-arrow');
+    arrow.style.opacity = speed < 0.05 ? 0 : 1;
+    arrow.setAttribute('transform', `rotate(${THREE.MathUtils.radToDeg(Math.atan2(wx, -wz)).toFixed(1)} 32 32)`);
+    if (speed < 0.05) { $('an-from').textContent = 'en calma'; $('an-cross').textContent = '0,0'; return; }
+    const from = Math.atan2(-wx, wz); // ángulo, en sentido horario desde el frente, del que viene el viento
+    const h = ((Math.round(from / (Math.PI / 6)) % 12) + 12) % 12 || 12;
+    $('an-from').textContent = `viene de las ${h}`;
+    $('an-cross').textContent = `${f1(Math.abs(wx))} ${wx > 0.05 ? '→' : wx < -0.05 ? '←' : ''}`;
+  }
+  // ---------------- Cuenta atrás ----------------
+  // X arranca desde el tiempo del menú; si está en marcha, la para y vuelve al tiempo inicial.
+  // Pitidos cortos en los últimos 3 s y uno largo al llegar a cero. Con el menú abierto no corre.
+  toggleCrono() {
+    const c = this.crono;
+    if (c.running) { this.resetCrono(); return; }
+    Object.assign(c, { left: this.settings.timer, running: true, ended: false });
+    Audio.timerBeep();
+    this.renderCrono();
+  }
+  resetCrono() {
+    Object.assign(this.crono, { left: this.settings.timer, running: false, ended: false });
+    this.renderCrono();
+    this.syncTouch();
+  }
+  updateCrono(dt) {
+    const c = this.crono;
+    if (!c.running) return;
+    const before = Math.ceil(c.left);
+    c.left -= dt;
+    if (c.left <= 0) {
+      Object.assign(c, { left: 0, running: false, ended: true });
+      Audio.timerBeep(true);
+      this.toast('¡Tiempo!');
+      this.syncTouch();
+    } else if (Math.ceil(c.left) < before && before <= 4) Audio.timerBeep();
+    this.renderCrono();
+  }
+  renderCrono() {
+    const c = this.crono, s = Math.ceil(c.left - 1e-6);
+    const txt = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (txt !== this.cronoTxt) { this.cronoTxt = txt; $('b-timer').textContent = txt; }
+    const cell = $('b-timer').parentElement;
+    cell.classList.toggle('run', c.running);
+    cell.classList.toggle('low', c.running && s <= 10);
+    if (c.ended !== cell.classList.contains('end')) cell.classList.toggle('end', c.ended);
+  }
+
   toggleDope(on = !this.dopeOpen) {
     this.dopeOpen = on;
     if (on) this.renderDope();
@@ -239,6 +325,8 @@ class PrsApp {
       case 'KeyJ': sh.dial(0, -1); break;
       case 'KeyL': sh.dial(0, 1); break;
       case 'KeyC': this.toggleDope(); break;
+      case 'KeyV': this.toggleAnemo(); break;
+      case 'KeyX': this.toggleCrono(); break;
       case 'KeyT': sh.resetTarget(); this.toast('Blancos limpios: casillero a cero'); break;
     }
     this.syncTouch();
@@ -253,6 +341,8 @@ class PrsApp {
   syncTouch() {
     $('touch').classList.toggle('aiming', this.shooter.isAiming());
     $('touch').classList.toggle('dope', this.dopeOpen);
+    $('touch').classList.toggle('anemo', !!this.settings.anemo);
+    $('touch').classList.toggle('crono', this.crono.running);
   }
   // Gestos: 1.er dedo arrastra = apunta (mirando por el visor); un toque corto con otro dedo = dispara
   bindTouch() {
@@ -265,15 +355,26 @@ class PrsApp {
       e.preventDefault();
       for (const t of e.changedTouches) fingers.set(t.identifier, { role: Math.min(1, fingers.size), x: t.clientX, y: t.clientY, t0: performance.now(), moved: 0 });
     }, { passive: false });
+    // dos dedos girando: inclinan el arma (medio grado por grado de giro); mientras giran, no se apunta
+    const pairAngle = () => { const [a, b] = [...fingers.values()]; return Math.atan2(b.y - a.y, b.x - a.x); };
     canvas.addEventListener('touchmove', e => {
       e.preventDefault();
+      const pair = fingers.size === 2, a0 = pair ? pairAngle() : 0;
       for (const t of e.changedTouches) {
         const f = fingers.get(t.identifier);
         if (!f) continue;
         const dx = t.clientX - f.x, dy = t.clientY - f.y;
         f.x = t.clientX; f.y = t.clientY;
         f.moved += Math.abs(dx) + Math.abs(dy);
-        if (!this.paused && f.role === 0) sh.look(dx * 0.5, dy * 0.5); // medio píxel de imagen por píxel de dedo: más fino
+        if (!this.paused && f.role === 0 && !this.twisting) sh.look(dx * 0.5, dy * 0.5); // medio píxel de imagen por píxel de dedo: más fino
+      }
+      if (pair) {
+        let d = pairAngle() - a0;
+        if (d > Math.PI) d -= 2 * Math.PI; else if (d < -Math.PI) d += 2 * Math.PI;
+        this.twist = (this.twist || 0) + d;
+        if (!this.twisting && Math.abs(this.twist) > 0.06) this.twisting = true; // umbral: unos 3,5°
+        if (this.twisting && !this.paused) sh.cantBy(THREE.MathUtils.radToDeg(d) * 0.5);
+        if (this.twisting) for (const f of fingers.values()) f.moved += 100; // un giro no es un toque de disparo
       }
     }, { passive: false });
     const end = e => {
@@ -281,6 +382,7 @@ class PrsApp {
         const f = fingers.get(t.identifier);
         if (!f) continue;
         fingers.delete(t.identifier);
+        if (fingers.size < 2) { this.twist = 0; this.twisting = false; }
         if (e.type === 'touchend' && f.role === 1 && f.moved < 14 && performance.now() - f.t0 < 350) { Audio.initAudio(); this.act('KeyF'); }
       }
     };
@@ -308,6 +410,8 @@ class PrsApp {
     this.updateWind(this.shooter.time);
     this.field.update(this.shooter.time, this.windX, this.windZ);
     if (this.dopeOpen && (this.dopeT = (this.dopeT || 0) + dt) > 0.5) { this.dopeT = 0; this.renderDope(); }
+    if (this.settings.anemo && (this.anemoT = (this.anemoT || 0) + dt) > 0.25) { this.anemoT = 0; this.renderAnemo(); }
+    if (!this.paused) this.updateCrono(dt);
     if (this.tutorial.active) this.tutorial.update(dt);
     this.shooter.update(dt, this.paused ? new Set() : this.keys);
     this.renderer.clear();

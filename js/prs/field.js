@@ -102,7 +102,7 @@ function windFlag(color) {
   return { group: g, update };
 }
 
-// Construye el campo y lo añade a la escena. Devuelve { group, shootables, flags, update }
+// Construye el campo y lo añade a la escena. Devuelve { group, shootables, distanceSign, setPosition, update }
 export function buildField(scene) {
   const g = new THREE.Group();
   const shootables = [];
@@ -212,6 +212,21 @@ export function buildField(scene) {
   mat.rotation.x = -Math.PI / 2;
   mat.position.set(0, 0.01, 0.6);
   g.add(mat);
+  // Mesa de tiro (posición en mesa): tablero a 0,8 m, de z = +0,3 a −1,0, sobre cuatro patas
+  const bench = new THREE.Group();
+  const wood = new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 0.8 });
+  const top = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 1.3), wood);
+  top.position.set(0, 0.775, -0.35);
+  top.castShadow = top.receiveShadow = true;
+  bench.add(top);
+  for (const x of [-0.38, 0.38]) for (const z of [0.22, -0.92]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.75, 0.06), wood);
+    leg.position.set(x, 0.375, z);
+    leg.castShadow = true;
+    bench.add(leg);
+  }
+  bench.visible = false;
+  g.add(bench);
 
   // Banderas de viento entre las calles de los blancos (distancia, ángulo en rad, color)
   const flags = [[40, -0.075, 0xe8542f], [110, 0.012, 0xf2c230], [175, 0.11, 0xe8542f]].map(([d, a, c]) => {
@@ -224,6 +239,8 @@ export function buildField(scene) {
   scene.add(g);
   return {
     group: g, shootables, distanceSign,
+    // puesto según la posición de tiro: esterilla tendido, mesa sentado; de pie, nada (el trípode va con la carabina)
+    setPosition: key => { mat.visible = key === 'prone'; bench.visible = key === 'bench'; },
     update: (t, wx, wz) => flags.forEach((f, i) => f.update(t + i * 1.7, wx, wz)),
   };
 }

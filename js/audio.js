@@ -85,6 +85,12 @@ export function steelRing(delay, size = 0.2) {
   for (const [k, g] of [[1, 0.22], [2.76, 0.1], [5.4, 0.05]]) tone(t, f * k, 0.5 / Math.sqrt(k), { type: 'sine', gain: g * far, attack: 0.001 });
 }
 
+// Pitido de la cuenta atrás: corto en los últimos segundos y largo al llegar a cero
+export function timerBeep(long = false) {
+  if (!ctx) return;
+  tone(ctx.currentTime, long ? 1320 : 1760, long ? 0.7 : 0.09, { type: 'square', gain: 0.12, attack: 0.003 });
+}
+
 // Clic de las torretas del visor
 export function turretClick() {
   if (!ctx) return;
