@@ -103,6 +103,8 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 - **Respiración y cansancio** según la posición: en mesa y tendido la cruz apenas se mueve; de pie con trípode el cuerpo se balancea, la respiración se nota más y se cansa antes; **cerrojo** entre disparos y cargador de 10.
 - **Cuenta atrás** programable (de 1 a 999 s, en el menú). Al arrancarla con X empieza una **etapa**: blancos nuevos al azar (de 1 a 3 placas a 25, 50, 75, 100, 150 y 200 m), 10 disparos y un punto por placa, como en PRS Rimfire. Pitidos al final.
 - Con la voz activada, cada acierto se canta en voz alta: «Impacto».
+- **Distancias al azar** (opción): los blancos se colocan entre 25 y 200 m, sin cartel.
+- **Torreta inteligente** opcional (B): con visor, mide la distancia al blanco de la cruz y dice cuánto marcar en elevación y deriva.
 - **Tablero** con la distancia del último disparo, disparos, impactos, puntos y crono, y el casillero de puntos por disparo. **Tutorial** de 10 pasos con voz.
 
 | Tecla / ratón | Móvil | Acción |
@@ -118,6 +120,7 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 | X | botón del cronómetro | Cuenta atrás y etapa al azar: arrancar / parar (el tiempo, en el menú) |
 | Mayús + ← → | dos dedos girando | Inclinar el arma |
 | N | botón del nivel | Medidor de ángulo |
+| B | botón de la torreta | Torreta inteligente: distancia y correcciones (con visor) |
 | R · T · Esc | botones | Recargar · blancos limpios · menú |
 
 | El campo | Corregir con la retícula | Móvil |

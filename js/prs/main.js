@@ -9,13 +9,19 @@ import * as THREE from 'three';
 import * as Audio from '../audio.js';
 import { $, load, save, createRenderer, envMapFor, toast, registerSW } from '../common.js';
 import { buildField } from './field.js';
-import { buildSteel, randomStage } from './steel.js';
+import { buildSteel, randomStage, randomTargets, randomDistances, TARGETS } from './steel.js';
 import { Rifle, POSITIONS } from './rifle.js';
 import { PrsTutorial } from './steps.js';
 import { dropMil, driftMil, ZERO } from './ballistics.js';
 
 const SETTINGS_KEY = 'prs.settings';
 const STAGE_SHOTS = 10; // disparos de una etapa con cuenta atrás
+// Distancias de los blancos: las de siempre, con cartel, o al azar entre 25 y 200 m, sin cartel
+const DISTS = {
+  fixed: { label: 'Fijas', note: 'Gongs a 25, 50, 75, 100, 150 y 200 m y KYL a 50 y 100 m, cada uno con su cartel.' },
+  random: { label: 'Al azar', note: 'Los blancos se colocan a distancias al azar entre 25 y 200 m, sin cartel: mídelas con la torreta inteligente. T los vuelve a colocar.' },
+};
+const CENTER = new THREE.Vector2(0, 0);
 // Viento: velocidad base (m/s), rachas (m/s) y cuánto cambia la dirección (rad)
 const WINDS = {
   calm: { label: 'Sin viento', base: [0, 0], gust: 0, veer: 0, note: 'Aire en calma: solo cuenta la caída de la bala.' },
@@ -33,10 +39,11 @@ class PrsApp {
     this.last = null;   // último disparo: { hit, d, pts }
     this.shots = [];    // casillero
     this.dopeOpen = false;
-    this.settings = Object.assign({ wind: 'light', voice: true, pos: 'prone', anemo: true, timer: 120 }, load(SETTINGS_KEY, {}));
+    this.settings = Object.assign({ wind: 'light', voice: true, pos: 'prone', anemo: true, timer: 120, dist: 'fixed', smart: false }, load(SETTINGS_KEY, {}));
     if (!WINDS[this.settings.wind]) this.settings.wind = 'light';
     if (!POSITIONS[this.settings.pos]) this.settings.pos = 'prone';
     this.settings.timer = clampTimer(this.settings.timer);
+    if (!DISTS[this.settings.dist]) this.settings.dist = 'fixed';
     this.crono = { left: this.settings.timer, running: false, ended: false }; // cuenta atrás (X)
     this.newWind();
 
@@ -66,11 +73,16 @@ class PrsApp {
     this.shooter.vmScene.environment = this.envMap;
     this.shooter.vmScene.environmentIntensity = 0.8;
     this.tutorial = new PrsTutorial(this);
+    this.baseRandom = false; // los blancos de base se montan a sus distancias (buildSteel)
+    this.resetBase();
+    this.smartRay = new THREE.Raycaster();
+    this.smartRay.far = 400;
 
     this.bindInput();
     this.bindOptions();
     this.optionsChanged();
     this.toggleAnemo(!!this.settings.anemo);
+    this.toggleSmart(!!this.settings.smart);
     this.renderCrono();
     this.onResize();
     addEventListener('resize', () => this.onResize());
@@ -104,6 +116,7 @@ class PrsApp {
   // ---------------- Opciones ----------------
   setWind(k) { this.settings.wind = k; this.newWind(); this.optionsChanged(); }
   setPos(k) { this.settings.pos = k; this.optionsChanged(); }
+  setDist(k) { if (k === this.settings.dist) return; this.settings.dist = k; this.optionsChanged(); this.shooter.resetTarget(); }
   setVoice(on) { this.settings.voice = on; if (!on && 'speechSynthesis' in window) speechSynthesis.cancel(); this.optionsChanged(); }
   optionsChanged() {
     save(SETTINGS_KEY, this.settings);
@@ -113,6 +126,8 @@ class PrsApp {
     $('wind-note').textContent = WINDS[this.settings.wind].note;
     document.querySelectorAll('#opt-pos button').forEach(b => b.classList.toggle('active', b.dataset.p === this.settings.pos));
     $('pos-note').textContent = POSITIONS[this.settings.pos].note;
+    document.querySelectorAll('#opt-dist button').forEach(b => b.classList.toggle('active', b.dataset.d === this.settings.dist));
+    $('dist-note').textContent = DISTS[this.settings.dist].note;
     if (this.shooter.pos !== POSITIONS[this.settings.pos]) { this.shooter.setPosition(this.settings.pos); this.field.setPosition(this.settings.pos); }
   }
   bindOptions() {
@@ -120,6 +135,8 @@ class PrsApp {
     document.querySelectorAll('#opt-wind button').forEach(b => b.onclick = () => this.setWind(b.dataset.w));
     $('opt-pos').innerHTML = Object.entries(POSITIONS).map(([k, v]) => `<button data-p="${k}">${v.label}</button>`).join('');
     document.querySelectorAll('#opt-pos button').forEach(b => b.onclick = () => this.setPos(b.dataset.p));
+    $('opt-dist').innerHTML = Object.entries(DISTS).map(([k, v]) => `<button data-d="${k}">${v.label}</button>`).join('');
+    document.querySelectorAll('#opt-dist button').forEach(b => b.onclick = () => this.setDist(b.dataset.d));
     document.querySelectorAll('#opt-voice button').forEach(b => b.onclick = () => this.setVoice(b.dataset.v === '1'));
     // cuenta atrás: solo cifras, tres como mucho; al confirmar se ajusta a 1–999 y se pone el crono a ese tiempo
     const ti = $('opt-timer');
@@ -137,6 +154,14 @@ class PrsApp {
   // ---------------- HUD ----------------
   toast(msg) { toast(msg); }
 
+  // Blancos de base según la opción de distancias (al azar: colocación nueva cada vez). El tutorial usa los fijos.
+  resetBase() {
+    const random = this.settings.dist === 'random' && !this.tutorial.active;
+    if (!random && !this.baseRandom) return;
+    this.steel.setBase(random ? randomTargets() : TARGETS, !random);
+    this.baseRandom = random;
+    this.refreshShootables();
+  }
   // Lo que puede tocar una bala: el campo y el montaje de blancos a la vista (fijo o de la etapa)
   refreshShootables() { this.shootables = [...this.field.shootables, ...this.steel.shootables]; }
 
@@ -239,6 +264,44 @@ class PrsApp {
     $('an-from').textContent = `viene de las ${h}`;
     $('an-cross').textContent = `${f1(Math.abs(wx))} ${wx > 0.05 ? '→' : wx < -0.05 ? '←' : ''}`;
   }
+  // ---------------- Torreta inteligente ----------------
+  // B: opcional, se guarda con las opciones; solo se ve mirando por el visor (css/prs.css). Mide con un rayo la
+  // distancia a lo que hay bajo la cruz y, con la tabla balística y el viento cruzado del momento, da la elevación
+  // y la deriva que hay que marcar en las torretas, y cuánto falta desde lo que llevan marcado.
+  toggleSmart(on = !this.settings.smart) {
+    this.settings.smart = on;
+    save(SETTINGS_KEY, this.settings);
+    $('smart').classList.toggle('on', on);
+    if (on) this.renderSmart();
+    this.syncTouch();
+  }
+  renderSmart() {
+    const rc = this.smartRay;
+    this.camera.updateMatrixWorld();
+    rc.setFromCamera(CENTER, this.camera);
+    const h = rc.intersectObjects(this.shootables, false)[0];
+    const sm = $('smart');
+    sm.classList.toggle('steel', h?.object.userData.hit?.kind === 'steel');
+    if (!h) { $('sm-d').textContent = '—'; $('sm-e').textContent = $('sm-w').textContent = '—'; $('sm-de').textContent = $('sm-dw').textContent = ''; return; }
+    const sh = this.shooter, d = h.distance;
+    const r1 = v => Math.round(v * 10) / 10;
+    const elev = r1(dropMil(d)), wind = r1(-driftMil(d, this.windX)); // deriva: hacia el lado del que viene el viento
+    const f = v => Math.abs(v).toFixed(1).replace('.', ',');
+    const side = v => (v > 0 ? ' D' : v < 0 ? ' I' : '');
+    // lo que falta: + sube o lleva a la derecha; en clics de 0,1 mil
+    const todo = (need, now, up, down) => {
+      const k = Math.round((need - now) * 10);
+      return k ? `${k > 0 ? up : down} ${Math.abs(k)} clic${Math.abs(k) > 1 ? 's' : ''}` : '✓ marcada';
+    };
+    $('sm-d').textContent = `${Math.round(d)} m`;
+    $('sm-e').textContent = (elev < 0 ? '−' : '') + f(elev);
+    $('sm-w').textContent = f(wind) + side(wind);
+    $('sm-de').textContent = todo(elev, sh.elev, '↑', '↓');
+    $('sm-dw').textContent = todo(wind, sh.wind, '→', '←');
+    $('sm-de').classList.toggle('ok', Math.round((elev - sh.elev) * 10) === 0);
+    $('sm-dw').classList.toggle('ok', Math.round((wind - sh.wind) * 10) === 0);
+  }
+
   // ---------------- Cuenta atrás ----------------
   // X arranca desde el tiempo del menú; si está en marcha, la para y vuelve al tiempo inicial.
   // Pitidos cortos en los últimos 3 s y uno largo al llegar a cero. Con el menú abierto no corre.
@@ -256,7 +319,8 @@ class PrsApp {
   // casillero a cero y 10 disparos como mucho. Termina con el décimo impacto o fallo, al acabarse el tiempo
   // (las balas ya en el aire cuentan) o pulsando X. El montaje se queda para seguir tirando libre hasta T.
   startStage() {
-    this.steel.setStage(randomStage());
+    const random = this.settings.dist === 'random';
+    this.steel.setStage(randomStage(random ? randomDistances(6) : undefined), !random);
     this.refreshShootables();
     const sh = this.shooter;
     sh.rounds = sh.weapon.capacity; sh.reloading = null;
@@ -412,6 +476,7 @@ class PrsApp {
       case 'KeyC': this.toggleDope(); break;
       case 'KeyV': this.toggleAnemo(); break;
       case 'KeyN': this.toggleLevel(); break;
+      case 'KeyB': this.toggleSmart(); break;
       case 'KeyX': this.toggleCrono(); break;
       case 'KeyT': sh.resetTarget(); this.toast('Blancos fijos y limpios: casillero a cero'); break;
     }
@@ -429,6 +494,7 @@ class PrsApp {
     $('touch').classList.toggle('dope', this.dopeOpen);
     $('touch').classList.toggle('anemo', !!this.settings.anemo);
     $('touch').classList.toggle('level', !!this.levelOpen);
+    $('touch').classList.toggle('smart', !!this.settings.smart);
     $('touch').classList.toggle('crono', this.crono.running);
   }
   // Gestos: 1.er dedo arrastra = apunta (mirando por el visor); un toque corto con otro dedo = dispara
@@ -498,6 +564,7 @@ class PrsApp {
     this.field.update(this.shooter.time, this.windX, this.windZ);
     if (this.dopeOpen && (this.dopeT = (this.dopeT || 0) + dt) > 0.5) { this.dopeT = 0; this.renderDope(); }
     if (this.settings.anemo && (this.anemoT = (this.anemoT || 0) + dt) > 0.25) { this.anemoT = 0; this.renderAnemo(); }
+    if (this.settings.smart && this.shooter.scoped() && (this.smartT = (this.smartT || 0) + dt) > 0.1) { this.smartT = 0; this.renderSmart(); }
     if (!this.paused) this.updateCrono(dt);
     if (this.tutorial.active) this.tutorial.update(dt);
     this.shooter.update(dt, this.paused ? new Set() : this.keys);

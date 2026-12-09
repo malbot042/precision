@@ -50,8 +50,8 @@ const STEPS = [
   },
   {
     title: 'Marcar la torreta',
-    text: app => `La forma más precisa de corregir es la torreta de elevación: cada clic sube el impacto una décima de mil. ${app.touch ? 'Usa las flechas de arriba y abajo de la cruceta de la derecha' : 'Usa I para subir y K para bajar'} hasta marcar la elevación de la tabla para 100 metros, ${f1(dropMil(100))} mil. Abajo a la derecha ves lo que llevas marcado. Ahora, con la cruz en el centro del gong, el disparo da en el acero: escucha el golpe, que llega un poco después.`,
-    scope: true, zoom: 12, aim: ['g100', 0], elev: 'table', dialAt: 1.5, fire: 5, hl: ['KeyI', 'KeyK'],
+    text: app => `La forma más precisa de corregir es la torreta de elevación: cada clic sube el impacto una décima de mil. ${app.touch ? 'Usa las flechas de arriba y abajo de la cruceta de la derecha' : 'Usa I para subir y K para bajar'} hasta marcar la elevación de la tabla para 100 metros, ${f1(dropMil(100))} mil. Abajo a la derecha ves lo que llevas marcado. Ahora, con la cruz en el centro del gong, el disparo da en el acero: escucha el golpe, que llega un poco después. Si activas la torreta inteligente, ${app.touch ? 'con su botón' : 'con B'}, al mirar por el visor mide la distancia a lo que hay bajo la cruz y te dice cuánto marcar en elevación y en deriva, y cuántos clics te faltan.`,
+    scope: true, zoom: 12, aim: ['g100', 0], elev: 'table', dialAt: 1.5, fire: 5, hl: ['KeyI', 'KeyK', 'KeyB'],
   },
   {
     title: 'Corregir con la retícula',

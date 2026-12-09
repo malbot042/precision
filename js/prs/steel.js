@@ -27,17 +27,29 @@ const markM = new THREE.MeshBasicMaterial({ color: 0x55575a });
 // Etapa al azar (cuenta atrás): a 25, 50, 75, 100, 150 y 200 m, un grupo de 1 a 3 placas blancas de 1 a 2,5 mil
 // (más grandes las lejanas), en posiciones laterales barajadas para que ningún grupo tape a otro. Como en el
 // reglamento de PRS Rimfire, cada placa vale un punto (y solo la primera vez que se le da).
+// Con distancias al azar (opción del menú) se le pasan otras seis distancias.
 export const STAGE_DISTANCES = [25, 50, 75, 100, 150, 200];
-export function randomStage() {
-  const slots = STAGE_DISTANCES.map((_, i) => -0.14 + i * 0.056).sort(() => Math.random() - 0.5);
+export function randomStage(distances = STAGE_DISTANCES) {
+  const slots = distances.map((_, i) => -0.14 + i * 0.056).sort(() => Math.random() - 0.5);
   const pick = a => a[Math.floor(Math.random() * a.length)];
-  return STAGE_DISTANCES.map((d, i) => {
+  return distances.map((d, i) => {
     const n = 1 + Math.floor(Math.random() * 3);
     const sizes = d >= 150 ? [1.5, 2, 2.5] : [1, 1.5, 2];
     const plates = Array.from({ length: n }, () => [pick(sizes), 1]).sort((a, b) => b[0] - a[0]);
-    return { id: `s${d}`, d, a: slots[i] + (Math.random() - 0.5) * 0.02, plates, stage: true };
+    return { id: `s${i}`, d, a: slots[i] + (Math.random() - 0.5) * 0.02, plates, stage: true };
   });
 }
+
+// Distancias al azar (opción del menú): n metros enteros entre 25 y 200, de menor a mayor y separados al menos
+// 8 m, para que los blancos no se amontonen
+export function randomDistances(n) {
+  for (;;) {
+    const ds = Array.from({ length: n }, () => 25 + Math.floor(Math.random() * 176)).sort((a, b) => a - b);
+    if (ds.every((d, i) => !i || d - ds[i - 1] >= 8)) return ds;
+  }
+}
+// Los blancos fijos (gongs y KYL, con sus ángulos) a distancias al azar: de izquierda a derecha, cada vez más lejos
+export const randomTargets = () => { const ds = randomDistances(TARGETS.length); return TARGETS.map((t, i) => ({ ...t, d: ds[i] })); };
 
 // Un soporte con sus placas: patas, travesaño, placas colgadas de cadenas y cartel de distancia.
 // Añade las placas a `plates` y lo que se puede tocar a `shootables`.
@@ -85,36 +97,48 @@ function buildStand(t, parent, plates, shootables, distanceSign) {
     x += D + gap;
   });
 
+  if (!distanceSign) return; // distancias al azar: sin carteles, se miden con la torreta inteligente
   const sign = distanceSign(t.d);
   sign.position.set(-(total / 2 + gap * 2 + 0.25 + t.d * 0.004), 0, 0.3);
   stand.add(sign);
 }
 
 // Crea los blancos fijos. distanceSign(d): cartel de metros (de field.js).
-// Devuelve { group, plates, shootables, hit, reset, update, setStage }; plates y shootables son los del montaje
-// a la vista: los fijos o los de la etapa.
+// Hay dos montajes: el de base (los blancos de práctica, a sus distancias o al azar) y, durante una etapa, el de
+// la etapa, que tapa al de base. Devuelve { plates, shootables, hit, reset, update, setBase, setStage }; plates y
+// shootables son los del montaje a la vista.
 export function buildSteel(scene, distanceSign) {
-  const g = new THREE.Group();
-  const plates = [], shootables = [];
-  for (const t of TARGETS) buildStand(t, g, plates, shootables, distanceSign);
-  scene.add(g);
+  // Monta una lista de blancos (como TARGETS) en un grupo nuevo; signs: con carteles de distancia
+  const build = (targets, signs) => {
+    const group = new THREE.Group(), plates = [], shootables = [];
+    for (const t of targets) buildStand(t, group, plates, shootables, signs ? distanceSign : null);
+    scene.add(group);
+    return { group, plates, shootables };
+  };
+  const dispose = l => {
+    scene.remove(l.group);
+    l.group.traverse(o => {
+      if (!o.isMesh) return;
+      o.geometry.dispose();
+      if (o.material.map) { o.material.map.dispose(); o.material.dispose(); } // carteles (los demás materiales son compartidos)
+    });
+  };
+  let base = build(TARGETS, true), stage = null;
+  const activate = () => {
+    const l = stage || base;
+    base.group.visible = !stage;
+    api.plates = l.plates; api.shootables = l.shootables;
+  };
 
-  let stageGroup = null;
   const api = {
-    group: g, plates, shootables,
-    // Pone el montaje de una etapa (lista de blancos como TARGETS) o, con null, vuelve a los blancos fijos
-    setStage(targets) {
-      if (stageGroup) {
-        scene.remove(stageGroup);
-        stageGroup.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
-        stageGroup = null;
-      }
-      g.visible = !targets;
-      if (!targets) { api.plates = plates; api.shootables = shootables; return; }
-      stageGroup = new THREE.Group();
-      api.plates = []; api.shootables = [];
-      for (const t of targets) buildStand(t, stageGroup, api.plates, api.shootables, distanceSign);
-      scene.add(stageGroup);
+    plates: base.plates, shootables: base.shootables,
+    // Cambia los blancos de base (TARGETS o randomTargets()); signs: con carteles de distancia
+    setBase(targets, signs = true) { dispose(base); base = build(targets, signs); activate(); },
+    // Pone el montaje de una etapa (lista de blancos como TARGETS) o, con null, vuelve a los de base
+    setStage(targets, signs = true) {
+      if (stage) { dispose(stage); stage = null; }
+      if (targets) stage = build(targets, signs);
+      activate();
     },
     // Impacto en una placa: marca de plomo en el punto (coordenadas del mundo) y empujón al péndulo
     hit(info, worldPoint) {

@@ -241,6 +241,7 @@ export class Rifle {
   // Blancos limpios y casillero a cero
   resetTarget() {
     this.app.clearStage();
+    this.app.resetBase();
     this.app.steel.reset();
     this.app.last = null;
     this.app.shots = [];

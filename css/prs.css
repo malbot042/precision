@@ -54,6 +54,20 @@
 #pitch-mark { position: absolute; left: -2px; right: -2px; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--accent); transition: transform 0.08s linear; }
 #touch.level .tlevel { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
 
+/* torreta inteligente: tira de lecturas arriba, dentro del círculo del visor (su borde inferior a un cuarto del lado
+   corto por encima de la cruz, bajo el tablero); solo con visor y activada (B) */
+#smart { display: none; position: absolute; left: 50%; top: calc(50% - min(100vw, 100vh) * 0.25); transform: translate(-50%, -100%); gap: 4px; padding: 5px;
+  border-radius: 8px; background: rgba(8,10,12,0.82); border: 1px solid rgba(255,255,255,0.12); }
+.scoped #smart.on { display: flex; }
+#smart > div { background: #050607; border-radius: 4px; padding: 3px 9px 4px; text-align: center; min-width: 78px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.9); }
+#smart small { display: block; font: 600 9px/1.3 system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+#smart b { display: block; font: 700 18px/1.15 "JetBrains Mono", Consolas, monospace; color: var(--accent); white-space: nowrap; }
+#smart em { display: block; font: normal 10.5px/1.2 system-ui, sans-serif; color: #ff8c3a; white-space: nowrap; }
+#smart em.ok { color: var(--green); }
+#smart.steel #sm-d { color: var(--green); }
+#touch.smart .tsmart { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
+@media (max-width: 600px) { #smart > div { min-width: 0; padding: 3px 6px 4px; } #smart b { font-size: 15px; } }
+
 /* tabla de tiro */
 /* arriba a la derecha, por encima de la cruceta de las torretas */
 #dope { position: absolute; right: 20px; top: 118px; pointer-events: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; width: 240px; z-index: 3; }
@@ -104,6 +118,8 @@
   .touch #tpad button { width: 36px; height: 36px; }
   #dope { top: 54px; transform: none; max-height: calc(100vh - 70px); overflow: auto; }
   #anemo, #level { top: 6px; right: calc(8px + env(safe-area-inset-right)); width: 150px; padding: 4px 6px 5px; }
+  /* apaisado: el tablero va arriba a la izquierda; la torreta inteligente, justo debajo */
+  #smart { top: 84px; left: calc(112px + env(safe-area-inset-left)); transform: none; }
   #level .tube { width: 80px; }
   #anemo svg { width: 44px; height: 44px; }
   #anemo .an-read b { font-size: 22px; }

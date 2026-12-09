@@ -55,6 +55,12 @@
         <div class="lv-v"><div class="vtube"><i class="zero"></i><i id="pitch-mark"></i></div><span>Vertical<br><b id="pitch-v">0,0°</b></span></div>
       </div>
     </div>
+    <!-- Torreta inteligente (B): telémetro y correcciones para las torretas; solo mirando por el visor -->
+    <div id="smart" aria-label="Torreta inteligente">
+      <div><small>Distancia</small><b id="sm-d">—</b></div>
+      <div><small>Elevación</small><b id="sm-e">—</b><em id="sm-de"></em></div>
+      <div><small>Deriva</small><b id="sm-w">—</b><em id="sm-dw"></em></div>
+    </div>
     <!-- Tabla de tiro (C) -->
     <div id="dope" class="hidden"></div>
     <!-- Leyenda de ratón y teclado (solo escritorio ancho) -->
@@ -64,6 +70,7 @@
       <span><kbd>Ratón</kbd><kbd>← ↑ ↓ →</kbd> Apuntar</span>
       <span><kbd>Mayús</kbd><kbd>← →</kbd> Inclinar</span>
       <span><kbd>N</kbd> Ángulo</span>
+      <span><kbd>B</kbd> Torreta int.</span>
       <span><kbd>Rueda</kbd><kbd>Q</kbd><kbd>E</kbd> Aumentos</span>
       <span><kbd>I</kbd><kbd>K</kbd> Elevación</span>
       <span><kbd>J</kbd><kbd>L</kbd> Deriva</span>
@@ -78,6 +85,7 @@
         <button data-act="KeyC" class="tdope" aria-label="Tabla de tiro" title="Tabla de tiro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><kbd>C</kbd></button>
         <button data-act="KeyV" class="tanemo" aria-label="Anemómetro" title="Anemómetro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h6"/></svg><kbd>V</kbd></button>
         <button data-act="KeyN" class="tlevel" aria-label="Medidor de ángulo" title="Medidor de ángulo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="6" rx="3"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M9 9v6M15 9v6"/></svg><kbd>N</kbd></button>
+        <button data-act="KeyB" class="tsmart" aria-label="Torreta inteligente" title="Torreta inteligente: distancia y correcciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><path d="M10 9.5h3a1.5 1.5 0 0 1 0 3h-3v-3zM10 12.5h3.5a1.5 1.5 0 0 1 0 3H10z"/></svg><kbd>B</kbd></button>
         <button data-act="KeyX" class="tcrono" aria-label="Cuenta atrás: arrancar o parar" title="Cuenta atrás: arrancar o parar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg><kbd>X</kbd></button>
         <span class="tsep"></span>
         <button data-act="KeyQ" aria-label="Menos aumentos" title="Menos aumentos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg><kbd>Q</kbd></button>
@@ -109,6 +117,8 @@
       <h3>Opciones</h3>
       <div class="optrow"><span>Posición</span><div id="opt-pos" class="opts"></div></div>
       <p id="pos-note" class="muted small"></p>
+      <div class="optrow"><span>Distancias</span><div id="opt-dist" class="opts"></div></div>
+      <p id="dist-note" class="muted small"></p>
       <div class="optrow"><span>Viento</span><div id="opt-wind" class="opts"></div></div>
       <p id="wind-note" class="muted small"></p>
       <div class="optrow"><span>Cuenta atrás</span><div class="opts"><label class="timer-in"><input id="opt-timer" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="Segundos de la cuenta atrás"> s</label></div></div>
