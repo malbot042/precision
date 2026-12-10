@@ -33,10 +33,9 @@
       </div>
       <div id="tally" title="Casillero: puntos de cada disparo (✕ = fallo), en filas de 10 con su suma"></div>
     </div>
-    <!-- Calibre y aumentos, cartuchos y lectura de las torretas -->
+    <!-- Calibre y aumentos y cartuchos (lo marcado en las torretas lo dicen sus ruedas) -->
     <div id="weaponbox">
       <div id="wname"></div><div id="ammo"></div>
-      <div id="turrets"><span>Elev <b id="t-elev">0,0</b></span><span>Der <b id="t-wind">0,0</b></span><small>mil</small></div>
     </div>
     <!-- Anemómetro (V): velocidad, de dónde viene y viento cruzado; solo sin mirar por el visor -->
     <div id="anemo" class="panel-r hidden" aria-label="Anemómetro">
@@ -96,7 +95,7 @@
         <button data-act="KeyR" aria-label="Recargar" title="Recargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9h7v10.5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/><path d="M8.5 13h7M8.5 16.5h7M12 6.5V2M9.5 4.5L12 2l2.5 2.5"/></svg><kbd>R</kbd></button>
         <button data-act="KeyZ" class="tads" aria-label="Mirar por el visor" title="Mirar por el visor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg><kbd>Z</kbd></button>
       </div>
-      <!-- Mirando por el visor (táctil y escritorio): ruedas de las torretas, como en el visor:
+      <!-- Siempre a la vista, con visor o sin él (táctil y escritorio): ruedas de las torretas, como en el visor:
            la de la elevación arriba, en el centro, justo debajo de la torreta inteligente (o del tablero), y la de la
            deriva, vertical, a la derecha. Se giran arrastrando: la de arriba hacia la derecha sube el impacto; la de la
            derecha hacia arriba lo lleva a la derecha.

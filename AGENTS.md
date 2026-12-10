@@ -73,7 +73,7 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
 2. **Blancos de acero** (`TARGETS` en `js/prs/steel.js`), con el centro a 0,55 m del suelo y cartel de distancia (salvo con distancias al azar): un **gong de 2 mil** a 25, 50, 75, 100, 150 y 200 m (1 punto) y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil. Todas valen **1 punto** (reglamento de PRS Rimfire, 3.4.2 y 3.4.4: sin puntos extra por dificultad, tampoco en KYL). Al impacto la placa se balancea (péndulo amortiguado, ω = √40) y queda la marca; el sonido del acero llega tras el tiempo de vuelo más distancia / 343 s. Un fallo levanta polvo donde cae la bala.
 3. **Carabina**: cerrojo .22 LR, cargador de 10, cerrojo de 0,9 s entre disparos, recarga 2,4 s, dispersión de 0,12 mil (σ). En pantalla solo el calibre y los aumentos.
 4. **Visor**: 4–16 aumentos en pasos de 2; campo real `22° / aumentos`, dibujado en un círculo de radio 0,46 × el lado corto de la pantalla (0,58 en pantallas de lado corto menor de 600 px, aunque se salga un poco por los lados: el campo real es el mismo y un mil se ve mayor). **Retícula MIL en primer plano focal** dibujada en `<canvas id="scope">`: cruz con marcas cada 0,5 mil y números cada 2, y árbol de puntos de 1 mil hacia abajo. Un mil de la retícula cubre un mil del campo a cualquier aumento. Sin visor no se ve el arma de cerca ni la retícula; con visor se oculta el modelo del arma.
-5. **Torretas**: clics de 0,1 mil; elevación de −2 a 12 mil (sube el impacto) y deriva ±5 mil (+ lleva el impacto a la derecha). Se leen en el HUD («Elev 2,3 · Der 0,0 mil») y, mirando por el visor (en móvil, tablet y escritorio), con dos **ruedas** que se giran arrastrando (en escritorio, con el ratón libre) o con W S A D (un clic cada 9 px): la de la **elevación** (`#wheel-top`) arriba, centrada justo debajo de la torreta inteligente o, si está apagada, del tablero (`placeTopWheel`, que mide dónde acaban; en móvil apaisado con la torreta inteligente iría sobre el centro de la retícula y pasa a su derecha, a su altura), horizontal (derecha = sube), y la de la **deriva** (`#wheels`), vertical, a la derecha sobre el disparo (arriba = lleva el impacto a la derecha). Cada rueda lleva su escala, como el tambor de una torreta: muesca blanca por clic (más larga en el medio mil) y roja con su número en cada mil entero, leída en una marca amarilla fija en el centro; la escala sigue al dedo y se recoloca también al usar las teclas. Cada rueda indica sus teclas en escritorio. Sin visor no se ven, para dejar la pantalla limpia (las teclas siguen funcionando). No hay cruceta de flechas.
+5. **Torretas**: clics de 0,1 mil; elevación de −2 a 12 mil (sube el impacto) y deriva ±5 mil (+ lleva el impacto a la derecha). Se manejan y se leen, siempre a la vista, con visor o sin él (en móvil, tablet y escritorio), con dos **ruedas** que se giran arrastrando (en escritorio, con el ratón libre) o con W S A D (un clic cada 9 px): la de la **elevación** (`#wheel-top`) arriba, centrada justo debajo de la torreta inteligente o, si está apagada, del tablero (`placeTopWheel`, que mide dónde acaban; en móvil apaisado con la torreta inteligente iría sobre el centro de la retícula y pasa a su derecha, a su altura), horizontal (derecha = sube), y la de la **deriva** (`#wheels`), vertical, a la derecha sobre el disparo (arriba = lleva el impacto a la derecha). Cada rueda lleva su escala, como el tambor de una torreta: muesca blanca por clic (más larga en el medio mil) y roja con su número en cada mil entero, leída en una marca amarilla fija en el centro; la escala sigue al dedo y se recoloca también al usar las teclas. Encima de cada rueda, su valor («Elev 2,3», «Der 0,4 D») y, en escritorio, sus teclas. No hay otra lectura de las torretas (junto a los cartuchos no aparece nada) ni cruceta de flechas. Disposición exacta en «Interfaz de PRS».
 6. **Balística** (`js/prs/ballistics.js`): ver «Balística PRS». La **tabla de tiro** (C) muestra elevación y deriva por 1 m/s cada 25 m, de 25 a 200 m; el viento del momento lo da el anemómetro, no la tabla.
 7. **Viento** (opción): sin viento, suave (1,5–3 m/s, casi constante) o variable (2–4 m/s con rachas y cambios de dirección). Tres banderas lo muestran, a los lados y alternadas (±0,185 rad, a 40, 110 y 175 m), fuera de la franja de los blancos para no tapar ninguno. El tutorial lo fija con `windOverride`. **Anemómetro** opcional (V o botón lateral; `prs.settings.anemo`), arriba a la derecha y solo sin mirar por el visor; tabla de tiro, anemómetro y medidor de ángulo ocupan el mismo sitio y solo se abre uno (`closePanels`). El anemómetro muestra velocidad, de qué hora del reloj viene (12 = desde los blancos), flecha hacia donde sopla vista desde arriba y componente cruzada; se refresca cuatro veces por segundo.
 8. **Inclinación del arma** (*cant*): Mayús + ← → (8°/s) o dos dedos girando (medio grado por grado), hasta ±20°. La muestra el **medidor de ángulo** (N o botón lateral; oculto al empezar, no se guarda): nivel de burbuja con la inclinación (naranja desde 0,5°) y escala vertical con el ángulo de la puntería (+ arriba, ±6°). Se ve también con visor. Con visor la retícula gira con el arma; sin visor, solo el modelo. En el disparo, torretas y ángulo del cañón giran con el arma y la gravedad no (ver «Balística PRS»).
@@ -108,10 +108,94 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
 | Recargar | `KeyR` | R | botón |
 | Mirar por el visor | `KeyZ` | Z, o mantener clic derecho | botón |
 | Disparar (con visor) | `KeyF` | F, o clic izquierdo | botón rojo, o toque corto de un 2.º dedo |
-| Torreta de elevación | `KeyW` / `KeyS` | W / S (con visor, también la rueda de arriba) | rueda de arriba (con visor) |
-| Torreta de deriva | `KeyA` / `KeyD` | A / D (con visor, también la rueda de la derecha) | rueda de la derecha (con visor) |
+| Torreta de elevación | `KeyW` / `KeyS` | W / S, o la rueda de arriba con el ratón libre | rueda de arriba |
+| Torreta de deriva | `KeyA` / `KeyD` | A / D, o la rueda de la derecha con el ratón libre | rueda de la derecha |
 | Apuntar (con o sin visor) | — | ratón o flechas | 1.er dedo |
 | Inclinar el arma | — | Mayús + ← → | dos dedos girando |
+
+### Interfaz de PRS
+
+Referencia para rehacer la pantalla de `prs.html` tal como es: qué hay, dónde, cuándo se ve y cómo se comporta. Las medidas son píxeles CSS; los márgenes de los bordes suman `env(safe-area-inset-*)`. Estilos en `css/style.css` (comunes) y `css/prs.css` (propios, se cargan después); la lógica, en `js/prs/main.js` y `js/prs/rifle.js`. Las cifras usan coma decimal y el signo menos `−`.
+
+**Tres tamaños de pantalla** (los usa toda la sección):
+- **Escritorio**: más de 600 px de ancho y más de 520 de alto. Teclas visibles en botones y ruedas.
+- **Móvil vertical**: `max-width: 600px` (y para el tutorial, `max-width: 700px` en vertical).
+- **Móvil apaisado**: `max-height: 520px` en apaisado.
+- Además, **táctil** (`body.touch`, por `pointer: coarse` o al primer `touchstart`) es independiente del tamaño: oculta teclas, leyenda y calibre, y muestra el botón de disparo.
+
+**Capas** (de abajo arriba): el lienzo 3D (`#game`, a pantalla completa; sin visor dibuja encima la carabina, `vmScene`) → `#scope` (lienzo del visor a pantalla completa, z 1, opacidad 0–1 según `adsT`) → `#hud` (z 2, `pointer-events: none` salvo botones y ruedas) → `#menu` y `#tutorial` (z 20) → `#toast` (z 50).
+
+**Estados de pantalla**:
+
+| Estado | Qué se ve |
+|---|---|
+| Menú (al abrir y con Esc) | Solo el campo 3D difuminado detrás de `#menu`; `#hud` oculto |
+| Práctica sin visor | Campo con la carabina sobre su apoyo, `#hud` completo; anemómetro si está activado |
+| Práctica con visor (`body.scoped`, cuando `adsT > 0,5`) | Círculo del visor con retícula, sin modelo del arma; se ocultan el anemómetro y la leyenda queda al 35 %; aparece la torreta inteligente si está activada; el botón de disparo se enciende |
+| Tutorial (`body.in-tutorial`) | `#hud` y panel `#tutorial`; la botonera se ve pero no responde; de las ruedas solo se ve la que ilumina el paso |
+
+#### Menú (`#menu`)
+Capa a pantalla completa con fondo radial oscuro y, centrado, un panel de `min(560px, 94vw)` (máx. 92 % del alto, con scroll). De arriba abajo:
+1. Título «PRS .22» (34 px, espaciado 3 px) y, debajo, en ámbar y espaciado, «carabina con visor · campo exterior».
+2. Texto gris: «Práctica libre sobre acero de 25 a 200 m, con caída de la bala y viento.» + «Esc abre y cierra este menú» (oculto en táctil).
+3. Dos botones a todo el ancho, mitad y mitad: «1. Practicar» (ámbar; tras la primera pausa pasa a «Seguir practicando») y «2. Ver el tutorial».
+4. «Opciones» (ámbar) y filas `etiqueta … botones` alineadas a la derecha, cada una con una nota gris debajo que cambia con la elección: **Posición** (Tendido · Mesa · Trípode), **Distancias** (Fijas · Al azar), **Viento** (Sin viento · Suave · Variable), **Cuenta atrás** (campo de texto de 3 cifras + «s») y **Voz (tutorial e «Impacto»)** (Sí · No). El botón elegido lleva borde y texto ámbar. Por debajo de 820 px de ancho, cada fila se apila (etiqueta arriba, botones debajo).
+5. Aviso amarillo claro con triángulo: «¿Primera vez? Sigue antes el tutorial o mira la guía con imágenes».
+6. Al pie, a la derecha, en ámbar: «← Pistola 25 m (galería) · IPSC →».
+
+#### Tablero (`#board`)
+Arriba, centrado (`top: 12px`), con aspecto de marcador: caja degradada gris oscura, borde y sombra.
+- **Fila de 5 ventanillas** negras (rótulo gris pequeño en mayúsculas y cifra grande de 26 px, monoespaciada): **Último** (distancia del último disparo + « m», verde si acertó, rojo si falló, «–» al empezar; algo más ancha, 100 px), **Disparos**, **Impactos** (ámbar), **Puntos** (blanco) y **Crono** (m:ss; azul claro parado, ámbar en marcha, rojo en los últimos 10 s, rojo parpadeando seis veces al llegar a 0).
+- **Casillero** debajo: filas de 10 casillas con el número de fila delante y la suma detrás; cada casilla, los puntos del disparo en verde o ✕ rojo. Se ve la fila en curso y la anterior (al 60 %).
+- **Móvil vertical**: ocupa todo el ancho menos 12 px, `top: 6px`, cifras de 21 px, solo la fila en curso.
+- **Móvil apaisado**: compacto (cifras de 19 px, ventanillas de 52 px), arrimado a la izquierda (`left: 112px`, junto a la botonera), solo la fila en curso.
+
+#### Botonera (`#touch .tbar`)
+Columna de botones redondos de 46 px (40 px por debajo de 820 px de ancho), grises translúcidos con desenfoque, sobre una cápsula oscura, pegada a la izquierda (`left: 8px`) y por debajo del tablero (`top: 64px`; 98 px en móvil vertical; 50 px por debajo de 820 px). Si no cabe en alto, sigue en una segunda columna (en móvil apaisado queda en dos columnas). En escritorio cada botón lleva su tecla en una etiqueta abajo a la derecha. Orden:
+1. Pausa / menú (Esc) · 2. Blancos limpios (T) · 3. Tabla de tiro (C) · 4. Anemómetro (V) · 5. Medidor de ángulo (N) · 6. Torreta inteligente (B) · 7. Cuenta atrás (X) · separador · 8. Menos aumentos (Q) · 9. Más aumentos (E) · separador · 10. Recargar (R) · 11. Visor (Z).
+
+Los botones de algo abierto o activo (tabla, anemómetro, medidor, torreta inteligente, crono en marcha, visor) se pintan en ámbar con el icono oscuro (`#touch.dope`, `.anemo`, `.level`, `.smart`, `.crono`, `.aiming`). El tutorial ilumina con un pulso ámbar los del paso (`.hl`).
+
+#### Botón de disparo (`.tfire`, solo táctil)
+Círculo rojo de 96 px (82 px en apaisado) abajo a la derecha (22 px de los bordes), con un punto de mira blanco. Apagado (35 %, gris) mientras no se mira por el visor.
+
+#### Calibre y cartuchos (`#weaponbox`)
+Abajo a la derecha (20 px de los bordes), caja negra al 50 %, texto alineado a la derecha. Dos líneas: **«.22 LR · 8×»** (calibre y aumentos, 17 px negrita; oculta en táctil) y **«10 / 10»** (cartuchos en 34 px blanco / capacidad; «recargando…» en ámbar mientras recarga). **No lleva lectura de las torretas.** En táctil va a la izquierda del botón de disparo (`right: 132px`, 22 px del fondo) y más pequeña; en el tutorial en móvil se oculta.
+
+#### Ruedas de las torretas (`#wheel-top` y `#wheels`)
+Siempre a la vista durante la práctica, con visor y sin él, en escritorio y táctil. Son tambores de fondo gris oscuro con sombra de cilindro (negro en los extremos); la escala tiene una muesca blanca por clic de 0,1 mil (más larga en el medio mil) y una roja con su número en cada mil; el valor marcado queda en una raya ámbar fija en el centro. Encima de cada una, una etiqueta en mayúsculas con el valor en ámbar y, en escritorio, sus teclas: «ELEV 2,3 W S» y «DER 0,4 D A D».
+- **Elevación**: horizontal, 150 × 46 px (124 × 38 en apaisado), centrada en horizontal. Su `top` lo pone `placeTopWheel()` cada 0,25 s y al cambiar de tamaño o de estado: 22 px por debajo de la torreta inteligente si se ve, o del tablero si no (deja sitio a la etiqueta). Si así su borde inferior pasara de la mitad de la pantalla menos 12 px (móvil apaisado con la torreta inteligente), va a la derecha de la tira de la torreta inteligente, a su altura. Si después se solapa con el anemómetro o el medidor de ángulo abiertos (móvil vertical, o con visor en apaisado), baja hasta 22 px por debajo del panel sin moverse de lado. Arrastrar a la derecha sube el impacto.
+- **Deriva**: vertical, 46 × 150 px (38 × 118 en apaisado), a la derecha (`right: 18px`, 14 en apaisado) y por encima del disparo y los cartuchos (`bottom: 140px`, 112 en apaisado). Arrastrar hacia arriba lleva el impacto a la derecha. Etiqueta alineada a su borde derecho.
+- Cada 9 px de arrastre es un clic; la escala sigue al dedo y al soltar se ajusta al clic. Mientras se arrastra, contorno ámbar. En el tutorial no responden; en móvil, la de la deriva se aparta para dejar sitio al panel del tutorial.
+
+#### Paneles de arriba a la derecha (se abre uno solo: `closePanels`)
+- **Anemómetro** (`#anemo`, V; recuerda si estaba abierto): 168 px de ancho, a 20 px de la derecha y 12 de arriba; en móvil vertical, 150 px y `top: 98px` (bajo el tablero); en apaisado, 150 px y `top: 6px`. Rótulo «ANEMÓMETRO»; dentro de una ventanilla negra, a la izquierda una esfera de 54 px con marca verde arriba (los blancos) y flecha ámbar hacia donde sopla, a la derecha la velocidad (26 px ámbar) + «m/s» y debajo «viene de las N» (o «en calma»); bajo la ventanilla, «Cruzado 1,7 → m/s». **Solo sin visor.**
+- **Medidor de ángulo** (`#level`, N; cerrado al empezar): mismo sitio, tamaño y aspecto. Rótulo «ÁNGULO DEL ARMA»; a la izquierda un nivel de burbuja verde (96 px; 80 en móvil) con dos rayas en el centro y «Inclinación 0,0°»; a la derecha una escala vertical de 52 px con una marca ámbar y «Vertical 0,0°». Cifras verdes, naranjas desde 0,5° de inclinación. **Se ve también con visor.**
+- **Tabla de tiro** (`#dope`, C; cerrada al empezar): panel oscuro de 240 px a 20 px de la derecha y `top: 118px`, por encima del resto (z 3). Título ámbar «Tabla de tiro · cero a 50 m», tabla de tres columnas (m · Elev. (mil) · Viento 1 m/s) para 25, 50, 75, 100, 125, 150, 175 y 200 m, y una nota. En móvil vertical, centrada abajo (`bottom: 150px`, `min(300px, 92vw)`); en apaisado, `top: 54px` con scroll.
+
+#### Torreta inteligente (`#smart`, B; recuerda si estaba activada)
+**Solo con visor y activada.** Tira centrada justo debajo del tablero (`top` = borde inferior del tablero + 6 px, lo mide `renderSmart`), fondo negro translúcido, con cuatro ventanillas en fila (rótulo gris pequeño, cifra ámbar de 18 px; 15 px en móvil vertical, más estrechas):
+1. **Distancia** a lo que hay bajo la cruz («227 m», verde si es acero; «—» si no hay nada).
+2. **Elevación** de la tabla para esa distancia y, debajo, en naranja, lo que falta: «↑ 104 clics» / «↓ 3 clics», o «✓ marcada» en verde.
+3. **Deriva** para el viento del momento («1,0 D») y lo que falta: «→ 10 clics» / «← 2 clics» / «✓ marcada».
+4. **Viento**: flecha que gira hacia donde sopla y velocidad en azul claro («↗ 1,8 m/s»), y debajo, en gris, «de las N» (o «en calma»).
+Se refresca 10 veces por segundo.
+
+#### Visor (`#scope`)
+Negro fuera de un círculo centrado de radio 0,46 × el lado corto (0,58 si el lado corto mide menos de 600 px), con viñeteado en el borde. Retícula negra: cruz fina hasta ±10 mil y postes gruesos más allá; marcas cada 0,5 mil (solo las enteras a pocos aumentos) y números cada 2 mil a la derecha y abajo; árbol de puntos cada mil bajo la cruz (8 filas, hasta 4 puntos a cada lado); punto rojo en el centro. Aparece con un fundido al acercar el ojo y gira con la inclinación del arma.
+
+#### Leyenda de teclas (`#keys`, solo escritorio de más de 1100 px y sin táctil)
+Abajo y centrada (18 px del fondo), cápsula negra translúcida, en una o dos líneas centradas (ancho máximo: el de la pantalla menos 500 px, para no pisar la botonera ni los cartuchos). Entradas, cada una con sus teclas como `kbd`: Clic izq. F Disparar · Clic der. Z Visor · Ratón ← ↑ ↓ → Apuntar · Mayús ← → Inclinar · N Ángulo · B Torreta int. · Rueda Q E Aumentos · W S Elevación · A D Deriva · X Crono. Con visor, al 35 %.
+
+#### Avisos
+- **Resultado del disparo** (`#hitpop`): centrado, 40 px por debajo del centro de la pantalla, 22 px negrita; «Impacto · 100 m» en verde (con «· ya contada» si la placa ya puntuó en la etapa) o «Fallo · 100 m» en rojo. Aparece grande y sube desvaneciéndose en 0,9 s.
+- **Mensajes** (`#toast`): rótulo negro centrado a 150 px de arriba (108 en móvil vertical), 0,25 s de fundido: «Vacío — R para recargar», «Blancos fijos y limpios: casillero a cero», «Etapa: 12 placas, 12 disparos, 120 s. Cada placa vale un punto.», «Etapa terminada: …», «¡Tiempo! …», «Etapa parada: …», «Ya has hecho los N disparos de la etapa».
+
+#### Tutorial (`#tutorial`)
+Panel oscuro con cabecera ámbar («TUTORIAL · PASO 3 DE 10», en mayúsculas por CSS; casilla «Voz» y botón «Salir»), título, texto (alto mínimo de 13,5 líneas en escritorio) y «← Anterior» / «Siguiente →» (ámbar) en los extremos.
+- **Escritorio**: a la izquierda, junto a la botonera (`left: 96px`), centrado en vertical, `min(400px, 94vw)` de ancho.
+- **Móvil vertical**: abajo a todo el ancho (94vw), como mucho el 31 % inferior, texto con scroll; se ocultan los cartuchos y, salvo que el paso lo ilumine, el botón de disparo (que sube por encima del panel).
+- **Móvil apaisado**: arriba a la derecha (`top: 50px`), `min(280px, 31vw)`, con scroll; se ocultan los cartuchos.
 
 ### Balística PRS
 - Munición `AMMO`: 40 gr de velocidad estándar, v₀ = 330 m/s, BC G1 = 0,13; altura del visor 4 cm; **cero a 50 m**.
@@ -201,7 +285,7 @@ Tiro dinámico con puntuación IPSC en la galería de la pistola (`buildRange`, 
 ```
 index.html        pistola: HUD (tablero, botonera, leyenda), menú y panel del tutorial
 ipsc.html         IPSC: HUD (tablero con tiempo, fila de A/C/D/M/NS, casillero con tiempos, punto rojo, magnificador, resultado), menú y tutorial
-prs.html          PRS: HUD (tablero con crono, torretas, tabla de tiro, anemómetro, medidor de ángulo, torreta inteligente, ruedas de las torretas con visor), menú, tutorial y canvas del visor
+prs.html          PRS: HUD (tablero con crono, torretas, tabla de tiro, anemómetro, medidor de ángulo, torreta inteligente, ruedas de las torretas), menú, tutorial y canvas del visor
 manifest.webmanifest  aplicación instalable: nombre, iconos, pantalla completa
 sw.js             service worker: precarga la aplicación y la sirve sin conexión
 icons/            icon.svg y sus PNG de 192 y 512 px

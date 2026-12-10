@@ -462,10 +462,8 @@ export class Rifle {
     $('ammo').innerHTML = `<b>${this.rounds}</b> / ${w.capacity}${this.reloading ? ' <span class="rl">recargando…</span>' : ''}`;
     $('wname').textContent = `${w.caliber} · ${this.zoom}×`;
     const f = v => Math.abs(v).toFixed(1).replace('.', ',');
-    $('t-elev').textContent = (this.elev < 0 ? '−' : '') + f(this.elev);
-    $('t-wind').textContent = f(this.wind) + (this.wind > 0 ? ' D' : this.wind < 0 ? ' I' : '');
-    $('wh-elev-v').textContent = $('t-elev').textContent;
-    $('wh-wind-v').textContent = $('t-wind').textContent;
+    $('wh-elev-v').textContent = (this.elev < 0 ? '−' : '') + f(this.elev);
+    $('wh-wind-v').textContent = f(this.wind) + (this.wind > 0 ? ' D' : this.wind < 0 ? ' I' : '');
     this.app.syncWheels?.();
     this.app.updateScore();
   }

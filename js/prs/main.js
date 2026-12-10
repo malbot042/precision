@@ -557,7 +557,7 @@ class PrsApp {
     $('touch').addEventListener('contextmenu', e => e.preventDefault());
     this.bindWheels();
   }
-  // Ruedas de las torretas (con visor, en táctil y en escritorio; no hay cruceta de flechas): la de la elevación arriba, la de la deriva a la
+  // Ruedas de las torretas (siempre a la vista, con visor o sin él, en táctil y en escritorio; no hay cruceta de flechas): la de la elevación arriba, la de la deriva a la
   // derecha, vertical, como se ven los tambores del visor desde detrás. Cada rueda lleva su escala, como el tambor de una torreta: una muesca
   // blanca por clic de 0,1 mil, más larga en el medio mil, y una roja con su número en cada mil entero; se lee en la
   // marca fija del centro. Arrastrar mueve la escala con el dedo y cada WHEEL_STEP píxeles es un clic (las teclas
@@ -637,6 +637,15 @@ class PrsApp {
       el.style.top = `${Math.round(r.bottom + 22)}px`;
       el.style.left = '';
     }
+    // Sin visor puede estar abierto el anemómetro o el medidor de ángulo (arriba a la derecha): en pantallas
+    // estrechas (o con visor en apaisado) la rueda quedaría debajo, así que baja hasta pasar el panel, sin moverse de lado
+    const wr = $('wh-elev').getBoundingClientRect();
+    for (const p of document.querySelectorAll('#hud .panel-r:not(.hidden)')) {
+      const pr = p.getBoundingClientRect();
+      if (pr.width && pr.left < wr.right && pr.right > wr.left && pr.top < wr.bottom && pr.bottom > wr.top - 22) {
+        el.style.top = `${Math.round(pr.bottom + 22)}px`;
+      }
+    }
   }
 
   onResize() {
@@ -655,7 +664,7 @@ class PrsApp {
     this.field.update(this.shooter.time, this.windX, this.windZ);
     if (this.settings.anemo && (this.anemoT = (this.anemoT || 0) + dt) > 0.25) { this.anemoT = 0; this.renderAnemo(); }
     if (this.settings.smart && this.shooter.scoped() && (this.smartT = (this.smartT || 0) + dt) > 0.1) { this.smartT = 0; this.renderSmart(); }
-    if (this.shooter.scoped() && (this.wheelT = (this.wheelT || 0) + dt) > 0.25) { this.wheelT = 0; this.placeTopWheel(); }
+    if ((this.wheelT = (this.wheelT || 0) + dt) > 0.25) { this.wheelT = 0; this.placeTopWheel(); }
     if (!this.paused) this.updateCrono(dt);
     if (this.tutorial.active) this.tutorial.update(dt);
     this.shooter.update(dt, this.paused ? new Set() : this.keys);
