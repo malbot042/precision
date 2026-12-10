@@ -545,10 +545,11 @@ class PrsApp {
     this.bindWheels();
   }
   // Ruedas de las torretas (con visor, en táctil y en escritorio; no hay cruceta de flechas): la de la elevación arriba, la de la deriva a la
-  // derecha; las dos horizontales, como se ven los tambores del visor desde detrás. Cada rueda lleva su escala, como el tambor de una torreta: una muesca
+  // derecha, vertical, como se ven los tambores del visor desde detrás. Cada rueda lleva su escala, como el tambor de una torreta: una muesca
   // blanca por clic de 0,1 mil, más larga en el medio mil, y una roja con su número en cada mil entero; se lee en la
   // marca fija del centro. Arrastrar mueve la escala con el dedo y cada WHEEL_STEP píxeles es un clic (las teclas
-  // W S A D siguen igual). Hacia la derecha suma: los números mayores vienen de la izquierda.
+  // W S A D siguen igual). Hacia la derecha (elevación) o hacia arriba (deriva) suma: los números mayores vienen
+  // de la izquierda o de abajo.
   bindWheels() {
     const WHEEL_STEP = 9;
     const t = this.shooter.weapon.turret;
@@ -592,7 +593,7 @@ class PrsApp {
     };
     const n = v => (v < 0 ? '−' : '') + Math.abs(v);
     make('elev', $('wh-elev'), false, -2, t.elevMax, n, s => this.shooter.dial(s, 0));
-    make('wind', $('wh-wind'), false, -t.windMax, t.windMax, v => v ? `${Math.abs(v)}${v > 0 ? 'D' : 'I'}` : '0', s => this.shooter.dial(0, s));
+    make('wind', $('wh-wind'), true, -t.windMax, t.windMax, v => v ? `${Math.abs(v)}${v > 0 ? 'D' : 'I'}` : '0', s => this.shooter.dial(0, s));
     this.syncWheels();
   }
   // Coloca la escala de cada rueda para que el valor marcado quede en la marca del centro (más lo que se lleva

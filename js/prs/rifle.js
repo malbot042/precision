@@ -19,20 +19,28 @@ import { boreMil, gravityMil, driftMil, timeOfFlight } from './ballistics.js';
 import * as Audio from '../audio.js';
 import { $ } from '../common.js';
 
-// Posiciones de tiro. Con bípode (tendido y en mesa) el arma pesa en el apoyo y no en los brazos: se aguanta
-// mucho más y cada disparo apenas cansa; en el trípode el tirador sostiene parte del peso de pie.
+// Posiciones de tiro. Con bípode (tendido y en mesa) el arma pesa en el apoyo y la cruz apenas se mueve; en el
+// trípode el tirador sostiene parte del peso de pie.
 // eye: altura de los ojos (m) · breath: respiración [vertical, horizontal] (mil que se mueve la cruz de la pausa
-// al pecho lleno)
-// sway: vaivén lento del cuerpo (mil) · trem: temblor máximo con cansancio (mil) · hold: segundos con el visor
-// antes de cansarse · tire: segundos para cansarse del todo · shot: cansancio por disparo · kick: retroceso relativo
+// al pecho lleno) · sway: vaivén lento del cuerpo (mil) · trem: temblor (mil) · kick: retroceso relativo.
+// Respiración, vaivén y temblor son los máximos: se aplican en una fracción (ver steadiness) que crece con la
+// distancia a lo que hay bajo la cruz y con los aumentos.
 export const POSITIONS = {
-  prone: { label: 'Tendido', eye: 0.3, breath: [1.1, 0.3], sway: 0, trem: 0.5, hold: 25, tire: 35, shot: 0.04, kick: 1,
+  prone: { label: 'Tendido', eye: 0.3, breath: [1.1, 0.3], sway: 0, trem: 0.5, kick: 1,
     note: 'Tendido sobre la esterilla, con la carabina en el bípode: muy estable.' },
-  bench: { label: 'Mesa', eye: 1.2, breath: [0.8, 0.24], sway: 0, trem: 0.4, hold: 30, tire: 45, shot: 0.03, kick: 0.9,
-    note: 'Sentado ante una mesa de tiro, con la carabina en el bípode: la más estable y la que menos cansa.' },
-  tripod: { label: 'Trípode', eye: 1.55, breath: [1.8, 0.6], sway: 0.35, trem: 1.2, hold: 6, tire: 8, shot: 0.12, kick: 1.6,
-    note: 'De pie con la carabina en un trípode, como en las barricadas de PRS: la cruz se mueve más y cansa antes.' },
+  bench: { label: 'Mesa', eye: 1.2, breath: [0.8, 0.24], sway: 0, trem: 0.4, kick: 0.9,
+    note: 'Sentado ante una mesa de tiro, con la carabina en el bípode: la más estable.' },
+  tripod: { label: 'Trípode', eye: 1.55, breath: [1.8, 0.6], sway: 0.35, trem: 1.2, kick: 1.6,
+    note: 'De pie con la carabina en un trípode, como en las barricadas de PRS: la cruz se mueve más.' },
 };
+// Movimiento de la cruz: fracción de los máximos de POSITIONS. Nada a 25 m o menos con 4 aumentos; crece por igual
+// con la distancia (hasta 200 m) y con los aumentos (hasta 16), y como mucho llega a SHAKE_MAX: siempre leve.
+const SHAKE_MAX = 0.15;
+function steadiness(dist, zoom) {
+  const kd = THREE.MathUtils.clamp((dist - 25) / 175, 0, 1), kz = THREE.MathUtils.clamp((zoom - 4) / 12, 0, 1);
+  return SHAKE_MAX * (kd + kz) / 2;
+}
+const SCREEN_CENTER = new THREE.Vector2(0, 0);
 const BASE_FOV = 55;           // campo de visión sin visor (grados)
 const TFOV = 22;               // campo real del visor por aumento (grados · aumentos)
 // radio del círculo del visor, en fracción del lado corto de la pantalla: en pantallas pequeñas (móvil) más grande,
@@ -75,9 +83,9 @@ export class Rifle {
     this.zoom = 8;                  // aumentos del visor
     this.elev = 0; this.wind = 0;   // torretas (mil): elevación (+ sube el impacto) y deriva (+ lo lleva a la derecha)
     this.cant = 0;                  // inclinación del arma sobre el eje del cañón (grados, + = arriba hacia la derecha)
-    this.aimTime = 0; this.fatigue = 0;
+    this.aimDist = 100; this.aimDistT = 0; // distancia a lo que hay bajo la cruz (m), medida cada 0,15 s
     this.pos = POSITIONS.prone;     // posición de tiro (setPosition)
-    this.demo = false;              // tutorial: sin cansancio ni dispersión
+    this.demo = false;              // tutorial: sin temblor ni dispersión
     this.reloading = null;
     this.lastShot = -10; this.boltT = 1;
     this.time = 0;
@@ -106,7 +114,6 @@ export class Rifle {
   // Cambia la posición de tiro: altura de los ojos, apoyo de la carabina y estabilidad
   setPosition(key) {
     this.pos = POSITIONS[key] || POSITIONS.prone;
-    this.fatigue = 0; this.aimTime = 0;
     this.model.getObjectByName('bipod').visible = this.pos !== POSITIONS.tripod;
     this.model.getObjectByName('tripod').visible = this.pos === POSITIONS.tripod;
   }
@@ -221,12 +228,11 @@ export class Rifle {
     const dist = hit ? hit.point.distanceTo(origin) : null;
     this.pending.push({ t: this.time + (dist ? timeOfFlight(dist) : 0.8), hit, dist, stage });
 
-    // retroceso (leve con bípode, más en el trípode) y cansancio por disparo
+    // retroceso (leve con bípode, más en el trípode)
     const kk = this.pos.kick;
     this.recoilPitch += (0.0025 + Math.random() * 0.001) * kk;
     this.recoilYaw += (Math.random() - 0.5) * 0.0012 * kk;
     this.kick = 1;
-    if (!this.demo) this.fatigue = Math.min(1, this.fatigue + this.pos.shot);
     this.updateHUD();
   }
 
@@ -283,11 +289,6 @@ export class Rifle {
       this.aimBy(ax * speed, ay * speed);
     }
 
-    // cansancio: mirando por el visor más de pos.hold segundos; descansa al apartar el ojo
-    if (!this.demo) {
-      if (aiming && this.adsT > 0.5) { if (this.aimTime > this.pos.hold) this.fatigue = Math.min(1, this.fatigue + dt / this.pos.tire); }
-      else this.fatigue = Math.max(0, this.fatigue - dt * 0.3);
-    }
     const target = aiming && !this.reloading ? 1 : 0;
     this.adsT += (target - this.adsT) * (1 - Math.exp(-dt * 10));
     if (Math.abs(this.adsT - target) < 0.002) this.adsT = target;
@@ -308,13 +309,18 @@ export class Rifle {
       if (this.reloading.t >= this.reloading.dur) { this.rounds = w.capacity; this.reloading = null; Audio.reloadSound(1); this.updateHUD(); }
     }
 
-    // respiración (sube y baja la cruz), vaivén y temblor: todo crece con el cansancio (shake). Con la barra en
-    // verde (sin cansancio) la cruz está quieta; en naranja (cansancio < 0,6) empieza un movimiento ligero, hasta
-    // el 30 %; en rojo se nota claramente y llega al 100 % con el cansancio al máximo. El tutorial, al enseñar la
-    // respiración, la muestra al 60 %.
-    if (aiming && this.adsT > 0.5) this.aimTime += dt; else this.aimTime = 0;
-    const f = this.fatigue;
-    const shake = this.demo ? (this.breathDemo ? 0.6 : 0) : f < 0.6 ? f / 0.6 * 0.3 : 0.3 + (f - 0.6) / 0.4 * 0.7;
+    // respiración (sube y baja la cruz), vaivén y temblor: un movimiento leve que crece con la distancia a lo que
+    // hay bajo la cruz y con los aumentos (steadiness); sin visor, nada. No hay cansancio. El tutorial, al enseñar
+    // la respiración, la muestra al 60 %.
+    if (this.scoped() && (this.aimDistT += dt) > 0.15) {
+      this.aimDistT = 0;
+      this.camera.updateMatrixWorld();
+      this.raycaster.setFromCamera(SCREEN_CENTER, this.camera);
+      const h = this.raycaster.intersectObjects(this.app.shootables, false)[0];
+      this.aimDist = h ? h.distance : 230;
+    }
+    const shake = this.demo ? (this.breathDemo ? 0.6 : 0) : this.scoped() ? steadiness(this.aimDist, this.zoom) : 0;
+    this.shake = shake;
     const calm = shake;
     const P = this.pos, t = this.time;
     // respiración y, de pie, un vaivén lento del cuerpo (suma de senos lentos, sin periodo visible)
@@ -367,17 +373,6 @@ export class Rifle {
       $('pitch-mark').style.transform = `translateY(${(-THREE.MathUtils.clamp(pitchDeg / 6, -1, 1) * 22).toFixed(1)}px)`;
     }
 
-    // barra de aguante y cansancio (como en la pistola): verde que se vacía, luego naranja y roja
-    const tired = this.fatigue > 0;
-    const pct = Math.round((tired ? this.fatigue : 1 - Math.min(1, this.aimTime / this.pos.hold)) * 100);
-    const state = tired ? (pct >= 60 ? 'high' : 'tired') : '';
-    if (pct !== this.barPct || state !== this.barState) {
-      this.barPct = pct; this.barState = state;
-      const bar = $('fatigue');
-      bar.style.width = pct + '%';
-      bar.parentElement.classList.toggle('tired', state === 'tired');
-      bar.parentElement.classList.toggle('high', state === 'high');
-    }
   }
 
   // Carabina ante la cámara: en su apoyo (bípode o trípode) y, al mirar por el visor, con el ocular ante el ojo

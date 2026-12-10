@@ -11,9 +11,9 @@ const PUESTO = {
   tripod: 'Tiras de pie, con la carabina sujeta en la cabeza de un trípode.',
 };
 const PULSO = {
-  prone: 'Tendido y con bípode, mientras la barra junto a los cartuchos está en verde la cruz está quieta. Si te cansas empieza a moverse con la respiración, poco en naranja y claramente en rojo: al inspirar sube, al espirar vuelve y luego hay una pausa con la cruz quieta.',
-  bench: 'En la mesa y con bípode, mientras la barra junto a los cartuchos está en verde la cruz está quieta. Si te cansas empieza a moverse con la respiración, poco en naranja y claramente en rojo: al inspirar sube, al espirar vuelve y luego hay una pausa con la cruz quieta.',
-  tripod: 'De pie con trípode aguantas mucho menos: la barra verde, con la cruz quieta, se acaba pronto, y luego el cuerpo se balancea y la respiración mueve la cruz bastante más que tendido.',
+  prone: 'Tendido y con bípode la cruz está casi quieta. Con el blanco lejos y muchos aumentos se nota un leve temblor y la respiración: al inspirar sube, al espirar vuelve y luego hay una pausa con la cruz quieta.',
+  bench: 'En la mesa y con bípode la cruz está casi quieta. Con el blanco lejos y muchos aumentos se nota un leve temblor y la respiración: al inspirar sube, al espirar vuelve y luego hay una pausa con la cruz quieta.',
+  tripod: 'De pie con trípode la cruz se mueve más que tendido: con el blanco lejos y muchos aumentos el cuerpo se balancea un poco, tiembla levemente y la respiración la sube y la baja.',
 };
 
 // Cada paso: title, text(app), hl (botones que se iluminan) y la postura:
@@ -60,12 +60,12 @@ const STEPS = [
   },
   {
     title: 'El viento',
-    text: app => `El viento empuja la bala hacia donde sopla, y cuanto más lejos, más. Las banderas te lo dicen: cuanto más tendido está el paño, más fuerte sopla. El anemómetro, ${app.touch ? 'con el botón del viento' : 'con V'}, lo mide donde estás: velocidad, de qué hora viene y cuánto es cruzado; solo se ve sin mirar por el visor. Ahora sopla hacia la derecha a unos tres metros por segundo y, con la elevación bien marcada para 150 metros, el disparo se va a la derecha del gong. Corrige con la torreta de deriva, con la rueda de la derecha, ${app.touch ? 'arrastrándola hacia un lado o hacia el otro' : 'A hacia la izquierda y D hacia la derecha'}, o apuntando hacia el lado del que viene el viento. La tabla de tiro te da cuántos mil por cada metro por segundo.`,
+    text: app => `El viento empuja la bala hacia donde sopla, y cuanto más lejos, más. Las banderas te lo dicen: cuanto más tendido está el paño, más fuerte sopla. El anemómetro, ${app.touch ? 'con el botón del viento' : 'con V'}, lo mide donde estás: velocidad, de qué hora viene y cuánto es cruzado; solo se ve sin mirar por el visor. Ahora sopla hacia la derecha a unos tres metros por segundo y, con la elevación bien marcada para 150 metros, el disparo se va a la derecha del gong. Corrige con la torreta de deriva, con la rueda vertical de la derecha, ${app.touch ? 'arrastrándola hacia arriba para llevar el impacto a la derecha o hacia abajo para llevarlo a la izquierda' : 'A hacia la izquierda y D hacia la derecha'}, o apuntando hacia el lado del que viene el viento. La tabla de tiro te da cuántos mil por cada metro por segundo.`,
     scope: true, zoom: 10, aim: ['g150', 0], elev: 'table', wind: { speed: 3, dir: 0 }, fire: 3, hl: ['KeyA', 'KeyD', 'KeyV'],
   },
   {
     title: 'Respiración y disparo',
-    text: app => `${PULSO[app.settings.pos]} Mantén el arma a nivel: el medidor de ángulo, ${app.touch ? 'con el botón del nivel' : 'con N'}, te enseña la burbuja de la inclinación y el ángulo vertical. Si la inclinas, la elevación marcada se va hacia ese lado. Se inclina ${app.touch ? 'girando dos dedos sobre la pantalla' : 'con Mayús y las flechas izquierda y derecha'}. Dispara en la pausa entre respiraciones, con la cruz quieta sobre el blanco, ${app.touch ? 'con el botón rojo o con un toque corto de un segundo dedo' : 'con el botón izquierdo del ratón o con F'}. Tras cada disparo se acciona el cerrojo: hay casi un segundo hasta el siguiente. El cargador lleva diez cartuchos; recarga con ${app.touch ? 'el botón del cargador' : 'R'}. Si te eternizas mirando por el visor, el cansancio hace temblar la cruz: aparta el ojo y descansa.`,
+    text: app => `${PULSO[app.settings.pos]} Mantén el arma a nivel: el medidor de ángulo, ${app.touch ? 'con el botón del nivel' : 'con N'}, te enseña la burbuja de la inclinación y el ángulo vertical. Si la inclinas, la elevación marcada se va hacia ese lado. Se inclina ${app.touch ? 'girando dos dedos sobre la pantalla' : 'con Mayús y las flechas izquierda y derecha'}. Dispara en la pausa entre respiraciones, con la cruz quieta sobre el blanco, ${app.touch ? 'con el botón rojo o con un toque corto de un segundo dedo' : 'con el botón izquierdo del ratón o con F'}. Tras cada disparo se acciona el cerrojo: hay casi un segundo hasta el siguiente. El cargador lleva diez cartuchos; recarga con ${app.touch ? 'el botón del cargador' : 'R'}. Cuanto más lejos está el blanco y más aumentos llevas, más se nota el temblor.`,
     scope: true, zoom: 10, aim: ['g75', 0], elev: 'table', breath: true, fire: 4, hl: ['KeyF', 'KeyR', 'KeyN'],
   },
   {
@@ -92,7 +92,7 @@ export class PrsTutorial extends TutorialEngine {
     app.clearStage();
     s.elev = s.wind = 0;
     s.yaw = s.pitch = 0; s.cant = 0;
-    s.fatigue = 0; s.breathDemo = false;
+    s.breathDemo = false;
     s.rounds = s.weapon.capacity; s.reloading = null;
     app.windOverride = null;
     app.toggleDope(false);
@@ -105,7 +105,6 @@ export class PrsTutorial extends TutorialEngine {
     s.reloading = null;
     s.rounds = s.weapon.capacity;
     s.recoilPitch = s.recoilYaw = 0;
-    s.fatigue = 0;
     s.breathDemo = !!step.breath;
     if (step.zoom && s.zoom !== step.zoom) { s.zoom = step.zoom; s.drawScope(); }
     s.elev = 0; s.wind = 0; s.cant = 0;

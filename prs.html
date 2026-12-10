@@ -33,9 +33,9 @@
       </div>
       <div id="tally" title="Casillero: puntos de cada disparo (✕ = fallo), en filas de 10 con su suma"></div>
     </div>
-    <!-- Calibre y aumentos, cartuchos, barra de aguante y cansancio, y lectura de las torretas -->
+    <!-- Calibre y aumentos, cartuchos y lectura de las torretas -->
     <div id="weaponbox">
-      <div id="wname"></div><div id="ammo"></div><div class="fatigue" title="Aguante y cansancio"><i id="fatigue"></i></div>
+      <div id="wname"></div><div id="ammo"></div>
       <div id="turrets"><span>Elev <b id="t-elev">0,0</b></span><span>Der <b id="t-wind">0,0</b></span><small>mil</small></div>
     </div>
     <!-- Anemómetro (V): velocidad, de dónde viene y viento cruzado; solo sin mirar por el visor -->
@@ -96,13 +96,14 @@
       </div>
       <!-- Mirando por el visor (táctil y escritorio): ruedas de las torretas, como en el visor:
            la de la elevación arriba, en el centro, justo debajo de la torreta inteligente (o del tablero), y la de la
-           deriva a la derecha. Se giran arrastrando a los lados: hacia la derecha sube el impacto o lo lleva a la derecha.
+           deriva, vertical, a la derecha. Se giran arrastrando: la de arriba hacia la derecha sube el impacto; la de la
+           derecha hacia arriba lo lleva a la derecha.
            La escala (muesca blanca por clic, roja con su número en cada mil) la crea y la mueve js/prs/main.js -->
       <div id="wheel-top" aria-label="Rueda de la elevación">
         <div class="wheel h" id="wh-elev" data-hl="KeyW KeyS" role="slider" aria-label="Elevación"><div class="drum"><div class="scale"></div><i class="index"></i></div><span class="wl">Elev <b id="wh-elev-v">0,0</b> <kbd class="key-only">W S</kbd></span></div>
       </div>
       <div id="wheels" aria-label="Rueda de la deriva">
-        <div class="wheel h" id="wh-wind" data-hl="KeyA KeyD" role="slider" aria-label="Deriva"><div class="drum"><div class="scale"></div><i class="index"></i></div><span class="wl">Der <b id="wh-wind-v">0,0</b> <kbd class="key-only">A D</kbd></span></div>
+        <div class="wheel v" id="wh-wind" data-hl="KeyA KeyD" role="slider" aria-label="Deriva"><div class="drum"><div class="scale"></div><i class="index"></i></div><span class="wl">Der <b id="wh-wind-v">0,0</b> <kbd class="key-only">A D</kbd></span></div>
       </div>
       <button data-act="KeyF" class="tfire" aria-label="Disparar" title="Disparar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><kbd>F</kbd></button>
     </div>

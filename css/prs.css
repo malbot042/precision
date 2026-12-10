@@ -101,7 +101,7 @@
 .touch .key-only { display: none; }
 
 /* ruedas de las torretas (táctil y escritorio, solo mirando por el visor): la de la elevación
-   arriba, centrada bajo la torreta inteligente o el tablero (js/prs/main.js pone su `top`), y la de la deriva a la derecha. Llevan su escala (muesca blanca por clic, más larga en el medio mil, roja
+   arriba, centrada bajo la torreta inteligente o el tablero (js/prs/main.js pone su `top`), y la de la deriva, vertical, a la derecha. Llevan su escala (muesca blanca por clic, más larga en el medio mil, roja
    con su número en cada mil) que js/prs/main.js mueve para dejar el valor marcado en la marca amarilla del centro;
    encima, una sombra de cilindro */
 #wheels { display: none; position: absolute; right: calc(18px + env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom)); align-items: flex-end; gap: 14px; }
@@ -112,6 +112,7 @@
 .wheel { position: relative; pointer-events: auto; touch-action: none; border-radius: 9px; border: 1px solid #000; background: #2b2e32;
   box-shadow: 0 3px 10px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.1); }
 .wheel.h { width: 150px; height: 46px; }
+.wheel.v { width: 46px; height: 150px; }
 .wheel .drum { position: absolute; inset: 0; overflow: hidden; border-radius: 8px; }
 .wheel .scale { position: absolute; left: 0; top: 0; width: 100%; height: 100%; will-change: transform; }
 .wheel .t { position: absolute; background: #f2f2f2; }
@@ -120,24 +121,31 @@
 .wheel.h .t { top: 0; width: 1.5px; height: 9px; margin-left: -0.75px; }
 .wheel.h .t.half { height: 13px; }
 .wheel.h .t.int { width: 2.5px; height: 18px; margin-left: -1.25px; }
+.wheel.v .t { left: 0; height: 1.5px; width: 9px; margin-top: -0.75px; }
+.wheel.v .t.half { width: 13px; }
+.wheel.v .t.int { height: 2.5px; width: 18px; margin-top: -1.25px; }
+.wheel.v .n { position: absolute; left: 21px; transform: translateY(-50%); font: 700 13px/1 "JetBrains Mono", Consolas, monospace; color: #fff; text-shadow: 0 1px 2px #000; }
 .wheel.h .n { position: absolute; top: 20px; transform: translateX(-50%); font: 700 13px/1 "JetBrains Mono", Consolas, monospace; color: #fff; text-shadow: 0 1px 2px #000; }
 /* rueda vertical: muescas horizontales que salen del borde izquierdo; números a la derecha */
 /* marca fija del centro, donde se lee el valor */
 .wheel .index { position: absolute; z-index: 2; background: var(--accent); box-shadow: 0 0 4px rgba(242,179,29,0.8); pointer-events: none; }
+.wheel.v .index { top: 50%; left: 0; right: 0; height: 2px; margin-top: -1px; }
 .wheel.h .index { left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; }
 .wheel .drum::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.wheel.v .drum::after { background: linear-gradient(180deg, rgba(0,0,0,0.9), rgba(0,0,0,0.15) 26%, rgba(255,255,255,0.06) 50%, rgba(0,0,0,0.15) 74%, rgba(0,0,0,0.9)); }
 .wheel.h .drum::after { background: linear-gradient(90deg, rgba(0,0,0,0.9), rgba(0,0,0,0.15) 26%, rgba(255,255,255,0.06) 50%, rgba(0,0,0,0.15) 74%, rgba(0,0,0,0.9)); }
 .wheel.turning { box-shadow: 0 3px 10px rgba(0,0,0,0.55), 0 0 0 2px var(--accent); }
 .wheel.hl { box-shadow: 0 0 0 2px var(--accent); animation: hl 1.3s ease-in-out infinite; }
 .wheel .wl { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
   font: 600 10px/1 system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.8); text-shadow: 0 1px 3px #000; }
+.wheel.v .wl { left: auto; right: 0; transform: none; } /* la vertical va pegada al borde: la etiqueta no se sale */
 .wheel .wl b { font: 700 12px "JetBrains Mono", Consolas, monospace; color: var(--accent); text-transform: none; letter-spacing: 0; }
 .in-tutorial .wheel { pointer-events: none; }
 .in-tutorial #wheels .wheel:not(.hl), .in-tutorial #wheel-top .wheel:not(.hl) { visibility: hidden; }
 @media (max-height: 520px) and (orientation: landscape) {
   #wheels { bottom: calc(112px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right)); gap: 10px; }
-  .wheel.h { width: 124px; height: 38px; }
-  .wheel .n { font-size: 11px; } .wheel.h .n { top: 21px; }
+  .wheel.h { width: 124px; height: 38px; } .wheel.v { width: 38px; height: 118px; }
+  .wheel .n { font-size: 11px; } .wheel.h .n { top: 21px; } .wheel.v .n { left: 20px; }
   .prs.in-tutorial #wheels { right: calc(118px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 700px) and (orientation: portrait) {
