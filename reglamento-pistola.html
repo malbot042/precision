@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reglamento básico · Pistola 25 m — Galería de precisión</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#15171a">
+  <!-- Reglamento básico de Pistola 25 m: seguridad, lo esencial, la normativa resumida y lo que simplifica el simulador.
+       Cada disciplina tiene su página (reglamento-*.html), sin mezclar normas. Estática, estilos de las guías. -->
+  <style>
+    :root { --bg: #121416; --panel: #1b1e21; --line: #33383d; --text: #e8e6e1; --muted: #9aa0a6; --accent: #f2b31d; --green: #4cc76a; --red: #e5483b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Inter", "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: 0.06em; }
+    h1 span { display: block; font-size: 14px; font-weight: 400; letter-spacing: 0.28em; color: var(--accent); }
+    h2 { margin: 44px 0 10px; font-size: 23px; scroll-margin-top: 12px; }
+    h2 small { color: var(--accent); font-weight: 600; margin-right: 8px; }
+    p { margin: 10px 0; max-width: 68ch; }
+    a { color: var(--accent); }
+    b { color: #fff; }
+    .lead { color: var(--muted); }
+    .btn { display: inline-block; margin-top: 12px; padding: 10px 20px; border-radius: 6px; background: var(--accent); color: #1a1408; font-weight: 600; text-decoration: none; }
+    nav { margin: 18px 0 0; font-size: 15px; }
+    nav ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 30px; }
+    figure { margin: 16px 0; }
+    img { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+    figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
+    .par { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .par figure { margin: 0; }
+    .ok figcaption b { color: var(--green); } .mal figcaption b { color: var(--red); }
+    .movil { max-width: 300px; }
+    table { border-collapse: collapse; margin: 14px 0; width: 100%; font-size: 15px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+    td:first-child { color: var(--accent); white-space: nowrap; }
+    kbd { font: 600 12px/1 "JetBrains Mono", Consolas, monospace; background: #2a2f34; border: 1px solid #4a5058; border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; color: var(--text); }
+    .nota { border-left: 4px solid var(--accent); background: rgba(242,179,29,0.08); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+    footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
+    /* recuadro de lo esencial de cada disciplina */
+    .clave { border: 1px solid rgba(242,179,29,0.45); background: rgba(242,179,29,0.07); border-radius: 10px; padding: 12px 18px 12px 16px; margin: 16px 0; }
+    .clave h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    .clave ol { margin: 0; padding-left: 22px; } .clave li { margin: 5px 0; }
+    .seg { border-color: rgba(229,72,59,0.55); background: rgba(229,72,59,0.08); } .seg h3 { color: #ff7b6e; }
+    h3 { margin: 26px 0 6px; font-size: 17px; }
+    .sim { color: var(--muted); font-size: 15px; } .sim b { color: var(--text); }
+    @media (max-width: 600px) { body { font-size: 16px; } h1 { font-size: 26px; } .par { grid-template-columns: 1fr; } nav ol { columns: 1; } td:first-child { white-space: normal; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>REGLAMENTO <span>Pistola 25 m · .22 LR · precisión ISSF</span></h1>
+    <p class="lead">Lo que necesita saber el tirador antes de competir en Pistola 25 m: primero la seguridad y luego lo esencial de la disciplina en un recuadro, la normativa resumida y en qué se simplifica en el simulador.</p>
+    <p class="lead">Es un resumen para practicar, no el reglamento oficial: en competición manda el de la ISSF para las pruebas de pistola a 25 m, en su versión vigente, junto con las instrucciones del árbitro.</p>
+    <nav aria-label="Contenido">
+      <ol>
+        <li><a href="#seguridad">Seguridad</a></li>
+        <li><a href="#normas">Normas de Pistola 25 m</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <h2 id="seguridad"><small>1</small>Seguridad</h2>
+  <div class="clave seg">
+    <h3>Lo esencial</h3>
+    <ol>
+      <li><b>Toda arma se trata como si estuviera cargada.</b> Fuera del puesto, descargada, sin cargador y abierta (o con bandera de recámara).</li>
+      <li><b>La boca, siempre hacia los blancos</b> o hacia el talud. Nunca hacia nadie, ni hacia uno mismo, ni por encima del parabalas.</li>
+      <li><b>El dedo fuera del guardamonte</b> hasta que las miras están sobre el blanco y se ha decidido disparar.</li>
+      <li><b>Se carga y se dispara solo con la orden del árbitro</b>, y a la voz de <b>«Alto»</b> se deja de tirar al momento, aunque quede un disparo.</li>
+      <li><b>Protección de oídos y de ojos</b> en la galería, también para quien mira.</li>
+      <li><b>Ante un fallo de tiro</b>: el arma hacia los blancos, el dedo fuera y la mano libre arriba para llamar al árbitro. No se da la vuelta con el arma en la mano.</li>
+    </ol>
+  </div>
+  <p>En las pruebas ISSF, una falta de seguridad la para el árbitro: puede avisar, quitar puntos o descalificar al tirador.</p>
+
+  <h2 id="normas"><small>2</small>Pistola 25 m (.22 LR, precisión)</h2>
+  <p>Es la parte de precisión de las pruebas ISSF de pistola a 25 m (la pistola de 25 m y la pistola deportiva): pistola del .22 a una mano, de pie, sobre la diana de precisión.</p>
+  <div class="clave">
+    <h3>Lo esencial</h3>
+    <ol>
+      <li><b>Una mano, de pie y sin apoyo</b>: el brazo libre no ayuda al que tira.</li>
+      <li><b>Series de 5 disparos en 5 minutos</b>, con cargadores de 5 como mucho.</li>
+      <li><b>Miras abiertas</b>: alza y guion. Ni visores ni puntos rojos.</li>
+      <li><b>Si el agujero toca la línea, vale el anillo de más valor.</b> Se juzga con el calibre de puntuación, no a ojo.</li>
+      <li><b>Los disparos de más o fuera de tiempo no suman</b>: se anulan los de más valor de la serie, y el árbitro puede penalizar.</li>
+    </ol>
+  </div>
+  <table>
+    <tr><th>Punto</th><th>Norma</th></tr>
+    <tr><td>Arma</td><td>Pistola del .22 LR con miras abiertas, peso del disparador de 1000 g como mínimo y medidas que caben en la caja de control de la ISSF.</td></tr>
+    <tr><td>Distancia</td><td>25 m.</td></tr>
+    <tr><td>Diana</td><td>Diana de precisión de 25 m: anillos del 1 al 10; el 10 mide 5 cm y el negro (del 7 al 10), 20 cm; el 1 mide 50 cm. El 10 interior (2,5 cm) sirve para desempatar.</td></tr>
+    <tr><td>Serie</td><td>5 disparos en 5 minutos. Antes de la fase, una serie de ensayo.</td></tr>
+    <tr><td>Órdenes</td><td>«Carguen» (un minuto para cargar), «Fuego» (empieza el tiempo), «Alto» (se acaba: arma descargada y abierta).</td></tr>
+    <tr><td>Puntuación</td><td>Suma de los anillos; 600 como máximo en una prueba completa de 60 disparos.</td></tr>
+  </table>
+  <p class="sim"><b>En el simulador</b> (<a href="index.html">Pistola 25 m</a>) es práctica libre: no hay tiempos ni series, la tarjeta se puede acercar de 1 a 25 m y el casillero agrupa los disparos de diez en diez. Cada vez que se encara, las miras suben desalineadas, como en la realidad: hay que centrarlas antes de cada disparo.</p>
+
+  <footer>
+    <a class="btn" href="index.html">Abrir la galería</a>
+    <p class="sim">Simulador · <a href="tutorial.html">guía con imágenes</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

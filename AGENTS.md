@@ -4,7 +4,7 @@ Guía para agentes de código (y personas) que trabajen en este repositorio. Rec
 
 ## Qué es
 
-Simulador web de tiro con cuatro modalidades: tres de práctica libre (PRS tiene una cuenta atrás opcional e IPSC un temporizador de tiro) y una competición simulada (fuego central). Interfaz y comentarios en **español**. Un **reglamento básico** de las cuatro (`reglamento.html`) acompaña a las guías.
+Simulador web de tiro con cuatro modalidades: tres de práctica libre (PRS tiene una cuenta atrás opcional e IPSC un temporizador de tiro) y una competición simulada (fuego central). Interfaz y comentarios en **español**. Cada una tiene su **reglamento básico** por separado (`reglamento-pistola.html`, `reglamento-fuego.html`, `reglamento-ipsc.html`, `reglamento-prs.html`), que acompaña a las guías.
 
 - **Pistola 25 m** (`index.html`): pistola de precisión en una galería cerrada, contra la **diana olímpica ISSF de 25 m**. Requisitos en «Requisitos funcionales».
 - **Fuego central 9 mm** (`fuego.html`): competición ISSF de pistola de fuego central a 25 m, en la galería de la pistola, con fase de precisión y de tiro rápido (blanco que gira). Requisitos en «Modalidad fuego central».
@@ -47,7 +47,7 @@ Las cuatro comparten `js/common.js`, `js/tutorial-engine.js`, `js/audio.js`, `cs
 12. **Guía con imágenes** (`tutorial.html`): página estática con el mismo contenido que el tutorial, en texto y capturas, más las tablas de controles. Enlaza de vuelta a `index.html`.
 13. **Escritorio**: botonera vertical de iconos a la izquierda, cada botón con su tecla, y leyenda de ratón y teclado abajo.
 14. **Móvil y tablet**: misma botonera a la izquierda (sin teclas) y, abajo a la derecha, **solo** el botón de disparo. Gestos por orden de apoyo de los dedos: 1.º arrastra = mueve el arma; 2.º arrastra = alinea las miras; 3.º toque corto = dispara.
-15. **Aplicación instalable y sin conexión** (PWA): manifiesto (con accesos directos a las cuatro modalidades), iconos y service worker. Tras una primera visita con red debe funcionar entera sin conexión, también `tutorial.html`, `fuego.html`, `reglamento.html`, `prs.html`, `prs-guia.html`, `ipsc.html` e `ipsc-guia.html`.
+15. **Aplicación instalable y sin conexión** (PWA): manifiesto (con accesos directos a las cuatro modalidades), iconos y service worker. Tras una primera visita con red debe funcionar entera sin conexión, también `tutorial.html`, `fuego.html`, los cuatro `reglamento-*.html`, `prs.html`, `prs-guia.html`, `ipsc.html` e `ipsc-guia.html`.
 16. Las opciones se guardan en `localStorage` (`precision.settings`: `{ distance, hold, voice }`).
 
 ## Controles (pistola)
@@ -222,7 +222,7 @@ Competición simulada de **pistola de fuego central ISSF a 25 m** con una pistol
 5. **Órdenes** (`command`): rótulo grande centrado (`#call`, 46 px, se desvanece en 1,6 s) y, con la voz activada, dicho en voz alta (síntesis `es-ES`): «Carguen», «¡Fuego!», «Atención», «Alto» (este con un aviso con la suma de la serie).
 6. **Tablero** (`refresh`): cinco ventanillas — **fase y serie** (rótulo «Precisión» / «Tiro rápido», cifra «2/6» o «Ensayo»), **tiempo** (`renderClock`: en `load` «Carguen» y segundos, ámbar; en precisión, segundos que quedan, ámbar y rojo en los últimos 30; en tiro rápido «De frente» en verde o «De canto» en gris con los segundos que faltan; «–» en espera), **Último**, **Serie** (puntos de la serie en curso o la última) y **Total**. Debajo, `#f-note`: qué toca hacer («Precisión, serie 2 de 6: pulsa X para «Carguen».», «¡Fuego! 5 disparos en 5 minutos: 3 de 5.», «Arma bajada hasta que el blanco gire…»). Debajo, el casillero (`#tally`) con la serie en curso y la anterior (en móvil vertical, solo la en curso): rótulo `P1`…`P6`, `R1`…`R6`, `PE` / `RE` (ensayo, más apagado), cinco casillas y la suma (con «−2» en rojo si hubo penalización). Abajo a la derecha, `#weaponbox` como en la pistola (calibre, cartuchos y barra de aguante).
 7. **Resultado** (`showResult`, `#result`, a la derecha bajo el tablero; en móvil vertical, sobre el botón de disparo): series de cada fase y su suma, total «de 600» (o el máximo de la opción), dieces, **mejor marca** por duración (`localStorage` `fuego.best`, «¡nueva!» si se supera) y la penalización si la hubo. X empieza otra competición.
-8. **Menú**: «1. Competir» (tras la primera pausa, «Seguir compitiendo») y «2. Ver el tutorial»; opciones: **Competición** (Completa · Media · Corta), **Series de ensayo** (Sí · No) — cambiar cualquiera de las dos empieza una competición nueva —, **Centrado en precisión** (A pie de negro · A centro) y **Voz (órdenes y tutorial)**. Aviso con enlace al tutorial y a `reglamento.html#fuego`. `localStorage` `fuego.settings`: `{ mode, sighters, hold, voice }`.
+8. **Menú**: «1. Competir» (tras la primera pausa, «Seguir compitiendo») y «2. Ver el tutorial»; opciones: **Competición** (Completa · Media · Corta), **Series de ensayo** (Sí · No) — cambiar cualquiera de las dos empieza una competición nueva —, **Centrado en precisión** (A pie de negro · A centro) y **Voz (órdenes y tutorial)**. Aviso con enlace al tutorial y a `reglamento-fuego.html`. `localStorage` `fuego.settings`: `{ mode, sighters, hold, voice }`.
 9. **Tutorial** (`js/fuego/steps.js`, 6 pasos): la competición, la pistola del 9 mm (miras que se alinean solas), fase de precisión (dispara un 10), fase de tiro rápido (ciclo de 6 s: el blanco gira, el arma sube y dispara en cada aparición), posición de preparado y órdenes, diana y resultado (vista de cerca). Al salir, la diana vuelve a la de la competición (`syncCard`).
 10. **Botonera**: Menú (Esc) · Competición nueva (T; a media competición pide una segunda pulsación en 2,5 s) · Ver la diana (V) · separador · «Carguen» (X; ámbar con la serie cargando o en marcha, `#touch.series`) · Recargar (R) · Encarar (Z); y en táctil el botón rojo de disparo. Gestos táctiles como en la pistola.
 
@@ -237,9 +237,15 @@ Competición simulada de **pistola de fuego central ISSF a 25 m** con una pistol
 | Disparar (encarado y con la serie en marcha) | `KeyF` | F, o clic izquierdo | botón rojo, o toque de un 3.er dedo |
 | Apuntar / alinear miras | — | ratón o flechas / W A S D | 1.er dedo / 2.º dedo |
 
-## Reglamento (`reglamento.html`)
+## Reglamentos (`reglamento-*.html`)
 
-Página estática (estilos de las guías, sin JavaScript) con el reglamento básico: una sección de **seguridad** común y una por disciplina (pistola 25 m, fuego central, IPSC, PRS .22), cada una con un recuadro **«Lo esencial»** (los puntos que el tirador tiene que saber), una tabla con la normativa resumida y un párrafo «En el simulador» con lo que la aplicación simplifica. Aclara que es un resumen y que mandan los reglamentos oficiales (ISSF, IPSC, PRS Rimfire). Anclas: `#seguridad`, `#pistola`, `#fuego`, `#ipsc`, `#prs`. La enlazan el aviso de cada menú y el pie de cada guía. Si cambia una regla en el simulador, actualizar su párrafo «En el simulador».
+Un reglamento básico **por disciplina, en páginas separadas** para no mezclar normas: `reglamento-pistola.html`, `reglamento-fuego.html`, `reglamento-ipsc.html` y `reglamento-prs.html`. Páginas estáticas (estilos de las guías, sin JavaScript), con la misma estructura:
+1. Cabecera «REGLAMENTO» con el nombre de la disciplina, y la aclaración de que es un resumen y de que manda el reglamento oficial de esa disciplina (ISSF, IPSC o PRS Rimfire).
+2. **Seguridad** (`#seguridad`): las seis normas comunes en un recuadro rojo y cómo castiga esa disciplina una falta de seguridad.
+3. **Normas de la disciplina** (`#normas`): recuadro **«Lo esencial»** (lo que el tirador tiene que saber), tabla con la normativa resumida y un párrafo «En el simulador» con lo que la aplicación simplifica.
+4. Pie con el enlace a su modalidad y a su guía con imágenes (fuego central no tiene guía).
+
+Ninguna página nombra ni enlaza las normas de otra disciplina. Las enlazan el aviso del menú de su modalidad y el pie de su guía. Si cambia una regla en el simulador, actualizar el párrafo «En el simulador» de su reglamento.
 
 ## Modalidad IPSC (`ipsc.html`)
 
@@ -323,7 +329,7 @@ Tiro dinámico con puntuación IPSC en la galería de la pistola (`buildRange`, 
 ```
 index.html        pistola: HUD (tablero, botonera, leyenda), menú y panel del tutorial
 fuego.html        fuego central: HUD (tablero de competición, orden en curso, casillero por series, órdenes, resultado), menú y tutorial
-reglamento.html   reglamento básico de las cuatro disciplinas (estático, estilos de las guías)
+reglamento-*.html reglamento básico de cada disciplina por separado: pistola, fuego, ipsc, prs (estáticos, estilos de las guías)
 ipsc.html         IPSC: HUD (tablero con tiempo, fila de A/C/D/M/NS, casillero con tiempos, punto rojo, magnificador, resultado), menú y tutorial
 prs.html          PRS: HUD (tablero con crono, torretas, tabla de tiro, anemómetro, nivel, torreta inteligente, ruedas de las torretas), menú, tutorial y canvas del visor
 manifest.webmanifest  aplicación instalable: nombre, iconos, pantalla completa
@@ -416,7 +422,7 @@ Resultado apuntando con el guion al pie del negro (medido):
 - Táctil: se activa con `matchMedia('(pointer: coarse)')` o al primer `touchstart` (`body.touch`). Sensibilidad del primer dedo: 0,12 × la del ratón. Toque de disparo: menos de 350 ms y menos de 14 px de recorrido.
 
 ### Sin conexión (`sw.js`)
-- Al instalarse precarga la lista `ASSETS` en la caché (`CACHE`, ahora `precision-v9`).
+- Al instalarse precarga la lista `ASSETS` en la caché (`CACHE`, ahora `precision-v10`).
 - Cada petición GET del mismo origen va **primero a la red**, con `cache: 'no-cache'` para que el navegador revalide con el servidor en vez de usar su copia HTTP (así, con conexión, siempre se sirve lo último, también con `python3 -m http.server`), y actualiza la caché; si la red falla, responde desde la caché.
 - **Al añadir, quitar o renombrar un archivo que use la aplicación o la guía, actualizar `ASSETS`** y subir el nombre de `CACHE`. Las imágenes de `docs/` que solo usa el README no van en la lista.
 - El service worker solo se registra en HTTPS o en `localhost`. Los PNG del icono se generan a partir de `icons/icon.svg`.
@@ -426,5 +432,5 @@ Resultado apuntando con el guion al pie del negro (medido):
 - Español en interfaz, comentarios y mensajes de commit.
 - JavaScript sin dependencias nuevas ni paso de compilación; nada de frameworks.
 - Los valores de ajuste (desalineación, cansancio, sensibilidades) son estimaciones afinadas a mano: si se cambian, medir el efecto en la puntuación a 1, 10 y 25 m.
-- Al cambiar controles o HUD, actualizar a la vez el tutorial (`STEPS` en `js/tutorial.js`, `js/prs/steps.js`, `js/ipsc/steps.js` o `js/fuego/steps.js`), la guía (`tutorial.html`, `prs-guia.html` o `ipsc-guia.html`; fuego central no tiene guía con imágenes, sus normas están en `reglamento.html`), el `README.md` y sus capturas de `docs/`. Al cambiar una regla, también `reglamento.html`.
+- Al cambiar controles o HUD, actualizar a la vez el tutorial (`STEPS` en `js/tutorial.js`, `js/prs/steps.js`, `js/ipsc/steps.js` o `js/fuego/steps.js`), la guía (`tutorial.html`, `prs-guia.html` o `ipsc-guia.html`; fuego central no tiene guía con imágenes, sus normas están en `reglamento-fuego.html`), el `README.md` y sus capturas de `docs/`. Al cambiar una regla, también el reglamento de esa disciplina (`reglamento-*.html`).
 - Fuera de alcance, no añadir: más modalidades que las cuatro actuales ni más armas que las suyas, otros blancos que las dianas de 25 m (precisión y tiro rápido), el acero de PRS y los blancos de IPSC. Series cronometradas, etapas y Hit Factor solo donde los pidió el usuario: la cuenta atrás de PRS, que monta una etapa al azar con un disparo por placa, el temporizador con Hit Factor de IPSC y la competición de fuego central.

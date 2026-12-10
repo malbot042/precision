@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reglamento básico · Fuego central — Galería de precisión</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#15171a">
+  <!-- Reglamento básico de Fuego central: seguridad, lo esencial, la normativa resumida y lo que simplifica el simulador.
+       Cada disciplina tiene su página (reglamento-*.html), sin mezclar normas. Estática, estilos de las guías. -->
+  <style>
+    :root { --bg: #121416; --panel: #1b1e21; --line: #33383d; --text: #e8e6e1; --muted: #9aa0a6; --accent: #f2b31d; --green: #4cc76a; --red: #e5483b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Inter", "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: 0.06em; }
+    h1 span { display: block; font-size: 14px; font-weight: 400; letter-spacing: 0.28em; color: var(--accent); }
+    h2 { margin: 44px 0 10px; font-size: 23px; scroll-margin-top: 12px; }
+    h2 small { color: var(--accent); font-weight: 600; margin-right: 8px; }
+    p { margin: 10px 0; max-width: 68ch; }
+    a { color: var(--accent); }
+    b { color: #fff; }
+    .lead { color: var(--muted); }
+    .btn { display: inline-block; margin-top: 12px; padding: 10px 20px; border-radius: 6px; background: var(--accent); color: #1a1408; font-weight: 600; text-decoration: none; }
+    nav { margin: 18px 0 0; font-size: 15px; }
+    nav ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 30px; }
+    figure { margin: 16px 0; }
+    img { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+    figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
+    .par { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .par figure { margin: 0; }
+    .ok figcaption b { color: var(--green); } .mal figcaption b { color: var(--red); }
+    .movil { max-width: 300px; }
+    table { border-collapse: collapse; margin: 14px 0; width: 100%; font-size: 15px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+    td:first-child { color: var(--accent); white-space: nowrap; }
+    kbd { font: 600 12px/1 "JetBrains Mono", Consolas, monospace; background: #2a2f34; border: 1px solid #4a5058; border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; color: var(--text); }
+    .nota { border-left: 4px solid var(--accent); background: rgba(242,179,29,0.08); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+    footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
+    /* recuadro de lo esencial de cada disciplina */
+    .clave { border: 1px solid rgba(242,179,29,0.45); background: rgba(242,179,29,0.07); border-radius: 10px; padding: 12px 18px 12px 16px; margin: 16px 0; }
+    .clave h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    .clave ol { margin: 0; padding-left: 22px; } .clave li { margin: 5px 0; }
+    .seg { border-color: rgba(229,72,59,0.55); background: rgba(229,72,59,0.08); } .seg h3 { color: #ff7b6e; }
+    h3 { margin: 26px 0 6px; font-size: 17px; }
+    .sim { color: var(--muted); font-size: 15px; } .sim b { color: var(--text); }
+    @media (max-width: 600px) { body { font-size: 16px; } h1 { font-size: 26px; } .par { grid-template-columns: 1fr; } nav ol { columns: 1; } td:first-child { white-space: normal; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>REGLAMENTO <span>Fuego central · 9 mm · pistola de fuego central ISSF</span></h1>
+    <p class="lead">Lo que necesita saber el tirador antes de competir en Fuego central: primero la seguridad y luego lo esencial de la disciplina en un recuadro, la normativa resumida y en qué se simplifica en el simulador.</p>
+    <p class="lead">Es un resumen para practicar, no el reglamento oficial: en competición manda el de la ISSF para la pistola de fuego central a 25 m, en su versión vigente, junto con las instrucciones del árbitro.</p>
+    <nav aria-label="Contenido">
+      <ol>
+        <li><a href="#seguridad">Seguridad</a></li>
+        <li><a href="#normas">Normas de Fuego central</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <h2 id="seguridad"><small>1</small>Seguridad</h2>
+  <div class="clave seg">
+    <h3>Lo esencial</h3>
+    <ol>
+      <li><b>Toda arma se trata como si estuviera cargada.</b> Fuera del puesto, descargada, sin cargador y abierta (o con bandera de recámara).</li>
+      <li><b>La boca, siempre hacia los blancos</b> o hacia el talud. Nunca hacia nadie, ni hacia uno mismo, ni por encima del parabalas.</li>
+      <li><b>El dedo fuera del guardamonte</b> hasta que las miras están sobre el blanco y se ha decidido disparar.</li>
+      <li><b>Se carga y se dispara solo con la orden del árbitro</b>, y a la voz de <b>«Alto»</b> se deja de tirar al momento, aunque quede un disparo.</li>
+      <li><b>Protección de oídos y de ojos</b> en la galería, también para quien mira.</li>
+      <li><b>Ante un fallo de tiro</b>: el arma hacia los blancos, el dedo fuera y la mano libre arriba para llamar al árbitro. No se da la vuelta con el arma en la mano.</li>
+    </ol>
+  </div>
+  <p>En las pruebas ISSF, una falta de seguridad la para el árbitro: puede avisar, quitar puntos o descalificar al tirador.</p>
+
+  <h2 id="normas"><small>2</small>Fuego central (9 mm)</h2>
+  <p>Prueba ISSF de pistola de fuego central a 25 m: 60 disparos en dos fases de 30, primero <b>precisión</b> y después <b>tiro rápido</b> (o «duelo»), con un blanco que gira. No es olímpica, pero se tira en los campeonatos de la ISSF y en los de España.</p>
+  <div class="clave">
+    <h3>Lo esencial</h3>
+    <ol>
+      <li><b>Dos fases de 6 series de 5</b>: precisión (5 minutos por serie) y tiro rápido (un disparo en cada aparición del blanco). Antes de cada fase, una serie de ensayo.</li>
+      <li><b>Tiro rápido: 3 segundos de frente y 7 de canto</b>, cinco veces por serie. El disparo que sale con el blanco de canto, o el segundo en la misma aparición, no puntúa.</li>
+      <li><b>Posición de preparado</b>: entre apariciones el brazo va bajado, a 45° como mucho de la vertical, y no se sube hasta que el blanco empieza a girar. Subirlo antes se avisa la primera vez y después se penaliza.</li>
+      <li><b>Dos dianas</b>: la de precisión en la primera fase y la de tiro rápido (negra entera, anillos del 5 al 10) en la segunda.</li>
+      <li><b>Un disparo que no sale cuenta cero.</b> En tiro rápido no hay tiempo para recuperar un disparo perdido: se sigue con el siguiente.</li>
+    </ol>
+  </div>
+  <table>
+    <tr><th>Punto</th><th>Norma</th></tr>
+    <tr><td>Arma</td><td>Pistola de fuego central de calibre 7,62 a 9,65 mm (del .30 al .38; el 9 mm cabe), miras abiertas, disparador de 1360 g como mínimo, cargador de 5 y medidas de la caja de control.</td></tr>
+    <tr><td>Precisión</td><td>Diana de precisión (la misma que la del .22). 6 series de 5 disparos en 5 minutos cada una.</td></tr>
+    <tr><td>Tiro rápido</td><td>Diana de tiro rápido: anillos del 5 al 10, todo negro; el 10 mide 10 cm y el 5, 50 cm. 6 series de 5 disparos; en cada una el blanco se presenta 5 veces durante 3 s, con 7 s de canto entre apariciones.</td></tr>
+    <tr><td>Órdenes</td><td>«Carguen» (un minuto) · en precisión, «Fuego» · en tiro rápido, «Atención», y a los 7 s el blanco gira · «Alto».</td></tr>
+    <tr><td>Puntuación</td><td>Suma de las dos fases, 600 como máximo. Los empates se deshacen con los dieces interiores.</td></tr>
+    <tr><td>Averías</td><td>Las averías del arma o de la munición que no son culpa del tirador tienen su procedimiento: se avisa al árbitro sin mover el arma, y él decide si la serie se repite o se completa.</td></tr>
+  </table>
+  <p class="sim"><b>En el simulador</b> (<a href="fuego.html">Fuego central</a>) la competición sigue este orden, con las órdenes en pantalla y en voz alta. Para no esperar, «Carguen» dura 3 s en lugar de un minuto. Se puede elegir completa (6 + 6 series), media (3 + 3) o corta (2 + 2), con o sin ensayo. En tiro rápido se apunta siempre al centro y, si el arma está encarada cuando el blanco gira, la primera vez hay un aviso y las siguientes cuestan 2 puntos en esa serie. Durante una serie no se puede recargar: el cargador de 5 se llena con «Carguen».</p>
+
+  <footer>
+    <a class="btn" href="fuego.html">Abrir fuego central</a>
+    <p class="sim">Simulador.</p>
+  </footer>
+</main>
+</body>
+</html>
