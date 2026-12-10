@@ -269,6 +269,7 @@ class PrsApp {
     save(SETTINGS_KEY, this.settings);
     $('smart').classList.toggle('on', on);
     if (on) this.renderSmart();
+    this.placeTopWheel();
     this.syncTouch();
   }
   renderSmart() {
@@ -543,11 +544,11 @@ class PrsApp {
     $('touch').addEventListener('contextmenu', e => e.preventDefault());
     this.bindWheels();
   }
-  // Ruedas de las torretas (táctil, con visor). Cada rueda lleva su escala, como el tambor de una torreta: una muesca
+  // Ruedas de las torretas (con visor, en táctil y en escritorio; no hay cruceta de flechas): la de la elevación arriba, la de la deriva a la
+  // derecha; las dos horizontales, como se ven los tambores del visor desde detrás. Cada rueda lleva su escala, como el tambor de una torreta: una muesca
   // blanca por clic de 0,1 mil, más larga en el medio mil, y una roja con su número en cada mil entero; se lee en la
   // marca fija del centro. Arrastrar mueve la escala con el dedo y cada WHEEL_STEP píxeles es un clic (las teclas
-  // W S A D siguen igual). Como en un tambor de verdad, al subir la elevación los números mayores vienen de abajo,
-  // y en la deriva, de la izquierda.
+  // W S A D siguen igual). Hacia la derecha suma: los números mayores vienen de la izquierda.
   bindWheels() {
     const WHEEL_STEP = 9;
     const t = this.shooter.weapon.turret;
@@ -590,7 +591,7 @@ class PrsApp {
       el.addEventListener('pointercancel', up);
     };
     const n = v => (v < 0 ? '−' : '') + Math.abs(v);
-    make('elev', $('wh-elev'), true, -2, t.elevMax, n, s => this.shooter.dial(s, 0));
+    make('elev', $('wh-elev'), false, -2, t.elevMax, n, s => this.shooter.dial(s, 0));
     make('wind', $('wh-wind'), false, -t.windMax, t.windMax, v => v ? `${Math.abs(v)}${v > 0 ? 'D' : 'I'}` : '0', s => this.shooter.dial(0, s));
     this.syncWheels();
   }
@@ -598,12 +599,29 @@ class PrsApp {
   // arrastrado sin llegar a un clic, para que la escala siga al dedo)
   syncWheels() {
     if (!this.wheels) return;
+    this.placeTopWheel();
     for (const key of ['elev', 'wind']) {
       const w = this.wheels[key], k = Math.round(this.shooter[key] * 10);
       const size = w.vertical ? w.el.clientHeight : w.el.clientWidth;
       const pos = (w.vertical ? k - w.k0 : w.k1 - k) * w.step;
       const off = size / 2 - pos + (w.vertical ? -w.acc : w.acc);
       w.scale.style.transform = w.vertical ? `translateY(${off}px)` : `translateX(${off}px)`;
+    }
+  }
+
+  // La rueda de la elevación, centrada justo debajo de la torreta inteligente si se ve, o del tablero (que crece con
+  // el casillero); deja sitio a su etiqueta, que va encima. Si así tapara el centro de la retícula (móvil apaisado),
+  // va a la derecha de la torreta inteligente, a su altura.
+  placeTopWheel() {
+    const sm = $('smart'), on = !!sm.offsetParent, el = $('wheel-top');
+    const r = (on ? sm : $('board')).getBoundingClientRect();
+    const h = $('wh-elev').offsetHeight || 46, w = $('wh-elev').offsetWidth || 150;
+    if (on && r.bottom + 22 + h > innerHeight / 2 - 12) {
+      el.style.top = `${Math.round(r.top + 16)}px`;
+      el.style.left = `${Math.round(r.right + 10 + w / 2)}px`;
+    } else {
+      el.style.top = `${Math.round(r.bottom + 22)}px`;
+      el.style.left = '';
     }
   }
 
@@ -623,6 +641,7 @@ class PrsApp {
     this.field.update(this.shooter.time, this.windX, this.windZ);
     if (this.settings.anemo && (this.anemoT = (this.anemoT || 0) + dt) > 0.25) { this.anemoT = 0; this.renderAnemo(); }
     if (this.settings.smart && this.shooter.scoped() && (this.smartT = (this.smartT || 0) + dt) > 0.1) { this.smartT = 0; this.renderSmart(); }
+    if (this.shooter.scoped() && (this.wheelT = (this.wheelT || 0) + dt) > 0.25) { this.wheelT = 0; this.placeTopWheel(); }
     if (!this.paused) this.updateCrono(dt);
     if (this.tutorial.active) this.tutorial.update(dt);
     this.shooter.update(dt, this.paused ? new Set() : this.keys);

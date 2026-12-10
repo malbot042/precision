@@ -98,7 +98,7 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 - **Blancos de acero**: un gong de 2 mil a 25, 50, 75, 100, 150 y 200 m, con su cartel de distancia (o, si se elige, a distancias al azar y sin cartel), y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil. Como en el reglamento de PRS Rimfire, cada placa vale 1 punto. Al acertar, el acero suena (con el retraso del vuelo de la bala y del sonido de vuelta) y se balancea; un fallo levanta polvo donde cae la bala.
 - **Balística real del .22 LR** (40 gr, 330 m/s, cero a 50 m): la bala cae unos 2,3 mil a 100 m y 8,5 mil a 200 m, y el viento la desvía. La **tabla de tiro** (C) da la elevación y la deriva para cada distancia. Tabla de tiro, anemómetro y medidor de ángulo comparten sitio: se abre uno cada vez.
 - **Visor** de 4 a 16 aumentos con **retícula en mil** de primer plano focal (cruz graduada y árbol de puntos para corregir caída y viento sin tocar las torretas).
-- **Torretas** de elevación y deriva en clics de 0,1 mil; en móvil, mirando por el visor, se giran como dos ruedas con su escala graduada.
+- **Torretas** de elevación y deriva en clics de 0,1 mil; mirando por el visor (en móvil, tablet y escritorio) se ven y se giran como dos ruedas con su escala graduada: la de la elevación arriba, bajo la torreta inteligente, y la de la deriva a la derecha.
 - **Viento** (opciones): sin viento, suave o variable, con banderas en el campo que lo muestran y un **anemómetro** opcional (V) con la velocidad, la dirección y el viento cruzado.
 - **Inclinación del arma** (Mayús + ← →, o dos dedos girando en móvil) con un **medidor de ángulo** opcional (N) que muestra la inclinación con nivel de burbuja y el ángulo vertical: si el arma no está a nivel, la elevación marcada lleva el impacto hacia ese lado.
 - **Respiración y cansancio**: con la barra en verde la cruz está quieta; al cansarse empieza a moverse con la respiración, poco en naranja y claramente en rojo. En mesa y tendido se aguanta mucho; con trípode el verde dura poco y el cuerpo además se balancea; **cerrojo** entre disparos y cargador de 10.
@@ -114,8 +114,8 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 | Ratón / flechas | un dedo | Apuntar (sin visor, para buscar el blanco; con visor, para afinar) |
 | Clic izq. / F | botón rojo · toque corto de otro dedo | Disparar |
 | Rueda · Q / E | botones de la lupa | Aumentos |
-| W / S | rueda vertical (con visor), arrastrar arriba / abajo | Torreta de elevación |
-| A / D | rueda horizontal (con visor), arrastrar a los lados | Torreta de deriva |
+| W / S | rueda de arriba (con visor), arrastrar a la derecha / izquierda | Torreta de elevación |
+| A / D | rueda de la derecha (con visor), arrastrar a los lados | Torreta de deriva |
 | C | botón de la libreta | Tabla de tiro |
 | V | botón del viento | Anemómetro |
 | N | botón del nivel | Medidor de ángulo |

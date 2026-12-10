@@ -73,7 +73,7 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
 2. **Blancos de acero** (`TARGETS` en `js/prs/steel.js`), con el centro a 0,55 m del suelo y cartel de distancia (salvo con distancias al azar): un **gong de 2 mil** a 25, 50, 75, 100, 150 y 200 m (1 punto) y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil. Todas valen **1 punto** (reglamento de PRS Rimfire, 3.4.2 y 3.4.4: sin puntos extra por dificultad, tampoco en KYL). Al impacto la placa se balancea (péndulo amortiguado, ω = √40) y queda la marca; el sonido del acero llega tras el tiempo de vuelo más distancia / 343 s. Un fallo levanta polvo donde cae la bala.
 3. **Carabina**: cerrojo .22 LR, cargador de 10, cerrojo de 0,9 s entre disparos, recarga 2,4 s, dispersión de 0,12 mil (σ). En pantalla solo el calibre y los aumentos.
 4. **Visor**: 4–16 aumentos en pasos de 2; campo real `22° / aumentos`, dibujado en un círculo de radio 0,46 × el lado corto de la pantalla (0,58 en pantallas de lado corto menor de 600 px, aunque se salga un poco por los lados: el campo real es el mismo y un mil se ve mayor). **Retícula MIL en primer plano focal** dibujada en `<canvas id="scope">`: cruz con marcas cada 0,5 mil y números cada 2, y árbol de puntos de 1 mil hacia abajo. Un mil de la retícula cubre un mil del campo a cualquier aumento. Sin visor no se ve el arma de cerca ni la retícula; con visor se oculta el modelo del arma.
-5. **Torretas**: clics de 0,1 mil; elevación de −2 a 12 mil (sube el impacto) y deriva ±5 mil (+ lleva el impacto a la derecha). Se leen en el HUD («Elev 2,3 · Der 0,0 mil») y en móvil, mirando por el visor, con dos **ruedas** que se giran arrastrando (`#wheels`: vertical para la elevación, arriba = sube; horizontal para la deriva, derecha = a la derecha; un clic cada 9 px). Cada rueda lleva su escala, como el tambor de una torreta: muesca blanca por clic (más larga en el medio mil) y roja con su número en cada mil entero, leída en una marca amarilla fija en el centro; la escala sigue al dedo y se recoloca también al usar las teclas. Sin visor no se ven, para dejar la pantalla limpia; en escritorio queda la cruceta (`#tpad`) con sus teclas.
+5. **Torretas**: clics de 0,1 mil; elevación de −2 a 12 mil (sube el impacto) y deriva ±5 mil (+ lleva el impacto a la derecha). Se leen en el HUD («Elev 2,3 · Der 0,0 mil») y, mirando por el visor (en móvil, tablet y escritorio), con dos **ruedas** que se giran arrastrando (en escritorio, con el ratón libre) o con W S A D (las dos horizontales, derecha = sube o lleva a la derecha; un clic cada 9 px): la de la **elevación** (`#wheel-top`) arriba, centrada justo debajo de la torreta inteligente o, si está apagada, del tablero (`placeTopWheel`, que mide dónde acaban; en móvil apaisado con la torreta inteligente iría sobre el centro de la retícula y pasa a su derecha, a su altura), y la de la **deriva** (`#wheels`) a la derecha, sobre el disparo. Cada rueda lleva su escala, como el tambor de una torreta: muesca blanca por clic (más larga en el medio mil) y roja con su número en cada mil entero, leída en una marca amarilla fija en el centro; la escala sigue al dedo y se recoloca también al usar las teclas. Cada rueda indica sus teclas en escritorio. Sin visor no se ven, para dejar la pantalla limpia (las teclas siguen funcionando). No hay cruceta de flechas.
 6. **Balística** (`js/prs/ballistics.js`): ver «Balística PRS». La **tabla de tiro** (C) muestra elevación y deriva por 1 m/s cada 25 m, de 25 a 200 m; el viento del momento lo da el anemómetro, no la tabla.
 7. **Viento** (opción): sin viento, suave (1,5–3 m/s, casi constante) o variable (2–4 m/s con rachas y cambios de dirección). Tres banderas lo muestran, a los lados y alternadas (±0,185 rad, a 40, 110 y 175 m), fuera de la franja de los blancos para no tapar ninguno. El tutorial lo fija con `windOverride`. **Anemómetro** opcional (V o botón lateral; `prs.settings.anemo`), arriba a la derecha y solo sin mirar por el visor; tabla de tiro, anemómetro y medidor de ángulo ocupan el mismo sitio y solo se abre uno (`closePanels`). El anemómetro muestra velocidad, de qué hora del reloj viene (12 = desde los blancos), flecha hacia donde sopla vista desde arriba y componente cruzada; se refresca cuatro veces por segundo.
 8. **Inclinación del arma** (*cant*): Mayús + ← → (8°/s) o dos dedos girando (medio grado por grado), hasta ±20°. La muestra el **medidor de ángulo** (N o botón lateral; oculto al empezar, no se guarda): nivel de burbuja con la inclinación (naranja desde 0,5°) y escala vertical con el ángulo de la puntería (+ arriba, ±6°). Se ve también con visor. Con visor la retícula gira con el arma; sin visor, solo el modelo. En el disparo, torretas y ángulo del cañón giran con el arma y la gravedad no (ver «Balística PRS»).
@@ -108,8 +108,8 @@ Inspirada en el PRS Rimfire, en práctica libre con visor, con una cuenta atrás
 | Recargar | `KeyR` | R | botón |
 | Mirar por el visor | `KeyZ` | Z, o mantener clic derecho | botón |
 | Disparar (con visor) | `KeyF` | F, o clic izquierdo | botón rojo, o toque corto de un 2.º dedo |
-| Torreta de elevación | `KeyW` / `KeyS` | W / S | rueda vertical (con visor) |
-| Torreta de deriva | `KeyA` / `KeyD` | A / D | rueda horizontal (con visor) |
+| Torreta de elevación | `KeyW` / `KeyS` | W / S (con visor, también la rueda de arriba) | rueda de arriba (con visor) |
+| Torreta de deriva | `KeyA` / `KeyD` | A / D (con visor, también la rueda de la derecha) | rueda de la derecha (con visor) |
 | Apuntar (con o sin visor) | — | ratón o flechas | 1.er dedo |
 | Inclinar el arma | — | Mayús + ← → | dos dedos girando |
 
@@ -201,7 +201,7 @@ Tiro dinámico con puntuación IPSC en la galería de la pistola (`buildRange`, 
 ```
 index.html        pistola: HUD (tablero, botonera, leyenda), menú y panel del tutorial
 ipsc.html         IPSC: HUD (tablero con tiempo, fila de A/C/D/M/NS, casillero con tiempos, punto rojo, magnificador, resultado), menú y tutorial
-prs.html          PRS: HUD (tablero con crono, torretas, tabla de tiro, anemómetro, medidor de ángulo, torreta inteligente, cruceta de escritorio y ruedas táctiles), menú, tutorial y canvas del visor
+prs.html          PRS: HUD (tablero con crono, torretas, tabla de tiro, anemómetro, medidor de ángulo, torreta inteligente, ruedas de las torretas con visor), menú, tutorial y canvas del visor
 manifest.webmanifest  aplicación instalable: nombre, iconos, pantalla completa
 sw.js             service worker: precarga la aplicación y la sirve sin conexión
 icons/            icon.svg y sus PNG de 192 y 512 px
@@ -211,7 +211,7 @@ prs-guia.html     guía estática de PRS (mismos estilos que tutorial.html)
 ipsc-guia.html    guía estática de IPSC (mismos estilos)
 css/style.css     estilos comunes; las clases de estado están descritas en su cabecera
 css/ipsc.css      estilos propios de IPSC (body.ipsc): tablero, casillero con tiempos, punto rojo, magnificador, resultado
-css/prs.css       estilos propios de PRS (body.prs): visor, torretas, paneles (tabla, anemómetro, ángulo), torreta inteligente, crono, cruceta, ruedas
+css/prs.css       estilos propios de PRS (body.prs): visor, torretas, paneles (tabla, anemómetro, ángulo), torreta inteligente, crono, ruedas de las torretas
 js/common.js      utilidades compartidas: $, load/save, createRenderer, envMapFor, toast, makeSpriteTex, registerSW
 js/tutorial-engine.js  TutorialEngine: pasos, voz, Anterior/Siguiente, resaltado; cada modalidad define prepare/pose/reset
 js/main.js        App: render, opciones, entrada (ratón, teclado, táctil), tablero y casillero
@@ -221,7 +221,7 @@ js/weapon.js      datos de la pistola (PISTOL) y su modelo 3D procedural
 js/target.js      diana: textura, puntuación por anillos, agujeros
 js/range.js       galería: suelo, paredes, techo, luces, puesto de tiro, logotipos del fondo
 js/audio.js       sonido sintetizado con WebAudio (disparo, clic en vacío, recarga, acero, torreta, cerrojo, pitidos de la cuenta atrás)
-js/prs/main.js    PrsApp: render, opciones, viento, entrada (con ruedas e inclinación táctil), tablero, casillero, tabla de tiro, anemómetro, medidor de ángulo, torreta inteligente, cuenta atrás y etapas, voz «Impacto»
+js/prs/main.js    PrsApp: render, opciones, viento, entrada (con ruedas de torretas e inclinación táctil), tablero, casillero, tabla de tiro, anemómetro, medidor de ángulo, torreta inteligente, cuenta atrás y etapas, voz «Impacto»
 js/prs/rifle.js   Rifle: posiciones de tiro, visor, retícula, torretas, inclinación, disparo con balística, cerrojo, respiración y cansancio
 js/prs/ballistics.js  tabla balística del .22 LR (caída, deriva, tiempo de vuelo; caída separada en cañón y gravedad)
 js/prs/field.js   campo exterior, esterilla y mesa de tiro, carteles de distancia y banderas de viento

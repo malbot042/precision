@@ -72,7 +72,7 @@
 @media (max-width: 600px) { #smart > div { min-width: 0; padding: 3px 6px 4px; } #smart b { font-size: 15px; } }
 
 /* tabla de tiro */
-/* arriba a la derecha, por encima de la cruceta de las torretas */
+/* arriba a la derecha, por encima de la rueda de la deriva */
 #dope { position: absolute; right: 20px; top: 118px; pointer-events: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; width: 240px; z-index: 3; }
 #dope h4 { margin: 0 0 6px; color: var(--accent); font-size: 14px; }
 #dope table td, #dope table th { padding: 2px 6px; text-align: right; font-family: "JetBrains Mono", Consolas, monospace; }
@@ -82,14 +82,7 @@
 #dope p b { color: var(--text); }
 #touch.dope .tdope { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
 
-/* torretas: cruceta sobre el botón de disparo (en escritorio, abajo a la derecha sobre los cartuchos) */
-#tpad { position: absolute; right: calc(20px + env(safe-area-inset-right)); bottom: 190px; display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); gap: 4px; pointer-events: none; place-items: center; }
-#tpad .up { grid-area: 1 / 2; } #tpad .left { grid-area: 2 / 1; } #tpad .right { grid-area: 2 / 3; } #tpad .down { grid-area: 3 / 2; }
-#tpad .tlabel { grid-area: 2 / 2; font: 600 9px system-ui, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.75); text-shadow: 0 1px 3px #000; }
-.touch #tpad { bottom: calc(140px + env(safe-area-inset-bottom)); right: calc(16px + env(safe-area-inset-right)); grid-template-columns: repeat(3, 42px); grid-template-rows: repeat(3, 42px); }
-.touch #tpad button { width: 42px; height: 42px; }
-.touch #tpad .tlabel { font-size: 7.5px; letter-spacing: 0; }
-/* en táctil los cartuchos van a la izquierda del disparo: la cruceta queda encima */
+/* en táctil los cartuchos van a la izquierda del disparo */
 .prs.touch #weaponbox { right: calc(132px + env(safe-area-inset-right)); }
 .touch #turrets { font-size: 12px; } .touch #turrets b { font-size: 13px; }
 
@@ -107,17 +100,18 @@
 .timer-in input:focus { outline: none; border-color: var(--accent); }
 .touch .key-only { display: none; }
 
-/* ruedas de las torretas (táctil, solo mirando por el visor; sustituyen a la cruceta): una horizontal para la
-   deriva y una vertical para la elevación. Llevan su escala (muesca blanca por clic, más larga en el medio mil, roja
+/* ruedas de las torretas (táctil y escritorio, solo mirando por el visor): la de la elevación
+   arriba, centrada bajo la torreta inteligente o el tablero (js/prs/main.js pone su `top`), y la de la deriva a la derecha. Llevan su escala (muesca blanca por clic, más larga en el medio mil, roja
    con su número en cada mil) que js/prs/main.js mueve para dejar el valor marcado en la marca amarilla del centro;
    encima, una sombra de cilindro */
 #wheels { display: none; position: absolute; right: calc(18px + env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom)); align-items: flex-end; gap: 14px; }
-.touch #tpad { display: none; }
-.touch.scoped #wheels { display: flex; }
+.scoped #wheels { display: flex; }
+#wheel-top { display: none; position: absolute; left: 50%; top: 130px; transform: translateX(-50%); }
+.scoped #wheel-top { display: block; }
+.wheel .wl kbd { font: 600 9px/1 "JetBrains Mono", Consolas, monospace; padding: 1px 3px; border-radius: 3px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.25); color: #ddd; }
 .wheel { position: relative; pointer-events: auto; touch-action: none; border-radius: 9px; border: 1px solid #000; background: #2b2e32;
   box-shadow: 0 3px 10px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.1); }
 .wheel.h { width: 150px; height: 46px; }
-.wheel.v { width: 46px; height: 150px; }
 .wheel .drum { position: absolute; inset: 0; overflow: hidden; border-radius: 8px; }
 .wheel .scale { position: absolute; left: 0; top: 0; width: 100%; height: 100%; will-change: transform; }
 .wheel .t { position: absolute; background: #f2f2f2; }
@@ -128,28 +122,22 @@
 .wheel.h .t.int { width: 2.5px; height: 18px; margin-left: -1.25px; }
 .wheel.h .n { position: absolute; top: 20px; transform: translateX(-50%); font: 700 13px/1 "JetBrains Mono", Consolas, monospace; color: #fff; text-shadow: 0 1px 2px #000; }
 /* rueda vertical: muescas horizontales que salen del borde izquierdo; números a la derecha */
-.wheel.v .t { left: 0; height: 1.5px; width: 9px; margin-top: -0.75px; }
-.wheel.v .t.half { width: 13px; }
-.wheel.v .t.int { height: 2.5px; width: 18px; margin-top: -1.25px; }
-.wheel.v .n { position: absolute; left: 21px; transform: translateY(-50%); font: 700 13px/1 "JetBrains Mono", Consolas, monospace; color: #fff; text-shadow: 0 1px 2px #000; }
 /* marca fija del centro, donde se lee el valor */
 .wheel .index { position: absolute; z-index: 2; background: var(--accent); box-shadow: 0 0 4px rgba(242,179,29,0.8); pointer-events: none; }
 .wheel.h .index { left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; }
-.wheel.v .index { top: 50%; left: 0; right: 0; height: 2px; margin-top: -1px; }
 .wheel .drum::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .wheel.h .drum::after { background: linear-gradient(90deg, rgba(0,0,0,0.9), rgba(0,0,0,0.15) 26%, rgba(255,255,255,0.06) 50%, rgba(0,0,0,0.15) 74%, rgba(0,0,0,0.9)); }
-.wheel.v .drum::after { background: linear-gradient(180deg, rgba(0,0,0,0.9), rgba(0,0,0,0.15) 26%, rgba(255,255,255,0.06) 50%, rgba(0,0,0,0.15) 74%, rgba(0,0,0,0.9)); }
 .wheel.turning { box-shadow: 0 3px 10px rgba(0,0,0,0.55), 0 0 0 2px var(--accent); }
 .wheel.hl { box-shadow: 0 0 0 2px var(--accent); animation: hl 1.3s ease-in-out infinite; }
 .wheel .wl { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none;
   font: 600 10px/1 system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.8); text-shadow: 0 1px 3px #000; }
 .wheel .wl b { font: 700 12px "JetBrains Mono", Consolas, monospace; color: var(--accent); text-transform: none; letter-spacing: 0; }
 .in-tutorial .wheel { pointer-events: none; }
-.in-tutorial #wheels .wheel:not(.hl) { visibility: hidden; }
+.in-tutorial #wheels .wheel:not(.hl), .in-tutorial #wheel-top .wheel:not(.hl) { visibility: hidden; }
 @media (max-height: 520px) and (orientation: landscape) {
   #wheels { bottom: calc(112px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right)); gap: 10px; }
-  .wheel.h { width: 124px; height: 38px; } .wheel.v { width: 38px; height: 118px; }
-  .wheel .n { font-size: 11px; } .wheel.h .n { top: 21px; } .wheel.v .n { left: 20px; }
+  .wheel.h { width: 124px; height: 38px; }
+  .wheel .n { font-size: 11px; } .wheel.h .n { top: 21px; }
   .prs.in-tutorial #wheels { right: calc(118px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 700px) and (orientation: portrait) {
@@ -166,8 +154,6 @@
   #dope { right: auto; left: 50%; top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(300px, 92vw); }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  .touch #tpad { bottom: calc(110px + env(safe-area-inset-bottom)); grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); }
-  .touch #tpad button { width: 36px; height: 36px; }
   #dope { top: 54px; transform: none; max-height: calc(100vh - 70px); overflow: auto; }
   #anemo, #level { top: 6px; right: calc(8px + env(safe-area-inset-right)); width: 150px; padding: 4px 6px 5px; }
   #level .tube { width: 80px; }
@@ -175,11 +161,3 @@
   #anemo .an-read b { font-size: 22px; }
 }
 
-/* tutorial: la cruceta de torretas no debe quedar bajo el panel */
-@media (max-width: 700px) and (orientation: portrait) {
-  .prs.in-tutorial #tpad { bottom: calc(33vh + 6px + env(safe-area-inset-bottom)); }
-}
-@media (max-height: 520px) and (orientation: landscape) {
-  /* apaisado: el panel ocupa la derecha; la cruceta pasa a la izquierda del disparo */
-  .prs.in-tutorial #tpad { right: calc(118px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); }
-}

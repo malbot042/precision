@@ -159,6 +159,7 @@ export class Rifle {
     this.elev = e; this.wind = w;
     Audio.turretClick();
     this.updateHUD();
+    this.app.syncWheels?.(); // la escala de las ruedas sigue también a las teclas y al tutorial
   }
 
   startReload() {
