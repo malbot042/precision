@@ -7,8 +7,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#15171a">
-  <!-- Reglamento básico de IPSC: seguridad, lo esencial, la normativa resumida y lo que simplifica el simulador.
-       Cada disciplina tiene su página (reglamento-*.html), sin mezclar normas. Estática, estilos de las guías. -->
+  <!-- Reglamento básico de IPSC: lo esencial, seguridad, descalificación, indumentaria, arma y prueba, con el
+       número de regla del reglamento oficial entre paréntesis. Cada disciplina tiene su página (reglamento-*.html).
+       Estática, sin JavaScript, con los estilos de las guías. -->
   <style>
     :root { --bg: #121416; --panel: #1b1e21; --line: #33383d; --text: #e8e6e1; --muted: #9aa0a6; --accent: #f2b31d; --green: #4cc76a; --red: #e5483b; }
     * { box-sizing: border-box; }
@@ -47,65 +48,116 @@
     .seg { border-color: rgba(229,72,59,0.55); background: rgba(229,72,59,0.08); } .seg h3 { color: #ff7b6e; }
     h3 { margin: 26px 0 6px; font-size: 17px; }
     .sim { color: var(--muted); font-size: 15px; } .sim b { color: var(--text); }
+    .ref { color: var(--muted); font-size: 0.82em; white-space: nowrap; }
+    .fuente { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+    ul.reg { padding-left: 22px; } ul.reg li { margin: 6px 0; }
+    .dq li::marker { color: var(--red); }
     @media (max-width: 600px) { body { font-size: 16px; } h1 { font-size: 26px; } .par { grid-template-columns: 1fr; } nav ol { columns: 1; } td:first-child { white-space: normal; } }
   </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>REGLAMENTO <span>IPSC · tiro práctico</span></h1>
-    <p class="lead">Lo que necesita saber el tirador antes de competir en IPSC: primero la seguridad y luego lo esencial de la disciplina en un recuadro, la normativa resumida y en qué se simplifica en el simulador.</p>
-    <p class="lead">Es un resumen para practicar, no el reglamento oficial: en competición manda el de la IPSC (Handgun y, para el mini rifle, su reglamento propio), en su versión vigente, junto con las instrucciones del árbitro y de cada ejercicio.</p>
+    <h1>REGLAMENTO <span>IPSC · tiro práctico, arma corta</span></h1>
+    <p class="lead">Lo imprescindible para competir en IPSC sin conocer el reglamento al detalle. Cada norma lleva entre paréntesis el número de la regla oficial, para consultarla si hace falta.</p>
+    <p class="fuente">Fuente: <b>IPSC, Reglamento de competición de arma corta</b> (Handgun Competition Rules), edición de enero de 2024, tal como aparece en el reglamento combinado de las seis disciplinas de la misma edición. Los números son los de sus reglas y apéndices.</p>
     <nav aria-label="Contenido">
       <ol>
-        <li><a href="#seguridad">Seguridad</a></li>
-        <li><a href="#normas">Normas de IPSC</a></li>
+        <li><a href="#esencial">Lo esencial</a></li>
+        <li><a href="#seguridad">Seguridad</a></li><li><a href="#descalificacion">Motivos de descalificación</a></li><li><a href="#indumentaria">Indumentaria y protección</a></li><li><a href="#arma">Arma y munición</a></li><li><a href="#prueba">El ejercicio y la puntuación</a></li>
+        <li><a href="#simulador">En el simulador</a></li>
       </ol>
     </nav>
   </header>
 
-  <h2 id="seguridad"><small>1</small>Seguridad</h2>
-  <div class="clave seg">
-    <h3>Lo esencial</h3>
-    <ol>
-      <li><b>Toda arma se trata como si estuviera cargada.</b> Fuera del puesto, descargada, sin cargador y abierta (o con bandera de recámara).</li>
-      <li><b>La boca, siempre hacia los blancos</b> o hacia el talud. Nunca hacia nadie, ni hacia uno mismo, ni por encima del parabalas.</li>
-      <li><b>El dedo fuera del guardamonte</b> hasta que las miras están sobre el blanco y se ha decidido disparar.</li>
-      <li><b>Se carga y se dispara solo con la orden del árbitro</b>, y a la voz de <b>«Alto»</b> se deja de tirar al momento, aunque quede un disparo.</li>
-      <li><b>Protección de oídos y de ojos</b> en la galería, también para quien mira.</li>
-      <li><b>Ante un fallo de tiro</b>: el arma hacia los blancos, el dedo fuera y la mano libre arriba para llamar al árbitro. No se da la vuelta con el arma en la mano.</li>
-    </ol>
-  </div>
-  <p>En IPSC, una falta de seguridad (romper los 180°, un disparo accidental, un barrido…) se paga con la <b>descalificación de toda la competición</b>, sin puntos intermedios.</p>
-
-  <h2 id="normas"><small>2</small>IPSC</h2>
-  <p>Tiro práctico: el tirador resuelve un ejercicio con varios blancos, moviéndose por la galería y contra reloj. Gana quien mejor combina precisión, potencia y velocidad: el <b>Hit Factor</b>.</p>
+  <h2 id="esencial"><small>1</small>Lo esencial</h2>
   <div class="clave">
-    <h3>Lo esencial</h3>
+    <h3>Lo que el tirador tiene que saber</h3>
     <ol>
-      <li><b>Regla de los 180°</b>: la boca del arma nunca apunta hacia atrás de la línea que forman los blancos con el tirador. Romperla es descalificación.</li>
-      <li><b>El dedo fuera del guardamonte</b> al cargar, al descargar, al moverse y al arreglar un fallo, salvo mientras se apunta a un blanco.</li>
-      <li><b>Hit Factor = puntos ÷ tiempo.</b> El tiempo es el del último disparo. Ir deprisa no sirve si se pierden zonas A, y al revés.</li>
-      <li><b>Cada tarjeta, dos impactos</b> (cuentan los dos mejores); <b>los metales, abatidos.</b> Cada impacto que falta es un Mike: −10.</li>
-      <li><b>No-shoot (blanco blanco): −10 por impacto</b>. Las faltas de procedimiento del ejercicio, −10 cada una.</li>
-      <li><b>El ejercicio se lee antes</b>: su descripción manda (posición de salida, estado del arma, orden de los blancos).</li>
+      <li><b>Cualquier falta de seguridad es descalificación de toda la competición</b>, no solo del ejercicio <span class="ref">(10.3.1)</span>.</li>
+      <li><b>Regla de los 180°</b>: la boca nunca apunta hacia atrás ni más allá de los ángulos seguros del ejercicio <span class="ref">(10.5.2)</span>.</li>
+      <li><b>El dedo fuera del guardamonte</b> al cargar, recargar, descargar, moverse o arreglar una avería <span class="ref">(10.5.9 a 10.5.11)</span>.</li>
+      <li><b>El arma solo se toca en la zona de seguridad o a la orden del árbitro</b>; en la zona de seguridad no se toca la munición <span class="ref">(5.2.2, 10.5.1, 10.5.13)</span>.</li>
+      <li><b>Hit Factor = puntos ÷ tiempo</b>; el tiempo para en el último disparo <span class="ref">(9.2.1)</span>.</li>
+      <li><b>Cada tarjeta, los dos mejores impactos; cada metal, caído.</b> Cada impacto que falta (Mike), cada impacto en un no-shoot (dos como mucho) y cada falta de procedimiento: −10 <span class="ref">(9.5.1, 9.4.2, 9.4.4, 10.1.2)</span>.</li>
     </ol>
   </div>
+
+  <h2 id="seguridad"><small>2</small>Seguridad</h2>
+  <ul class="reg">
+    <li>El arma se lleva <b>descargada</b>, en su maleta o funda de transporte, o en la funda del cinturón con el pozo del cargador vacío y el martillo o el percutor desmontados <span class="ref">(5.2.1, 5.2.1.2)</span>.</li>
+    <li>Solo se manipula (también enfundar o desenfundar) en una <b>zona de seguridad</b> o a la orden directa de un árbitro <span class="ref">(5.2.2)</span>.</li>
+    <li>Durante el ejercicio la boca no apunta hacia atrás ni pasa los <b>180°</b> o los ángulos que fije el ejercicio <span class="ref">(10.5.2)</span>; nunca a ninguna parte del propio cuerpo ni de otra persona <span class="ref">(10.5.5, 10.5.6)</span>.</li>
+    <li><b>El dedo fuera del guardamonte</b> al cargar, recargar y descargar, al moverse y al arreglar una avería <span class="ref">(10.5.9, 10.5.10, 10.5.11)</span>.</li>
+    <li>Un arma que se cae <b>la recoge siempre el árbitro</b>; si la recoges tú, descalificación <span class="ref">(10.5.15)</span>.</li>
+    <li>Órdenes del árbitro, en inglés: «Load and make ready» (carga y prepárate) · «Are you ready?» · «Standby» · señal de salida · «Stop» · «If you are finished, unload and show clear» · «If clear, hammer down, holster» · «Range is clear» <span class="ref">(8.3.1 a 8.3.8)</span>.</li>
+  </ul>
+
+  <h2 id="descalificacion"><small>3</small>Motivos de descalificación</h2>
+  <p>La descalificación es de toda la competición: no se puede tirar ningún ejercicio más <span class="ref">(10.3.1)</span>.</p>
+  <h3>Disparo accidental</h3>
+  <ul class="reg dq">
+    <li>Un disparo que pasa por encima del talud o va en una dirección que el ejercicio declara insegura <span class="ref">(10.4.1)</span>.</li>
+    <li>Un disparo que da en el suelo a menos de 3 m del tirador, salvo a una tarjeta a menos de 3 m <span class="ref">(10.4.2)</span>.</li>
+    <li>Un disparo al cargar, recargar o descargar <span class="ref">(10.4.3)</span>, al arreglar una avería <span class="ref">(10.4.4)</span>, al pasar el arma de una mano a otra <span class="ref">(10.4.5)</span> o al moverse sin estar tirando a un blanco <span class="ref">(10.4.6)</span>.</li>
+    <li>Un disparo a un blanco metálico a menos de 7 m <span class="ref">(10.4.7)</span>.</li>
+  </ul>
+  <h3>Manejo inseguro del arma</h3>
+  <ul class="reg dq">
+    <li>Romper los 180° o los ángulos seguros del ejercicio <span class="ref">(10.5.2)</span>.</li>
+    <li>Dejar caer el arma durante el ejercicio, cargada o no <span class="ref">(10.5.3)</span>, o recoger un arma caída <span class="ref">(10.5.15)</span>.</li>
+    <li>Desenfundar o enfundar dentro de un túnel <span class="ref">(10.5.4)</span>.</li>
+    <li>Apuntar a una parte del propio cuerpo (barrido) o de otra persona <span class="ref">(10.5.5, 10.5.6)</span>.</li>
+    <li>Llevar o usar más de un arma en un ejercicio <span class="ref">(10.5.8)</span>.</li>
+    <li>El dedo dentro del guardamonte al cargar, descargar, moverse o arreglar una avería <span class="ref">(10.5.9 a 10.5.11)</span>.</li>
+    <li>Llevar enfundada un arma cargada amartillada o sin el seguro <span class="ref">(10.5.12)</span>.</li>
+    <li>Manipular munición, real o simulada, en la zona de seguridad <span class="ref">(10.5.13)</span>.</li>
+    <li>Tener un arma cargada sin la orden del árbitro, o manipularla fuera de la zona de seguridad <span class="ref">(10.5.14, 10.5.1)</span>.</li>
+    <li>Usar munición prohibida (perforante, incendiaria, trazadora o de varios proyectiles) o un arma prohibida (con culata o empuñadura delantera, o con fuego en ráfaga o automático) <span class="ref">(10.5.16, 5.5.4, 5.5.5, 5.1.10, 5.1.11)</span>.</li>
+  </ul>
+  <h3>Conducta</h3>
+  <ul class="reg dq">
+    <li>Conducta antideportiva: hacer trampa, mentir o no obedecer las indicaciones razonables de un árbitro <span class="ref">(10.6.1)</span>.</li>
+    <li>Quitarse la protección de ojos u oídos para conseguir repetir el ejercicio o sacar ventaja <span class="ref">(10.6.2)</span>.</li>
+    <li>Estar bajo los efectos del alcohol o de drogas <span class="ref">(10.7.3)</span>.</li>
+  </ul>
+
+  <h2 id="indumentaria"><small>4</small>Indumentaria y protección</h2>
+  <ul class="reg">
+    <li><b>Protección de ojos y de oídos</b>: el reglamento la recomienda encarecidamente a todos en la galería, y el organizador puede hacerla obligatoria <span class="ref">(5.4.1, 5.4.2)</span>. Si se pierde durante el ejercicio, el árbitro para al tirador y el ejercicio se repite <span class="ref">(5.4.3)</span>.</li>
+    <li><b>Ropa</b>: el camuflaje y las prendas de tipo militar o policial están desaconsejados (salvo para policías y militares), y el director de la competición decide qué no se puede llevar <span class="ref">(5.3.1)</span>.</li>
+    <li><b>Cinturón</b>: el que lleva la funda y los portacargadores va a la altura de la cintura (en las mujeres, puede ir a la altura de la cadera), cosido o sujeto con al menos tres trabillas <span class="ref">(5.2.3, 5.2.3.1)</span>.</li>
+    <li><b>Funda</b>: una sola, en el cinturón; prohibidas las de hombro o de pierna. El talón de la empuñadura, por encima del borde del cinturón; con el tirador de pie y relajado, la boca no apunta a más de 1 m de sus pies; y tiene que tapar del todo el disparador <span class="ref">(5.2.7)</span>.</li>
+  </ul>
+
+  <h2 id="arma"><small>5</small>Arma y munición</h2>
   <table>
     <tr><th>Punto</th><th>Norma</th></tr>
-    <tr><td>Órdenes</td><td>«Make ready» (carga y prepárate) · «Are you ready?» · «Standby» · pitido · «If you are finished, unload and show clear» · «If clear, hammer down, holster» · «Range is clear».</td></tr>
-    <tr><td>Zonas (factor menor)</td><td>A: 5 · C: 3 · D: 1. Con factor mayor, C vale 4 y D, 2. Si el agujero toca la línea, la zona mejor.</td></tr>
-    <tr><td>Metales</td><td>5 puntos si caen; si no caen, no puntúan y cuentan como Mike.</td></tr>
-    <tr><td>Penalizaciones</td><td>Mike (impacto que falta): −10 · no-shoot: −10 (como mucho dos impactos penalizados por cada uno) · procedimiento: −10. El ejercicio no baja de cero puntos.</td></tr>
-    <tr><td>Factor de potencia</td><td>Peso de la bala por su velocidad: decide si se puntúa con factor menor o mayor. El mínimo de factor menor es 125; el de mayor depende de la división.</td></tr>
-    <tr><td>Descalificación</td><td>Disparo accidental (por encima del talud, contra el suelo a menos de 3 m o al cargar, descargar o moverse), romper los 180°, apuntar a alguien (barrido), dejar caer un arma cargada y conducta antideportiva.</td></tr>
-    <tr><td>Divisiones</td><td>El arma decide la división (Production, Production Optics, Standard, Open, Classic, Revolver…), y en cada una se compite aparte. Mini rifle: carabina del .22 con sus propias reglas.</td></tr>
+    <tr><td>Calibre</td><td>Mínimo 9 × 19 mm, con bala de 9 mm de diámetro como mínimo <span class="ref">(5.1.2)</span></td></tr>
+    <tr><td>Una sola arma</td><td>La misma arma y el mismo tipo de miras en toda la competición <span class="ref">(5.1.7)</span></td></tr>
+    <tr><td>Divisiones</td><td>El arma decide la división, y en cada una se compite aparte: Open, Standard, Classic, Production, Production Optics y Revolver <span class="ref">(apéndice D)</span></td></tr>
+    <tr><td>Factor de potencia</td><td>Peso de la bala (grains) × velocidad (pies/s) ÷ 1000. Menor: 125 en todas. Mayor: 160 en Open y 170 en Standard (con bala de 10 mm como mínimo); en Production solo hay factor menor <span class="ref">(apéndices D1, D2 y D4)</span></td></tr>
+    <tr><td>Production</td><td>Solo pistolas de la lista aprobada por la IPSC, cañón de 127 mm como mucho, sin miras ópticas ni compensadores, y 15 cartuchos como mucho en cada cargador al empezar <span class="ref">(apéndice D4)</span></td></tr>
+    <tr><td>Munición prohibida</td><td>Perforante, incendiaria, trazadora o de varios proyectiles <span class="ref">(5.5.4, 5.5.5)</span></td></tr>
   </table>
-  <p class="sim"><b>En el simulador</b> (<a href="ipsc.html">IPSC</a>) la pistola del 9 mm y el mini rifle puntúan con factor menor. El ejercicio siempre tiene los mismos blancos (dos tarjetas, una con no-shoot, una batería, placa, popper y móvil), y con el temporizador se reparten al azar. La regla de los 180° está en la puntería misma: no se puede girar más de 90° a cada lado.</p>
+
+  <h2 id="prueba"><small>6</small>El ejercicio y la puntuación</h2>
+  <table>
+    <tr><th>Punto</th><th>Norma</th></tr>
+    <tr><td>Descripción del ejercicio</td><td>Manda: posición de salida, estado del arma, blancos y procedimientos. Saltarse un procedimiento: −10 por falta <span class="ref">(10.1.1, 10.1.2)</span></td></tr>
+    <tr><td>Comstock</td><td>Tiempo hasta el último disparo y disparos libres. Puntos (los mejores impactos de cada blanco, menos penalizaciones) ÷ tiempo = Hit Factor <span class="ref">(9.2.1)</span></td></tr>
+    <tr><td>Zonas</td><td>A: 5 · C: 4 (mayor) o 3 (menor) · D: 2 (mayor) o 1 (menor). Si el agujero toca una línea, la zona de más valor <span class="ref">(apéndice B2, 9.5.2)</span></td></tr>
+    <tr><td>Tarjetas y metales</td><td>Cada tarjeta, al menos un disparo y cuentan los dos mejores impactos; cada metal tiene que caer para puntuar <span class="ref">(9.5.1)</span></td></tr>
+    <tr><td>Penalizaciones</td><td>Mike (impacto que falta): −10 · no-shoot: −10 por impacto, dos como mucho · falta de procedimiento: −10 <span class="ref">(9.4.4, 9.4.2, 10.1.2)</span></td></tr>
+    <tr><td>Mínimo</td><td>Un ejercicio no puntúa menos de cero <span class="ref">(9.5.5)</span></td></tr>
+  </table>
+
+  <h2 id="simulador"><small>7</small>En el simulador</h2>
+  <p class="sim">En el <a href="ipsc.html">simulador</a> la pistola del 9 mm (cargador de 15, como en Production) y el mini rifle puntúan con factor menor: A 5, C 3, D 1, metal 5, y −10 por cada Mike o impacto en un no-shoot (dos como mucho). Hit Factor con el tiempo hasta el último disparo, y el ejercicio no baja de cero. La regla de los 180° está en la puntería, que no gira más de 90° a cada lado. No hay funda ni desenfunde, ni descalificaciones: el ejercicio es siempre el mismo grupo de blancos, fijo o repartido al azar con el temporizador.</p>
 
   <footer>
     <a class="btn" href="ipsc.html">Abrir IPSC</a>
-    <p class="sim">Simulador · <a href="ipsc-guia.html">guía con imágenes</a>.</p>
+    <p class="sim">Este resumen no sustituye al reglamento oficial: en competición mandan su texto vigente y las decisiones del jurado o del árbitro · <a href="ipsc-guia.html">guía con imágenes</a>.</p>
   </footer>
 </main>
 </body>

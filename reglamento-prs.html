@@ -7,8 +7,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#15171a">
-  <!-- Reglamento básico de PRS .22: seguridad, lo esencial, la normativa resumida y lo que simplifica el simulador.
-       Cada disciplina tiene su página (reglamento-*.html), sin mezclar normas. Estática, estilos de las guías. -->
+  <!-- Reglamento básico de PRS .22: lo esencial, seguridad, descalificación, indumentaria, arma y prueba, con el
+       número de regla del reglamento oficial entre paréntesis. Cada disciplina tiene su página (reglamento-*.html).
+       Estática, sin JavaScript, con los estilos de las guías. -->
   <style>
     :root { --bg: #121416; --panel: #1b1e21; --line: #33383d; --text: #e8e6e1; --muted: #9aa0a6; --accent: #f2b31d; --green: #4cc76a; --red: #e5483b; }
     * { box-sizing: border-box; }
@@ -47,6 +48,10 @@
     .seg { border-color: rgba(229,72,59,0.55); background: rgba(229,72,59,0.08); } .seg h3 { color: #ff7b6e; }
     h3 { margin: 26px 0 6px; font-size: 17px; }
     .sim { color: var(--muted); font-size: 15px; } .sim b { color: var(--text); }
+    .ref { color: var(--muted); font-size: 0.82em; white-space: nowrap; }
+    .fuente { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+    ul.reg { padding-left: 22px; } ul.reg li { margin: 6px 0; }
+    .dq li::marker { color: var(--red); }
     @media (max-width: 600px) { body { font-size: 16px; } h1 { font-size: 26px; } .par { grid-template-columns: 1fr; } nav ol { columns: 1; } td:first-child { white-space: normal; } }
   </style>
 </head>
@@ -54,56 +59,88 @@
 <main>
   <header>
     <h1>REGLAMENTO <span>PRS .22 · PRS Rimfire · carabina con visor</span></h1>
-    <p class="lead">Lo que necesita saber el tirador antes de competir en PRS .22: primero la seguridad y luego lo esencial de la disciplina en un recuadro, la normativa resumida y en qué se simplifica en el simulador.</p>
-    <p class="lead">Es un resumen para practicar, no el reglamento oficial: en competición manda el de PRS Rimfire, en su versión vigente, junto con las instrucciones del árbitro y de cada ejercicio.</p>
+    <p class="lead">Lo imprescindible para competir en PRS .22 sin conocer el reglamento al detalle. Cada norma lleva entre paréntesis el número de la regla oficial, para consultarla si hace falta.</p>
+    <p class="fuente">Fuente: <b>PRS Rimfire, Rules &amp; Standard Operating Procedures</b> (Precision Rifle Series, Estados Unidos), con los cambios para la temporada 2026 aprobados el 19 de diciembre de 2025. Los números son los de sus secciones.</p>
     <nav aria-label="Contenido">
       <ol>
-        <li><a href="#seguridad">Seguridad</a></li>
-        <li><a href="#normas">Normas de PRS .22</a></li>
+        <li><a href="#esencial">Lo esencial</a></li>
+        <li><a href="#seguridad">Seguridad</a></li><li><a href="#descalificacion">Motivos de descalificación</a></li><li><a href="#indumentaria">Indumentaria y protección</a></li><li><a href="#arma">Arma y munición</a></li><li><a href="#prueba">El ejercicio y la puntuación</a></li>
+        <li><a href="#simulador">En el simulador</a></li>
       </ol>
     </nav>
   </header>
 
-  <h2 id="seguridad"><small>1</small>Seguridad</h2>
-  <div class="clave seg">
-    <h3>Lo esencial</h3>
-    <ol>
-      <li><b>Toda arma se trata como si estuviera cargada.</b> Fuera del puesto, descargada, sin cargador y abierta (o con bandera de recámara).</li>
-      <li><b>La boca, siempre hacia los blancos</b> o hacia el talud. Nunca hacia nadie, ni hacia uno mismo, ni por encima del parabalas.</li>
-      <li><b>El dedo fuera del guardamonte</b> hasta que las miras están sobre el blanco y se ha decidido disparar.</li>
-      <li><b>Se carga y se dispara solo con la orden del árbitro</b>, y a la voz de <b>«Alto»</b> se deja de tirar al momento, aunque quede un disparo.</li>
-      <li><b>Protección de oídos y de ojos</b> en la galería, también para quien mira.</li>
-      <li><b>Ante un fallo de tiro</b>: el arma hacia los blancos, el dedo fuera y la mano libre arriba para llamar al árbitro. No se da la vuelta con el arma en la mano.</li>
-    </ol>
-  </div>
-  <p>En PRS, una falta de seguridad (un disparo accidental, apuntar fuera de la zona segura, moverse con el cerrojo cerrado y cargado…) se paga con la <b>descalificación</b>.</p>
-
-  <h2 id="normas"><small>2</small>PRS .22 (Rimfire)</h2>
-  <p>Precision Rifle Series en .22 LR: carabina de cerrojo con visor contra placas de acero a distintas distancias, desde posiciones y apoyos distintos en cada ejercicio, con tiempo limitado.</p>
+  <h2 id="esencial"><small>1</small>Lo esencial</h2>
   <div class="clave">
-    <h3>Lo esencial</h3>
+    <h3>Lo que el tirador tiene que saber</h3>
     <ol>
-      <li><b>Cada impacto vale un punto</b>, sea la placa grande o pequeña y esté cerca o lejos.</li>
-      <li><b>El tiempo es corto</b> (suele ser de uno a dos minutos) y los disparos después de la señal de tiempo no cuentan.</li>
-      <li><b>El cerrojo abierto y la bandera de recámara puesta</b> fuera de la posición de tiro. Se carga cuando el árbitro lo dice.</li>
-      <li><b>El árbitro canta «Impacto»</b>: sin su voz no hay punto. Lo que no se oye o no se ve no cuenta.</li>
-      <li><b>Orden y número de disparos según el ejercicio</b>: atacar un blanco fuera de orden o hacer más disparos de los previstos no suma.</li>
-      <li><b>La boca, siempre hacia los blancos</b>, también al cambiar de posición o de apoyo con el cerrojo abierto.</li>
+      <li><b>Galería fría</b>: el arma descargada, sin cargador y con el <b>indicador de recámara vacía</b> metido hasta la recámara, hasta que el árbitro dice «Load and make ready» <span class="ref">(1.1.3, 1.2.2, 1.2.3, 1.3.1)</span>.</li>
+      <li><b>Regla de los 120°</b>: la boca nunca a más de 60° a cada lado de la dirección de tiro <span class="ref">(1.3.4)</span>.</li>
+      <li><b>Moverse siempre con el cerrojo abierto y la recámara vacía</b> (salvo semiautomáticas, si el director lo permite) <span class="ref">(1.3.3)</span>.</li>
+      <li><b>Cualquier disparo accidental es descalificación de toda la competición</b> <span class="ref">(1.4.6)</span>.</li>
+      <li><b>Carabina del .22 LR con munición comercial de velocidad estándar</b>; ni .17 HMR ni .22 Magnum <span class="ref">(2.1.1, 2.1.2)</span>.</li>
+      <li><b>Un impacto, un punto</b>, sin puntos extra ni descuentos, tampoco en KYL; solo cuenta si el árbitro canta «Impact» <span class="ref">(3.4.1 a 3.4.5, 3.2.9)</span>.</li>
     </ol>
   </div>
+
+  <h2 id="seguridad"><small>2</small>Seguridad</h2>
+  <ul class="reg">
+    <li>La boca siempre en una dirección segura, cargada o no; apuntar a algo o a alguien («flagging») no se tolera <span class="ref">(1.1.1, 1.2.1)</span>.</li>
+    <li>El dedo fuera del disparador y del guardamonte hasta que se va a disparar <span class="ref">(1.1.2)</span>.</li>
+    <li><b>Galería fría</b>: las armas, descargadas hasta el turno de tirar, sin cargador <span class="ref">(1.1.3, 1.2.2)</span>.</li>
+    <li>El <b>indicador de recámara vacía</b> (bandera) metido hasta la recámara, no solo en la boca del cerrojo, hasta la orden «Load and make ready» <span class="ref">(1.2.3, 1.3.1)</span>.</li>
+    <li>Moverse o cambiar de posición con el cerrojo abierto y la recámara vacía <span class="ref">(1.3.3)</span>; la boca, dentro de los 120° <span class="ref">(1.3.4)</span>; y sin soltar el arma: al menos un punto de contacto con el cuerpo o con la correa <span class="ref">(1.3.5)</span>.</li>
+    <li>Nadie puede tirar bajo los efectos del alcohol o de drogas <span class="ref">(1.2.4)</span>.</li>
+    <li>Órdenes del árbitro, en inglés: «Load and/or make ready» · «Stand by» · «Engage» (o el pitido) · «Impact» · «Time» (se acabó el tiempo) · «Unload make weapon safe, insert chamber flag» · «Cease fire» (alto por una situación insegura) <span class="ref">(3.2.6)</span>.</li>
+  </ul>
+
+  <h2 id="descalificacion"><small>3</small>Motivos de descalificación</h2>
+  <p>El reglamento distingue la <b>descalificación del ejercicio</b> (cero en ese ejercicio) y la <b>de la competición</b> (no se sigue tirando). El director puede ser más severo si la situación lo pide <span class="ref">(1.4)</span>.</p>
+  <ul class="reg dq">
+    <li><b>Disparo accidental: descalificación de la competición</b> <span class="ref">(1.4.6)</span>. Lo es el disparo que sale del campo, el que sale al cargar, recargar o descargar, al arreglar una avería, al moverse, sin estar mirando por el visor con el blanco en la imagen, antes de querer disparar, durante un alto el fuego o el que da en el apoyo desde el que se tira <span class="ref">(1.3.6.1 a 1.3.6.8)</span>.</li>
+    <li><b>Saltarse la galería fría</b> (arma cargada fuera de turno): descalificación de la competición <span class="ref">(1.4.2)</span>.</li>
+    <li><b>Romper los 120°</b>: la primera vez, del ejercicio; la segunda, de la competición <span class="ref">(1.4.4)</span>.</li>
+    <li><b>Apuntar a alguien («flagging»)</b>: aviso; la segunda vez, descalificación de la competición <span class="ref">(1.4.1)</span>.</li>
+    <li><b>No usar el indicador de recámara vacía</b>: aviso; la segunda vez, descalificación de la competición <span class="ref">(1.4.3)</span>.</li>
+    <li><b>Perder el control del arma</b>: si rompe los 120°, de la competición; si no, la primera vez del ejercicio y la segunda de la competición <span class="ref">(1.4.5)</span>.</li>
+    <li><b>Moverse con un cartucho en la recámara o el cerrojo cerrado</b>: la primera vez, el árbitro te para, vacías la recámara y vuelves a la posición anterior con el tiempo corriendo; la segunda, del ejercicio; la tercera, de la competición <span class="ref">(1.4.7)</span>.</li>
+    <li>Usar un arma que no sea del .22 LR <span class="ref">(2.1.1)</span>, competir en una división sin estar inscrito en ella <span class="ref">(2.0)</span> o hacer trampa <span class="ref">(Introducción)</span>: descalificación de la competición.</li>
+    <li>Ayudar a otro tirador mientras tira (salvo a los jóvenes): descalificación del ejercicio <span class="ref">(3.2.10)</span>.</li>
+  </ul>
+
+  <h2 id="indumentaria"><small>4</small>Indumentaria y protección</h2>
+  <ul class="reg">
+    <li>El reglamento de PRS Rimfire <b>no regula la ropa ni la protección</b> de ojos y oídos: las fija cada campo de tiro y cada competición, y en la práctica se lleva siempre protección de oídos y gafas.</li>
+    <li>Sí regula lo que va en el arma: el <b>indicador de recámara vacía</b>, siempre puesto fuera del turno de tiro <span class="ref">(1.2.3)</span>.</li>
+  </ul>
+
+  <h2 id="arma"><small>5</small>Arma y munición</h2>
   <table>
     <tr><th>Punto</th><th>Norma</th></tr>
-    <tr><td>Arma</td><td>Carabina del .22 LR (de percusión anular) con visor. Las categorías se separan por el equipo y por el tirador.</td></tr>
-    <tr><td>Blancos</td><td>Placas de acero de varios tamaños; las baterías KYL («conoce tus límites») van de mayor a menor, y también valen un punto cada placa.</td></tr>
-    <tr><td>Ejercicio</td><td>Una descripción escrita con la posición o el apoyo (tendido, mesa, barricada, trípode…), los blancos, su orden, el número de disparos y el tiempo.</td></tr>
-    <tr><td>Puntuación</td><td>Un punto por impacto. La clasificación es la suma de puntos de todos los ejercicios.</td></tr>
-    <tr><td>Seguridad</td><td>Fuera de la posición de tiro, cerrojo abierto y bandera de recámara. Un disparo accidental o apuntar fuera de la zona segura es descalificación.</td></tr>
+    <tr><td>Calibre</td><td>Solo .22 Long Rifle; el .17 HMR y el .22 Magnum no se admiten. Otra arma, descalificación <span class="ref">(2.1.1)</span></td></tr>
+    <tr><td>Munición</td><td>Comercial, de velocidad estándar <span class="ref">(2.1.2)</span></td></tr>
+    <tr><td>Carabina</td><td>Se recomiendan las de cargador extraíble; las de depósito tubular se desaconsejan porque cuesta más dejarlas seguras <span class="ref">(2.1.3)</span></td></tr>
+    <tr><td>Miras</td><td>En Open, cualquier visor, mira abierta o electrónica; se recomiendan visores con torretas exteriores y retícula <span class="ref">(2.1.4)</span></td></tr>
+    <tr><td>Divisiones</td><td>Open, Production (carabina y visor por no más de 1820 USD de precio de venta en 2026), Semi-Auto y Airgun <span class="ref">(2.0, 2.2.1, 2.3, 2.4)</span></td></tr>
   </table>
-  <p class="sim"><b>En el simulador</b> (<a href="prs.html">PRS .22</a>) se tira tendido, en mesa o con trípode, sobre acero de 25 a 200 m (en metros), con caída de la bala y viento. La cuenta atrás (de 1 a 300 s) monta una etapa al azar con un disparo por placa; cada impacto vale un punto, solo la primera vez que se da a cada placa, y con la voz activada se canta «Impacto».</p>
+
+  <h2 id="prueba"><small>6</small>El ejercicio y la puntuación</h2>
+  <table>
+    <tr><th>Punto</th><th>Norma</th></tr>
+    <tr><td>Ejercicio</td><td>El libro de la competición describe cada uno: salida, posiciones, blancos, dirección de tiro, número de disparos, restricciones y tiempo. Antes de empezar, el árbitro pregunta si lo entiendes <span class="ref">(3.2.6)</span></td></tr>
+    <tr><td>Puntuación</td><td>Un impacto vale un punto. No hay medios puntos, puntos dobles, bonificaciones ni descuentos, tampoco en las baterías KYL <span class="ref">(3.4.1 a 3.4.5)</span></td></tr>
+    <tr><td>Impacto</td><td>Solo cuenta si el árbitro canta «Impact», la única palabra para un acierto <span class="ref">(3.2.9)</span></td></tr>
+    <tr><td>Tiempo</td><td>Un disparo cuenta hasta 0,3 s después del final del tiempo (90,3 s en un ejercicio de 90 s) <span class="ref">(3.2.11)</span></td></tr>
+    <tr><td>Fuera de orden</td><td>Si el árbitro canta un impacto en un blanco equivocado o fuera de orden, se corrige con «No call»; solo cuentan los impactos que siguen el ejercicio <span class="ref">(3.2.6 a, b)</span></td></tr>
+    <tr><td>Tu puntuación</td><td>Revísala con el árbitro antes de dejar el ejercicio: después no se puede reclamar <span class="ref">(3.2.12, 3.3.3)</span></td></tr>
+  </table>
+
+  <h2 id="simulador"><small>7</small>En el simulador</h2>
+  <p class="sim">En el <a href="prs.html">simulador</a> se tira con una carabina del .22 LR con visor, tendido, en mesa o con trípode, sobre acero de 25 a 200 m (en metros). Cada impacto vale un punto, también en las KYL, y con la voz activada se canta «Impacto». La cuenta atrás (de 1 a 300 s) monta un ejercicio al azar con un disparo por placa. No hay movimientos entre posiciones, ni galería fría, ni descalificaciones.</p>
 
   <footer>
     <a class="btn" href="prs.html">Abrir PRS .22</a>
-    <p class="sim">Simulador · <a href="prs-guia.html">guía con imágenes</a>.</p>
+    <p class="sim">Este resumen no sustituye al reglamento oficial: en competición mandan su texto vigente y las decisiones del jurado o del árbitro · <a href="prs-guia.html">guía con imágenes</a>.</p>
   </footer>
 </main>
 </body>

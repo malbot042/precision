@@ -9,7 +9,7 @@ Simulador web de tiro con cuatro modalidades, en escritorio y en móvil:
 - **PRS .22** (`prs.html`): carabina de cerrojo del .22 LR con **visor**, tendido, en mesa o de pie con trípode, en un campo exterior, sobre **acero** de 25 a 200 m con caída de la bala y viento. [Ver más abajo](#modalidad-prs-22).
 - **IPSC** (`ipsc.html`): tiro dinámico en la misma galería, con tarjetas IPSC, no-shoots, metales y un blanco móvil, pistola o mini rifle con miras abiertas o punto rojo, temporizador y Hit Factor. [Ver más abajo](#modalidad-ipsc-22).
 
-Pistola, PRS e IPSC son práctica libre (PRS tiene una cuenta atrás opcional e IPSC un temporizador de tiro); fuego central es una competición completa. Cada disciplina tiene su **reglamento básico** por separado, con lo esencial para el tirador destacado: [pistola 25 m](reglamento-pistola.html), [fuego central](reglamento-fuego.html), [IPSC](reglamento-ipsc.html) y [PRS .22](reglamento-prs.html).
+Pistola, PRS e IPSC son práctica libre (PRS tiene una cuenta atrás opcional e IPSC un temporizador de tiro); fuego central es una competición completa. Cada disciplina tiene su **reglamento básico** por separado: lo esencial, seguridad, motivos de descalificación, indumentaria, arma y puntuación, con el número de cada regla oficial (ISSF 2025, IPSC enero de 2024, PRS Rimfire 2026): [pistola 25 m](reglamento-pistola.html), [fuego central](reglamento-fuego.html), [IPSC](reglamento-ipsc.html) y [PRS .22](reglamento-prs.html).
 
 ![Puesto de tiro en escritorio: arma encarada, botonera a la izquierda y tablero con el casillero arriba](docs/escritorio-tiro.jpg)
 
@@ -134,10 +134,10 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 Competición simulada de **pistola de fuego central** (ISSF, 25 m) con una pistola del **9 mm**. Se abre desde el pie del menú de las otras modalidades o directamente en [`fuego.html`](fuego.html); sus normas están en su [reglamento](reglamento-fuego.html).
 
 - **Misma galería y misma técnica que la pistola**: encarar, alinear las miras, apuntar, respiración y cansancio. El 9 mm salta más y cada disparo desalinea más las miras.
-- **Dos fases** de series de 5 disparos: **precisión**, sobre la diana de precisión, con 5 minutos por serie; y **tiro rápido**, sobre la diana de tiro rápido (negra, anillos del 5 al 10), que gira: 7 s de canto y 3 s de frente, cinco veces, con un disparo por aparición.
+- **Dos fases** de series de 5 disparos: **precisión**, sobre la diana de precisión, con 240 s de frente por serie (tras «Atención», 7 s de canto); y **tiro rápido**, sobre la diana de tiro rápido (negra, anillos del 5 al 10), que gira: 7 s de canto y 3 s de frente, cinco veces, con un disparo por aparición.
 - **Competición** (opciones): completa (6 + 6 series, 60 disparos), media (3 + 3) o corta (2 + 2), con o sin **serie de ensayo** antes de cada fase.
-- **Órdenes del árbitro**, en pantalla y en voz alta: «Carguen» (X; 3 s para cargar el cargador de 5), «¡Fuego!» en precisión, «Atención» en tiro rápido y «Alto».
-- **Posición de preparado**: si el arma está encarada cuando el blanco gira, la primera vez hay un aviso y las siguientes cuestan 2 puntos en esa serie. Un segundo disparo en la misma aparición cuenta 0; los disparos que no salen, también.
+- **Órdenes del árbitro**, en pantalla y en voz alta: «Carguen» (X; 3 s para cargar el cargador de 5), «Atención» (el blanco gira de frente a los 7 s) y «Alto».
+- **Posición de preparado** (regla ISSF 8.7.4): si en tiro rápido el arma está encarada cuando el blanco gira, la primera vez hay un aviso y la serie se repite, y cuentan los cinco impactos más bajos de las dos; la segunda, lo mismo y −2 puntos; la tercera, descalificación. En las series de ensayo solo avisa. Un segundo disparo en la misma aparición anula el impacto más alto de los dos y resta 2 puntos (8.8.2.1); los disparos que no salen cuentan 0.
 - **Tablero**: fase y serie, tiempo (cuenta atrás de la serie o, en tiro rápido, de frente / de canto), último disparo, puntos de la serie y total; debajo, qué toca hacer y el casillero con la serie en curso y la anterior. **Resultado** al terminar: series de cada fase, total sobre el máximo, dieces y mejor marca.
 - **Tutorial** de 6 pasos con demostraciones (el blanco gira y el arma sube y dispara en cada aparición).
 

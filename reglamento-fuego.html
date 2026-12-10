@@ -7,8 +7,9 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <meta name="theme-color" content="#15171a">
-  <!-- Reglamento básico de Fuego central: seguridad, lo esencial, la normativa resumida y lo que simplifica el simulador.
-       Cada disciplina tiene su página (reglamento-*.html), sin mezclar normas. Estática, estilos de las guías. -->
+  <!-- Reglamento básico de Fuego central: lo esencial, seguridad, descalificación, indumentaria, arma y prueba, con el
+       número de regla del reglamento oficial entre paréntesis. Cada disciplina tiene su página (reglamento-*.html).
+       Estática, sin JavaScript, con los estilos de las guías. -->
   <style>
     :root { --bg: #121416; --panel: #1b1e21; --line: #33383d; --text: #e8e6e1; --muted: #9aa0a6; --accent: #f2b31d; --green: #4cc76a; --red: #e5483b; }
     * { box-sizing: border-box; }
@@ -47,6 +48,10 @@
     .seg { border-color: rgba(229,72,59,0.55); background: rgba(229,72,59,0.08); } .seg h3 { color: #ff7b6e; }
     h3 { margin: 26px 0 6px; font-size: 17px; }
     .sim { color: var(--muted); font-size: 15px; } .sim b { color: var(--text); }
+    .ref { color: var(--muted); font-size: 0.82em; white-space: nowrap; }
+    .fuente { font-size: 14px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 10px; }
+    ul.reg { padding-left: 22px; } ul.reg li { margin: 6px 0; }
+    .dq li::marker { color: var(--red); }
     @media (max-width: 600px) { body { font-size: 16px; } h1 { font-size: 26px; } .par { grid-template-columns: 1fr; } nav ol { columns: 1; } td:first-child { white-space: normal; } }
   </style>
 </head>
@@ -54,56 +59,96 @@
 <main>
   <header>
     <h1>REGLAMENTO <span>Fuego central · 9 mm · pistola de fuego central ISSF</span></h1>
-    <p class="lead">Lo que necesita saber el tirador antes de competir en Fuego central: primero la seguridad y luego lo esencial de la disciplina en un recuadro, la normativa resumida y en qué se simplifica en el simulador.</p>
-    <p class="lead">Es un resumen para practicar, no el reglamento oficial: en competición manda el de la ISSF para la pistola de fuego central a 25 m, en su versión vigente, junto con las instrucciones del árbitro.</p>
+    <p class="lead">Lo imprescindible para competir en Fuego central sin conocer el reglamento al detalle. Cada norma lleva entre paréntesis el número de la regla oficial, para consultarla si hace falta.</p>
+    <p class="fuente">Fuente: <b>ISSF, Reglas de Pistola</b> (capítulo 8), edición 2025, en vigor desde el 1 de enero de 2026, y <b>ISSF, Reglas Técnicas Generales</b> (capítulo 6: seguridad, dianas y código de vestimenta), en el libro de reglas ISSF vigente. Los números 8.x son de las Reglas de Pistola y los 6.x, de las Reglas Técnicas Generales.</p>
     <nav aria-label="Contenido">
       <ol>
-        <li><a href="#seguridad">Seguridad</a></li>
-        <li><a href="#normas">Normas de Fuego central</a></li>
+        <li><a href="#esencial">Lo esencial</a></li>
+        <li><a href="#seguridad">Seguridad</a></li><li><a href="#descalificacion">Motivos de descalificación</a></li><li><a href="#indumentaria">Indumentaria y protección</a></li><li><a href="#arma">Arma y munición</a></li><li><a href="#prueba">La prueba y la puntuación</a></li>
+        <li><a href="#simulador">En el simulador</a></li>
       </ol>
     </nav>
   </header>
 
-  <h2 id="seguridad"><small>1</small>Seguridad</h2>
-  <div class="clave seg">
-    <h3>Lo esencial</h3>
-    <ol>
-      <li><b>Toda arma se trata como si estuviera cargada.</b> Fuera del puesto, descargada, sin cargador y abierta (o con bandera de recámara).</li>
-      <li><b>La boca, siempre hacia los blancos</b> o hacia el talud. Nunca hacia nadie, ni hacia uno mismo, ni por encima del parabalas.</li>
-      <li><b>El dedo fuera del guardamonte</b> hasta que las miras están sobre el blanco y se ha decidido disparar.</li>
-      <li><b>Se carga y se dispara solo con la orden del árbitro</b>, y a la voz de <b>«Alto»</b> se deja de tirar al momento, aunque quede un disparo.</li>
-      <li><b>Protección de oídos y de ojos</b> en la galería, también para quien mira.</li>
-      <li><b>Ante un fallo de tiro</b>: el arma hacia los blancos, el dedo fuera y la mano libre arriba para llamar al árbitro. No se da la vuelta con el arma en la mano.</li>
-    </ol>
-  </div>
-  <p>En las pruebas ISSF, una falta de seguridad la para el árbitro: puede avisar, quitar puntos o descalificar al tirador.</p>
-
-  <h2 id="normas"><small>2</small>Fuego central (9 mm)</h2>
-  <p>Prueba ISSF de pistola de fuego central a 25 m: 60 disparos en dos fases de 30, primero <b>precisión</b> y después <b>tiro rápido</b> (o «duelo»), con un blanco que gira. No es olímpica, pero se tira en los campeonatos de la ISSF y en los de España.</p>
+  <h2 id="esencial"><small>1</small>Lo esencial</h2>
   <div class="clave">
-    <h3>Lo esencial</h3>
+    <h3>Lo que el tirador tiene que saber</h3>
     <ol>
-      <li><b>Dos fases de 6 series de 5</b>: precisión (5 minutos por serie) y tiro rápido (un disparo en cada aparición del blanco). Antes de cada fase, una serie de ensayo.</li>
-      <li><b>Tiro rápido: 3 segundos de frente y 7 de canto</b>, cinco veces por serie. El disparo que sale con el blanco de canto, o el segundo en la misma aparición, no puntúa.</li>
-      <li><b>Posición de preparado</b>: entre apariciones el brazo va bajado, a 45° como mucho de la vertical, y no se sube hasta que el blanco empieza a girar. Subirlo antes se avisa la primera vez y después se penaliza.</li>
-      <li><b>Dos dianas</b>: la de precisión en la primera fase y la de tiro rápido (negra entera, anillos del 5 al 10) en la segunda.</li>
-      <li><b>Un disparo que no sale cuenta cero.</b> En tiro rápido no hay tiempo para recuperar un disparo perdido: se sigue con el siguiente.</li>
+      <li><b>Pistola o revólver de fuego central del 7,62 al 9,65 mm</b> (del .30 al .38: el 9 mm cabe), con miras abiertas, sin munición magnum y con <b>balas de plomo, no encamisadas</b> <span class="ref">(8.4.3.3, 8.4.4)</span>.</li>
+      <li><b>Dos fases de 6 series de 5</b>: precisión (240 s por serie) y tiro rápido (5 apariciones de 3 s con 7 s de canto entre ellas). Una serie de ensayo antes de cada fase <span class="ref">(8.7.6.4)</span>.</li>
+      <li><b>Tiro rápido: un disparo en cada aparición, saliendo de la posición de preparado</b> (brazo hacia abajo, a 45° de la vertical como mucho), que se recupera antes de cada disparo <span class="ref">(8.7.2, 8.7.6.4 i, j)</span>.</li>
+      <li><b>Subir el brazo antes de tiempo</b>: la primera vez, aviso y la serie se repite; la segunda, además, −2 puntos; <b>la tercera, descalificación</b> <span class="ref">(8.7.4)</span>.</li>
+      <li><b>Dos disparos en una aparición</b>: se anula el impacto de más valor y se restan 2 puntos <span class="ref">(8.8.2.1 a, c)</span>.</li>
+      <li><b>Desde «Atención» todo disparo cuenta</b>; disparar antes de «Carguen» es descalificación <span class="ref">(8.7.6.4 e, 8.7.6.2 e)</span>.</li>
     </ol>
   </div>
+
+  <h2 id="seguridad"><small>2</small>Seguridad</h2>
+  <ul class="reg">
+    <li>Fuera de los momentos de tirar, la pistola lleva puesta la <b>bandera de seguridad</b> (una pieza naranja que entra en la recámara y demuestra que está vacía): al llegar al puesto, al terminar, al dejarla y siempre que haya alguien delante de la línea de tiro <span class="ref">(6.2.2.2)</span></li>
+    <li>En el puesto, la pistola apunta siempre hacia los blancos; la recámara solo se cierra con el arma apuntando a la zona de blancos <span class="ref">(6.2.2.3)</span></li>
+    <li>Se carga solo en el puesto y después de la orden <b>«Carguen»</b> o <b>«Fuego»</b>; un arma está cargada en cuanto un cartucho o un cargador con cartuchos la toca <span class="ref">(6.2.3.2, 6.2.3.4)</span></li>
+    <li>A la orden <b>«Alto»</b> se deja de tirar al momento; a <b>«Descarguen»</b>, se descarga, se abre y se pone la bandera <span class="ref">(6.2.3.6, 8.7.6.2 f)</span></li>
+    <li>Para dejar la pistola en la mesa durante la prueba, antes hay que sacar el cargador y abrirla <span class="ref">(6.2.2.6)</span></li>
+    <li>Antes de irse del puesto, la pistola descargada y abierta con la bandera puesta, y el árbitro lo comprueba <span class="ref">(6.2.2.4)</span></li>
+    <li>Ante una avería, o si te molestan, la pistola sigue apuntando a los blancos y se levanta la mano libre para avisar al árbitro <span class="ref">(8.9.3 a, 8.8.4)</span></li>
+  </ul>
+
+  <h2 id="descalificacion"><small>3</small>Motivos de descalificación</h2>
+  <p>Los básicos, que un tirador puede cometer sin darse cuenta:</p>
+  <ul class="reg dq">
+    <li>La <b>tercera infracción de la posición de preparado</b> en la fase de tiro rápido <span class="ref">(8.7.4 d)</span>.</li>
+    <li>Disparar antes de la orden «Carguen» <span class="ref">(8.7.6.2 e)</span>.</li>
+    <li>Disparar antes de «Carguen» o «Fuego», o después de «Alto» o «Descarguen», cuando está en juego la seguridad <span class="ref">(6.2.3.5)</span>.</li>
+    <li>Negarse a poner la bandera de seguridad después de un aviso <span class="ref">(6.2.2.2 c)</span>.</li>
+    <li>Guardar la pistola o sacarla del puesto sin que la revise el árbitro, si el jurado ve una falta grave de seguridad <span class="ref">(6.2.2.5)</span>.</li>
+    <li>Que la pistola no pase el control del peso del disparador al terminar la fase, o no presentarla a ese control <span class="ref">(8.4.2.3)</span>.</li>
+    <li>No cambiarse de ropa tras un aviso por escrito por incumplir el código de vestimenta <span class="ref">(6.20.6.2)</span>; no andar con normalidad con el calzado (aviso y después 2 puntos o descalificación) <span class="ref">(8.5.4)</span>.</li>
+  </ul>
+
+  <h2 id="indumentaria"><small>4</small>Indumentaria y protección</h2>
+  <ul class="reg">
+    <li><b>Protección de oídos</b>: la ISSF la recomienda encarecidamente a todos los que están junto a la línea de tiro de 25 m; no se admiten protectores con amplificación de sonido <span class="ref">(6.2.5)</span>. Muchas galerías la hacen obligatoria.</li>
+    <li><b>Protección de ojos</b>: se recomiendan gafas de tiro irrompibles <span class="ref">(6.2.6)</span>. Se permiten gafas graduadas, filtros o cristales tintados en el tirador, pero no lentes sujetas a la pistola <span class="ref">(8.4.1.2 e, f)</span>.</li>
+    <li><b>Ropa</b>: deportiva y adecuada a una competición. Mujeres: vestido, falda, falda pantalón, pantalón corto o largo, y blusa o camiseta que cubra pecho y espalda y vaya por encima de los dos hombros. Hombres: pantalón largo o corto y camisa de manga larga o corta. Pantalón corto, falda o vestido, como mucho 15 cm por encima del centro de la rodilla <span class="ref">(6.20.2.6, 6.20.2.8)</span>.</li>
+    <li><b>Prohibido</b>: vaqueros, ropa de camuflaje, camisetas sin mangas, pantalones rotos o con parches, mensajes impropios, ropa que mejore el rendimiento, sandalias e ir descalzo <span class="ref">(6.20.2.6, 6.20.3.1, 6.20.3.2)</span>.</li>
+    <li><b>Calzado</b>: bajo, que no cubra el tobillo (por debajo de los maléolos), con la suela flexible en toda la parte delantera; hay que andar con normalidad, apoyando talón y punta <span class="ref">(8.5.1, 8.5.4)</span>.</li>
+    <li><b>Nada en la mano y el brazo que sostienen la pistola</b>: ni pulseras, ni reloj, ni muñequeras; la muñeca, libre a la vista. Sí se permiten tiza, talco o magnesio, pero no pegamentos ni resinas <span class="ref">(8.4.1.1 a)</span>.</li>
+  </ul>
+
+  <h2 id="arma"><small>5</small>Arma y munición</h2>
   <table>
     <tr><th>Punto</th><th>Norma</th></tr>
-    <tr><td>Arma</td><td>Pistola de fuego central de calibre 7,62 a 9,65 mm (del .30 al .38; el 9 mm cabe), miras abiertas, disparador de 1360 g como mínimo, cargador de 5 y medidas de la caja de control.</td></tr>
-    <tr><td>Precisión</td><td>Diana de precisión (la misma que la del .22). 6 series de 5 disparos en 5 minutos cada una.</td></tr>
-    <tr><td>Tiro rápido</td><td>Diana de tiro rápido: anillos del 5 al 10, todo negro; el 10 mide 10 cm y el 5, 50 cm. 6 series de 5 disparos; en cada una el blanco se presenta 5 veces durante 3 s, con 7 s de canto entre apariciones.</td></tr>
-    <tr><td>Órdenes</td><td>«Carguen» (un minuto) · en precisión, «Fuego» · en tiro rápido, «Atención», y a los 7 s el blanco gira · «Alto».</td></tr>
-    <tr><td>Puntuación</td><td>Suma de las dos fases, 600 como máximo. Los empates se deshacen con los dieces interiores.</td></tr>
-    <tr><td>Averías</td><td>Las averías del arma o de la munición que no son culpa del tirador tienen su procedimiento: se avisa al árbitro sin mover el arma, y él decide si la serie se repite o se completa.</td></tr>
+    <tr><td>Pistola</td><td>Pistola o revólver de fuego central de calibre 7,62 a 9,65 mm (.30 a .38); no de un solo tiro <span class="ref">(8.4.3.3)</span></td></tr>
+    <tr><td>Medidas</td><td>Peso: 1400 g como mucho, con todos los accesorios y el cargador vacío. Disparador: 1000 g como mínimo, durante toda la prueba. Caja de control: 300 × 150 × 50 mm. Cañón: 153 mm como mucho (en el revólver, sin el tambor). Distancia entre miras: 220 mm como mucho <span class="ref">(8.12, 8.4.2, 8.4.3.1 c)</span></td></tr>
+    <tr><td>Miras</td><td>Solo miras abiertas: ni ópticas, ni puntos rojos, ni láser, ni fibra óptica <span class="ref">(8.4.1.2 a)</span></td></tr>
+    <tr><td>Empuñadura</td><td>Ni la empuñadura ni ninguna parte de la pistola pueden ir más allá de la mano ni tocar la muñeca, que tiene que verse libre <span class="ref">(8.4.1.1 a, 8.4.1.6)</span></td></tr>
+    <tr><td>Cañón</td><td>Sin compensadores, frenos de boca ni cañones perforados <span class="ref">(8.4.1.6 b)</span></td></tr>
+    <tr><td>Munición</td><td>Sin munición de alta potencia ni magnum; proyectil de plomo o material blando: los encamisados no se admiten <span class="ref">(8.4.4)</span></td></tr>
+    <tr><td>Cargador</td><td>Con cada «Carguen», un solo cargador (o el revólver) con 5 cartuchos como mucho; cargar de más cuesta 2 puntos <span class="ref">(8.7.6.2 c, d)</span></td></tr>
+    <tr><td>Una sola pistola</td><td>La misma en las dos fases, salvo que deje de funcionar <span class="ref">(8.4.3.1 a)</span></td></tr>
   </table>
-  <p class="sim"><b>En el simulador</b> (<a href="fuego.html">Fuego central</a>) la competición sigue este orden, con las órdenes en pantalla y en voz alta. Para no esperar, «Carguen» dura 3 s en lugar de un minuto. Se puede elegir completa (6 + 6 series), media (3 + 3) o corta (2 + 2), con o sin ensayo. En tiro rápido se apunta siempre al centro y, si el arma está encarada cuando el blanco gira, la primera vez hay un aviso y las siguientes cuestan 2 puntos en esa serie. Durante una serie no se puede recargar: el cargador de 5 se llena con «Carguen».</p>
+
+  <h2 id="prueba"><small>6</small>La prueba y la puntuación</h2>
+  <table>
+    <tr><th>Punto</th><th>Norma</th></tr>
+    <tr><td>Programa</td><td>60 disparos: fase de precisión (6 series de 5) y, cuando todos la han terminado, fase de tiro rápido (6 series de 5). Antes de cada fase, una serie de ensayo de 5 disparos y 3 minutos de preparación <span class="ref">(8.7.6.4, 8.7.6.1)</span></td></tr>
+    <tr><td>Órdenes</td><td>«Para la serie de ensayo (o la primera, o la siguiente serie de competición): Carguen» (un minuto para cargar) · «Atención»: el blanco se pone de canto y gira de frente a los 7 s · «Descarguen». Entre series, al menos un minuto <span class="ref">(8.7.6.4 c, d, g, i)</span></td></tr>
+    <tr><td>Precisión</td><td>Diana de precisión (10 de 50 mm, negro del 7 al 10 de 200 mm). De frente <b>240 s</b> para los 5 disparos <span class="ref">(8.7.6.4, 6.3.4.5)</span></td></tr>
+    <tr><td>Tiro rápido</td><td>Diana de tiro rápido: anillos del 5 al 10, todo negro; el 10 mide 100 mm y el 5, 500 mm. El blanco aparece 5 veces durante 3 s, con 7 s de canto entre apariciones; un disparo en cada una. La pistola no se puede apoyar en la mesa durante la serie <span class="ref">(8.7.6.4 i, k, 6.3.4.4)</span></td></tr>
+    <tr><td>Posición de preparado</td><td>Brazo hacia abajo, a 45° de la vertical como mucho, sin apuntar al suelo delante del puesto; se sube solo cuando el blanco empieza a girar de frente. Infracción: subirlo antes, no bajarlo lo suficiente o pasar de 45° antes de tiempo <span class="ref">(8.7.2, 8.7.3)</span></td></tr>
+    <tr><td>Sanción</td><td>1.ª: aviso; la serie se anota y se repite, y cuentan los 5 impactos más bajos de las dos. 2.ª en la misma fase: lo mismo y −2 puntos. 3.ª: descalificación <span class="ref">(8.7.4)</span></td></tr>
+    <tr><td>Disparos irregulares</td><td>Dos disparos en una aparición: se anula el impacto de más valor y −2 puntos. Un disparo accidental tras «Carguen» y antes de la serie no cuenta y resta 2 puntos a la serie siguiente <span class="ref">(8.8.2.1, 8.8.2.3 a)</span></td></tr>
+    <tr><td>Averías</td><td>Con el arma hacia los blancos, sin soltarla, se levanta la mano. Si la avería es admisible, la serie se completa en la siguiente (en tiro rápido, desde la primera aparición; en precisión, 48 s por disparo) <span class="ref">(8.9.3, 8.9.4.6)</span></td></tr>
+    <tr><td>Puntuación</td><td>Suma de las dos fases, 600 como máximo; si el agujero toca una línea, vale el anillo de más valor. El 10 interior (25 mm en la de precisión, 50 mm en la de tiro rápido) sirve para desempatar <span class="ref">(6.3.4.4, 6.3.4.5)</span></td></tr>
+  </table>
+
+  <h2 id="simulador"><small>7</small>En el simulador</h2>
+  <p class="sim">En el <a href="fuego.html">simulador</a> la competición sigue este programa con una pistola del 9 mm, las órdenes en pantalla y en voz alta, 240 s de frente en precisión y 3 s de frente y 7 de canto en tiro rápido. También aplica la posición de preparado (aviso y repetición de la serie con los cinco impactos más bajos, −2 puntos la segunda vez, descalificación la tercera) y el disparo de más en una aparición (se anula el más alto y −2). Simplificaciones: «Carguen» dura 3 s en vez de un minuto, se puede elegir una competición más corta (3 + 3 o 2 + 2 series), no hay averías ni control del disparador, y fuera de la serie la pistola no dispara (no hay disparos antes de tiempo que sancionar). En tiro rápido se apunta al centro.</p>
 
   <footer>
     <a class="btn" href="fuego.html">Abrir fuego central</a>
-    <p class="sim">Simulador.</p>
+    <p class="sim">Este resumen no sustituye al reglamento oficial: en competición mandan su texto vigente y las decisiones del jurado o del árbitro.</p>
   </footer>
 </main>
 </body>

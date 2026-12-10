@@ -1,14 +1,20 @@
 // Fuego central (fuego.html) — competición simulada de pistola de fuego central del 9 mm a 25 m, según el
 // reglamento ISSF (25 m pistola de fuego central), con algunos tiempos acortados (ver «Cómo se desarrolla»).
 //
-// La competición (this.m) es una lista de series de 5 disparos (plan), en dos fases:
-//   - Precisión: diana de precisión (CARD) de frente, 5 disparos en PREC_TIME segundos.
+// Reglas de las Reglas de Pistola ISSF, edición 2025 (en vigor el 1 de enero de 2026), citadas entre paréntesis.
+// La competición (this.m) es una lista de series de 5 disparos (plan), en dos fases (8.7.6.4):
+//   - Precisión: diana de precisión (CARD); tras «Atención», 7 s de canto (AWAY) y de frente PREC_TIME
+//     segundos (240), en los que se tiran 5 disparos.
 //   - Tiro rápido: diana de tiro rápido (RAPID) que gira: 7 s de canto (AWAY) y 3 s de frente (FACE), cinco
-//     veces; un disparo en cada aparición, saliendo de la posición de preparado (arma bajada).
+//     veces; un disparo en cada aparición, saliendo de la posición de preparado (arma bajada, 8.7.2).
+// Posición de preparado (8.7.4), contando las series de competición de la fase de tiro rápido: la primera
+// infracción es un aviso y la serie se repite, y se anotan los cinco impactos más bajos de las dos; la segunda,
+// lo mismo y −2 puntos; la tercera, descalificación. Un segundo disparo en una aparición anula el impacto de
+// más valor de los dos y resta 2 puntos (8.8.2.1).
 // Cada fase puede empezar con una serie de ensayo, que no cuenta. Estados de la competición (m.state):
 //   wait  esperando la orden: X (o el botón del cronómetro) da «Carguen»
 //   load  «Carguen»: el tirador baja el arma y carga el cargador de 5 (LOAD_TIME s, un minuto en el reglamento)
-//   fire  serie en curso: «¡Fuego!» en precisión, «Atención» y el blanco que gira en tiro rápido
+//   fire  serie en curso desde «Atención»: el blanco gira de frente a los 7 s (240 s en precisión, 3 s × 5 en tiro rápido)
 //   done  competición terminada: sale el resultado
 // Con el menú abierto o en el tutorial el reloj se para.
 import * as THREE from 'three';
@@ -22,7 +28,7 @@ import { $, load, save, createRenderer, envMapFor, toast, registerSW } from '../
 
 const DIST = 25;                 // distancia de la diana (m): en competición no cambia
 export const CENTER_HEIGHT = 1.6; // altura del centro de las dianas (m)
-export const PREC_TIME = 300;    // segundos de cada serie de precisión (5 minutos)
+export const PREC_TIME = 240;    // segundos de cada serie de precisión (8.7.6.4)
 export const FACE = 3, AWAY = 7; // tiro rápido: segundos de frente y de canto
 const TURN = 0.3;                // segundos que tarda el blanco en girar
 const LOAD_TIME = 3;             // «Carguen» acortado: tiempo para bajar el arma y cargar
@@ -156,7 +162,7 @@ class FuegoApp {
       if (this.settings.sighters) plan.push({ phase, sighter: true });
       for (let i = 1; i <= n; i++) plan.push({ phase, num: i, of: n });
     }
-    this.m = { plan, i: 0, state: 'wait', t: 0, series: [], warned: false, done: null };
+    this.m = { plan, i: 0, state: 'wait', t: 0, series: [], rv: 0, redo: null, dsq: null };
     this.last = undefined;
     if (!this.cards) return;
     this.clearCards();
@@ -180,8 +186,11 @@ class FuegoApp {
     this.viewing = false;
     this.clearCards();
     this.setCard(s.phase);
-    this.setFace(s.phase === 'precision');
-    m.rec = { ...s, shots: [], penalty: 0, exp: [] };
+    this.setFace(true, true);
+    this.setFace(false); // al cargar, el blanco gira de canto; se presenta 7 s después de «Atención»
+    // serie que se repite por la posición de preparado: arrastra los impactos y la penalización de la anterior
+    m.rec = { ...s, shots: [], penalty: m.redo?.penalty || 0, pool: m.redo?.pool || null, exp: [] };
+    m.redo = null;
     m.state = 'load'; m.t = LOAD_TIME;
     sh.ads = false; sh.adsHold = false;
     sh.reloading = null; sh.mag = 0; sh.startReload();
@@ -192,14 +201,38 @@ class FuegoApp {
   endSeries(why) {
     const m = this.m, rec = m.rec;
     while (rec.shots.length < 5) rec.shots.push(null); // los disparos que no salen son ceros
-    m.series.push(rec);
     m.rec = null;
-    m.i++;
     this.setFace(true);
+    if (rec.violation) {
+      // infracción de la posición de preparado: la serie se repite (8.7.4 a)
+      m.redo = { pool: [...(rec.pool || []), ...rec.shots], penalty: rec.penalty };
+      m.state = 'wait';
+      this.command('Alto', `${this.seriesName(rec)}: se repite por la posición de preparado.`);
+      this.refresh();
+      return;
+    }
+    if (rec.pool) {
+      // serie repetida: se anotan los cinco impactos más bajos de todas (8.7.4 b)
+      rec.shots = [...rec.pool, ...rec.shots].sort((a, b) => (a ?? -1) - (b ?? -1)).slice(0, 5);
+      rec.repeated = true;
+    }
+    m.series.push(rec);
+    m.i++;
     const pts = this.seriesSum(rec);
-    this.command('Alto', `${why}${this.seriesName(rec)}: ${pts} puntos${rec.sighter ? ' (ensayo, no cuenta)' : ''}.`);
+    this.command('Alto', `${why}${this.seriesName(rec)}: ${pts} puntos${rec.sighter ? ' (ensayo, no cuenta)' : ''}${rec.repeated ? ' (repetida: los cinco impactos más bajos)' : ''}.`);
     if (m.i >= m.plan.length) { m.state = 'done'; this.showResult(); }
     else m.state = 'wait';
+    this.refresh();
+  }
+  // Descalificación (tercera infracción de la posición de preparado, 8.7.4 d): termina la competición
+  disqualify(reason) {
+    const m = this.m;
+    m.rec = null;
+    m.dsq = reason;
+    m.state = 'done';
+    this.setFace(true);
+    this.command('Alto', `Descalificado: ${reason}`);
+    this.showResult();
     this.refresh();
   }
   seriesSum(rec) { return Math.max(0, sum(rec.shots) - rec.penalty); }
@@ -211,17 +244,20 @@ class FuegoApp {
     if (m.state === 'load') {
       m.t -= dt;
       if (m.t <= 0) {
-        m.state = 'fire';
-        if (m.rec.phase === 'precision') { m.t = PREC_TIME; this.command('¡Fuego!'); Audio.timerBeep(true); }
-        else { m.t = 0; this.command('Atención'); }
+        // «Atención»: la serie ha empezado (todo disparo cuenta) y el blanco gira de frente a los 7 s
+        m.state = 'fire'; m.t = 0;
+        this.command('Atención');
         this.refresh();
       }
     } else if (m.state === 'fire') {
       if (m.rec.phase === 'precision') {
-        const before = Math.ceil(m.t);
-        m.t -= dt;
-        if (Math.ceil(m.t) !== before && m.t > 0 && m.t <= 3) Audio.timerBeep();
-        if (m.t <= 0) { Audio.timerBeep(true); this.endSeries('¡Tiempo! '); return; }
+        // precisión: m.t cuenta desde «Atención»; de frente de AWAY a AWAY + PREC_TIME
+        const end = AWAY + PREC_TIME, before = Math.ceil(end - m.t);
+        m.t += dt;
+        if (m.t >= AWAY && !this.facing) { this.setFace(true); Audio.timerBeep(true); this.refresh(); }
+        const left = end - m.t;
+        if (Math.ceil(left) !== before && left > 0 && left <= 3) Audio.timerBeep();
+        if (left <= 0) { Audio.timerBeep(true); this.endSeries('¡Tiempo! '); return; }
       } else {
         // tiro rápido: m.t cuenta desde «Atención»; la aparición k va de AWAY + k·(FACE + AWAY) a + FACE
         m.t += dt;
@@ -240,9 +276,15 @@ class FuegoApp {
     const m = this.m, sh = this.shooter;
     this.setFace(true);
     m.k = k;
-    if (sh.isAiming() || sh.adsT > 0.3) {
-      if (!m.warned) { m.warned = true; this.toast('Aviso: el arma se encara cuando el blanco gira, no antes'); }
-      else { m.rec.penalty += 2; this.toast('Posición de preparado: −2 puntos en esta serie'); }
+    const rec = m.rec;
+    if ((sh.isAiming() || sh.adsT > 0.3) && !rec.violation) {
+      if (rec.sighter) { this.toast('Posición de preparado: el arma, bajada hasta que gire el blanco (en ensayo no se sanciona)'); return; }
+      rec.violation = ++m.rv;
+      if (m.rv >= 3) { this.disqualify('tercera infracción de la posición de preparado en la fase de tiro rápido.'); return; }
+      if (m.rv === 2) rec.penalty += 2;
+      this.toast(m.rv === 1
+        ? 'Posición de preparado: aviso. La serie se repetirá y contarán los cinco impactos más bajos.'
+        : 'Posición de preparado, segunda vez: la serie se repetirá y −2 puntos. A la tercera, descalificación.');
       this.refresh();
     }
   }
@@ -271,18 +313,22 @@ class FuegoApp {
     let extra = false;
     if (!this.tutorial.active && m.state === 'fire') {
       const rec = m.rec;
-      if (rec.phase === 'rapid') {
-        // un disparo por aparición: el de más cuenta como cero
-        const k = this.facing ? m.k : -1;
-        if (k >= 0 && rec.exp[k]) { extra = true; ring = 0; }
-        if (k >= 0) rec.exp[k] = true;
+      const k = rec.phase === 'rapid' && this.facing ? m.k : -1;
+      if (k >= 0 && rec.exp[k] != null) {
+        // segundo disparo en la misma aparición: se anula el impacto de más valor de los dos y −2 (8.8.2.1)
+        extra = true;
+        const j = rec.exp[k], a = rec.shots[j];
+        rec.shots[j] = (a ?? -1) <= (ring ?? -1) ? a : ring;
+        rec.penalty += 2;
+      } else {
+        if (k >= 0) rec.exp[k] = rec.shots.length;
+        rec.shots.push(ring);
       }
-      rec.shots.push(ring);
       this.last = ring;
       if (rec.shots.length >= 5 && rec.phase === 'precision') setTimeout(() => { if (this.m.rec === rec) this.endSeries(''); }, 600);
     } else this.last = ring;
     const el = $('hitpop');
-    el.innerHTML = ring == null ? '<span class="zM">✕</span>' : `<span class="${cls(ring)}">${ring}${extra ? ' · disparo de más' : ''}</span>`;
+    el.innerHTML = extra ? '<span class="zM">Disparo de más: −2</span>' : ring == null ? '<span class="zM">✕</span>' : `<span class="${cls(ring)}">${ring}</span>`;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   }
   updateScore() { this.refresh(); }
@@ -316,9 +362,11 @@ class FuegoApp {
     const m = this.m, x = this.touch ? 'toca el botón del cronómetro' : 'pulsa <kbd>X</kbd>';
     if (m.state === 'done') return `Competición terminada. ${this.touch ? 'Toca el botón del cronómetro' : 'Pulsa <kbd>X</kbd>'} para empezar otra.`;
     const s = m.rec || this.cur();
-    if (m.state === 'wait') return `<b>${this.seriesName(s)}</b>: ${x} para «Carguen».`;
+    if (m.state === 'wait') return `<b>${this.seriesName(s)}${m.redo ? ' (se repite)' : ''}</b>: ${x} para «Carguen».`;
     if (m.state === 'load') return '«Carguen»: arma bajada y cargador de 5.';
-    if (s.phase === 'precision') return `<b>¡Fuego!</b> 5 disparos en 5 minutos: ${m.rec.shots.length} de 5.`;
+    if (s.phase === 'precision') return this.facing
+      ? `<b>De frente:</b> 5 disparos en 240 s, ${m.rec.shots.length} de 5.`
+      : '«Atención»: el blanco gira de frente a los 7 s.';
     return 'Arma bajada hasta que el blanco gire; un disparo en cada aparición.';
   }
   // Ventanilla del tiempo: cuenta atrás de la serie o de la aparición del blanco
@@ -327,7 +375,8 @@ class FuegoApp {
     let label = 'Tiempo', txt = '–', state = '';
     if (m.state === 'load') { label = 'Carguen'; txt = `${Math.ceil(m.t)}<small> s</small>`; state = 'load'; }
     else if (m.state === 'fire' && m.rec.phase === 'precision') {
-      txt = `${Math.max(0, Math.ceil(m.t))}<small> s</small>`; state = m.t <= 30 ? 'low' : 'run';
+      if (m.t < AWAY) { label = 'De canto'; txt = `${Math.ceil(AWAY - m.t)}<small> s</small>`; state = 'away'; }
+      else { const left = AWAY + PREC_TIME - m.t; txt = `${Math.max(0, Math.ceil(left))}<small> s</small>`; state = left <= 30 ? 'low' : 'run'; }
     } else if (m.state === 'fire') {
       const per = FACE + AWAY, t = m.t;
       if (this.facing) { label = 'De frente'; txt = `${Math.max(0, Math.ceil(FACE - (t - AWAY - m.k * per)))}<small> s</small>`; state = 'face'; }
@@ -352,15 +401,18 @@ class FuegoApp {
     const tens = m.series.filter(x => !x.sighter).reduce((n, x) => n + x.shots.filter(v => v === 10).length, 0);
     const pen = m.series.filter(x => !x.sighter).reduce((n, x) => n + x.penalty, 0);
     const prev = this.best[mode];
-    if (prev == null || total > prev) { this.best[mode] = total; save(BEST_KEY, this.best); }
+    // una competición con descalificación no cuenta para la mejor marca
+    const record = !m.dsq && (prev == null || total > prev);
+    if (record) { this.best[mode] = total; save(BEST_KEY, this.best); }
     const line = phase => m.series.filter(x => x.phase === phase && !x.sighter).map(x => this.seriesSum(x)).join(' · ');
     $('result').innerHTML = `
       <div class="rhead"><b>Resultado · ${MODES[mode].label}</b><button id="res-close" aria-label="Cerrar">×</button></div>
       <table><tr><th>Fase</th><th>Series</th><th>Puntos</th></tr>
         <tr><td>Precisión</td><td>${line('precision')}</td><td>${p}</td></tr>
         <tr><td>Tiro rápido</td><td>${line('rapid')}</td><td>${r}</td></tr></table>
-      <div class="rtot"><div><small>Total</small><b>${total}</b><i>de ${max}</i></div><div><small>Dieces</small><b>${tens}</b></div><div><small>Mejor</small><b>${Math.max(total, prev ?? 0)}</b>${prev == null || total > prev ? '<i>¡nueva!</i>' : ''}</div></div>
-      ${pen ? `<p class="rnote">Penalización por la posición de preparado: −${pen}.</p>` : ''}
+      ${m.dsq ? `<p class="rdsq">Descalificado: ${m.dsq}</p>` : ''}
+      <div class="rtot"><div><small>Total</small><b>${m.dsq ? 'DSQ' : total}</b><i>de ${max}</i></div><div><small>Dieces</small><b>${tens}</b></div><div><small>Mejor</small><b>${record ? total : prev ?? '–'}</b>${record ? '<i>¡nueva!</i>' : ''}</div></div>
+      ${pen ? `<p class="rnote">Penalizaciones (posición de preparado y disparos de más): −${pen}.</p>` : ''}
       <p class="rnote">${this.touch ? 'Toca el botón del cronómetro' : 'Pulsa X'} para otra competición.</p>`;
     $('res-close').onclick = () => $('result').classList.add('hidden');
     document.documentElement.style.setProperty('--board-bottom', `${Math.round($('board').getBoundingClientRect().bottom)}px`);

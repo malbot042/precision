@@ -16,7 +16,7 @@ const STEPS = [
     title: 'La competición',
     text: app => {
       const n = { full: 6, half: 3, short: 2 }[app.settings.mode];
-      return `Fuego central es una prueba de pistola a 25 metros, con una pistola del nueve milímetros. Tiene dos fases de ${n} series de cinco disparos: precisión y tiro rápido${app.settings.sighters ? '; antes de cada fase hay una serie de ensayo, que no cuenta' : ''}. Cada disparo vale de cero a diez. Las órdenes las da el árbitro: «Carguen», para cargar el cargador de cinco, y después «Fuego» en precisión o «Atención» en tiro rápido. A la izquierda tienes la botonera${app.touch ? ' y, abajo a la derecha, el botón de disparo' : ', con la tecla de cada botón'}.`;
+      return `Fuego central es una prueba de pistola a 25 metros, con una pistola del nueve milímetros. Tiene dos fases de ${n} series de cinco disparos: precisión y tiro rápido${app.settings.sighters ? '; antes de cada fase hay una serie de ensayo, que no cuenta' : ''}. Cada disparo vale de cero a diez. Las órdenes las da el árbitro: «Carguen», para cargar cinco cartuchos, y «Atención»: la serie empieza y, siete segundos después, el blanco gira de frente. A la izquierda tienes la botonera${app.touch ? ' y, abajo a la derecha, el botón de disparo' : ', con la tecla de cada botón'}.`;
     },
     hl: ['Escape', 'KeyT', 'KeyV', 'KeyX', 'KeyR', 'KeyZ', 'KeyF'],
   },
@@ -27,17 +27,17 @@ const STEPS = [
   },
   {
     title: 'Fase de precisión',
-    text: app => `La diana de precisión es la de la galería: el negro llega hasta el siete. Cada serie son cinco disparos en cinco minutos: hay tiempo para apuntar con calma y para bajar el arma y descansar. ${app.settings.hold === 'six' ? 'Con el arma centrada a pie de negro, el negro entero sobre el guion, con una línea fina de blanco entre los dos.' : 'Con el arma centrada a centro, la punta del guion al centro del negro.'} La serie acaba con el quinto disparo o con el tiempo; los disparos que no salen cuentan cero.`,
+    text: app => `La diana de precisión es la de la galería: el negro llega hasta el siete. Tras «Atención», el blanco está siete segundos de canto y se queda de frente 240 segundos: cinco disparos, con tiempo para apuntar con calma y para bajar el arma y descansar. ${app.settings.hold === 'six' ? 'Con el arma centrada a pie de negro, el negro entero sobre el guion, con una línea fina de blanco entre los dos.' : 'Con el arma centrada a centro, la punta del guion al centro del negro.'} La serie acaba con el quinto disparo o con el tiempo; los disparos que no salen cuentan cero.`,
     card: 'precision', ads: true, aim: 'hold', fire: true, hl: ['KeyF'],
   },
   {
     title: 'Fase de tiro rápido',
-    text: () => 'La diana de tiro rápido es toda negra, con anillos del cinco al diez; el diez mide diez centímetros. Tras «Atención», el blanco está siete segundos de canto y gira de frente durante tres, cinco veces. En cada aparición: sube el arma, apunta al centro y dispara antes de que vuelva a girar. Un disparo en cada aparición: el segundo cuenta cero, y el que sale con el blanco de canto se pierde.',
+    text: () => 'La diana de tiro rápido es toda negra, con anillos del cinco al diez; el diez mide diez centímetros. Tras «Atención», el blanco está siete segundos de canto y gira de frente durante tres, cinco veces. En cada aparición: sube el arma, apunta al centro y dispara antes de que vuelva a girar. Un disparo en cada aparición: si sale un segundo, se anula el impacto de más valor de los dos y se restan dos puntos; el que sale con el blanco de canto se pierde.',
     card: 'rapid', rapid: true,
   },
   {
     title: 'Posición de preparado',
-    text: () => 'Mientras el blanco está de canto, el arma va bajada: es la posición de preparado, con el brazo a cuarenta y cinco grados como mucho. No encares hasta que el blanco empiece a girar. Si ya estás encarado cuando gira, la primera vez es un aviso y, las siguientes, dos puntos menos en esa serie.',
+    text: () => 'Mientras el blanco está de canto, el arma va bajada: es la posición de preparado, con el brazo a cuarenta y cinco grados como mucho. No encares hasta que el blanco empiece a girar. Si ya estás encarado cuando gira, la primera vez es un aviso y la serie se repite, contando los cinco impactos más bajos de las dos; la segunda, además, dos puntos menos; y la tercera, descalificación.',
     card: 'rapid', face: false,
   },
   {

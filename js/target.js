@@ -3,11 +3,13 @@
 //    tiene 2,5 cm de radio y el 1 mide 50 cm, con 2,5 cm de margen); negro hasta el 7 (20 cm).
 //  - RAPID, la de tiro rápido (fase de tiro rápido de fuego central): solo anillos 5-10; el 10 mide 10 cm de
 //    diámetro y cada anillo 4 cm más de radio, hasta el 5, de 50 cm; todo es negro, con las líneas en blanco.
+//    Como manda la ISSF (Reglas Técnicas Generales, 6.3.4.4), los números (5 a 9) van solo en vertical, el 10 no
+//    lleva número y, a izquierda y derecha del centro, hay dos líneas blancas de puntería de 125 x 5 mm.
 import * as THREE from 'three';
 
 // r10: radio del 10 (m) · step: ancho de cada anillo (m) · minRing: anillo más bajo · blackTo: el negro llega hasta ese anillo
 export const CARD = { w: 0.55, h: 0.55, r10: 0.025, step: 0.025, minRing: 1, blackTo: 7, card: '#f2eee6' };
-export const RAPID = { w: 0.55, h: 0.55, r10: 0.05, step: 0.04, minRing: 5, blackTo: 5, card: '#f2eee6' };
+export const RAPID = { w: 0.55, h: 0.55, r10: 0.05, step: 0.04, minRing: 5, blackTo: 5, card: '#f2eee6', rapid: true };
 
 function ringToRadius(ring, spec = CARD) { return spec.r10 + (10 - ring) * spec.step; } // anillo 10 => r10
 export const BLACK_RADIUS = ringToRadius(CARD.blackTo); // radio del círculo negro de la diana de precisión (m)
@@ -95,19 +97,26 @@ function cardTexture(p = CARD) {
     ctx.lineWidth = (ring === 10 ? 1.5 : 2) * px;
     ctx.stroke();
   }
-  // números: en la franja de cada anillo, arriba, abajo y a los lados (el 9, más pequeño; el 10 en el centro)
+  // números: en la franja de cada anillo, arriba, abajo y a los lados (el 9, más pequeño; el 10 en el centro);
+  // en la de tiro rápido, solo arriba y abajo, sin el 10, y con las líneas de puntería a los lados
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const angles = p.rapid ? [-Math.PI / 2, Math.PI / 2] : [-Math.PI / 2, Math.PI / 2, 0, Math.PI];
+  if (p.rapid) {
+    const m = cw / p.w; // píxeles por metro
+    ctx.fillStyle = '#f2eee6';
+    for (const sx of [-1, 1]) ctx.fillRect(sx > 0 ? cx + 0.125 * m : cx - 0.25 * m, cy - 0.0025 * m, 0.125 * m, 0.005 * m);
+  }
   for (let ring = p.minRing; ring <= 9; ring++) {
     const rMid = (rpx(ring) + rpx(ring + 1)) / 2;
     ctx.fillStyle = ring < p.blackTo ? '#222' : '#f2eee6';
     ctx.font = `bold ${Math.max(9, Math.round(cw * (ring === 9 ? 0.024 : 0.03)))}px sans-serif`;
-    for (const ang of [-Math.PI / 2, Math.PI / 2, 0, Math.PI]) {
-      ctx.fillText(String(ring), cx + Math.cos(ang) * rMid, cy + Math.sin(ang) * rMid);
-    }
+    for (const ang of angles) ctx.fillText(String(ring), cx + Math.cos(ang) * rMid, cy + Math.sin(ang) * rMid);
   }
-  ctx.fillStyle = '#f2eee6';
-  ctx.font = `bold ${Math.max(8, Math.round(cw * 0.02))}px sans-serif`;
-  ctx.fillText('10', cx, cy);
+  if (!p.rapid) {
+    ctx.fillStyle = '#f2eee6';
+    ctx.font = `bold ${Math.max(8, Math.round(cw * 0.02))}px sans-serif`;
+    ctx.fillText('10', cx, cy);
+  }
   ctx.strokeStyle = '#999'; ctx.lineWidth = 2 * px;
   ctx.strokeRect(px, px, cw - 2 * px, ch - 2 * px);
   const t = new THREE.CanvasTexture(c);
