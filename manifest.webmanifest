@@ -51,7 +51,7 @@
       "name": "Fuego central 9 mm",
       "short_name": "Fuego central",
       "description": "Competición simulada de pistola de fuego central: precisión y tiro rápido",
-      "url": "./fuego.html",
+      "url": "./fuego-central.html",
       "icons": [
         {
           "src": "icons/icon-192.png",

@@ -5,9 +5,9 @@
 //   y actualiza la caché con la respuesta; si la red falla, responde desde la caché.
 // - Al añadir o quitar archivos de la aplicación hay que actualizar ASSETS y subir CACHE,
 //   para que la instalación nueva sustituya a la anterior.
-const CACHE = 'precision-v10';
+const CACHE = 'precision-v11';
 const ASSETS = [
-  './', 'index.html', 'tutorial.html', 'prs.html', 'prs-guia.html', 'ipsc.html', 'ipsc-guia.html', 'fuego.html',
+  './', 'index.html', 'tutorial.html', 'prs.html', 'prs-guia.html', 'ipsc.html', 'ipsc-guia.html', 'fuego-central.html',
   'reglamento-pistola.html', 'reglamento-fuego.html', 'reglamento-ipsc.html', 'reglamento-prs.html', // un reglamento por disciplina
   'manifest.webmanifest',
   'css/style.css', 'css/prs.css', 'css/ipsc.css', 'css/fuego.css',

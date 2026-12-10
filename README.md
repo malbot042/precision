@@ -5,7 +5,7 @@
 Simulador web de tiro con cuatro modalidades, en escritorio y en móvil:
 
 - **Pistola 25 m** (`index.html`): una galería cerrada, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**.
-- **Fuego central 9 mm** (`fuego.html`): competición simulada de pistola de fuego central ISSF a 25 m, con fase de precisión y fase de tiro rápido con el blanco que gira. [Ver más abajo](#modalidad-fuego-central).
+- **Fuego central 9 mm** (`fuego-central.html`): competición simulada de pistola de fuego central ISSF a 25 m, con fase de precisión y fase de tiro rápido con el blanco que gira. [Ver más abajo](#modalidad-fuego-central).
 - **PRS .22** (`prs.html`): carabina de cerrojo del .22 LR con **visor**, tendido, en mesa o de pie con trípode, en un campo exterior, sobre **acero** de 25 a 200 m con caída de la bala y viento. [Ver más abajo](#modalidad-prs-22).
 - **IPSC** (`ipsc.html`): tiro dinámico en la misma galería, con tarjetas IPSC, no-shoots, metales y un blanco móvil, pistola o mini rifle con miras abiertas o punto rojo, temporizador y Hit Factor. [Ver más abajo](#modalidad-ipsc-22).
 
@@ -131,7 +131,7 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 
 ## Modalidad fuego central
 
-Competición simulada de **pistola de fuego central** (ISSF, 25 m) con una pistola del **9 mm**. Se abre desde el pie del menú de las otras modalidades o directamente en [`fuego.html`](fuego.html); sus normas están en su [reglamento](reglamento-fuego.html).
+Competición simulada de **pistola de fuego central** (ISSF, 25 m) con una pistola del **9 mm**. Se abre desde el pie del menú de las otras modalidades o directamente en [`fuego-central.html`](fuego-central.html); sus normas están en su [reglamento](reglamento-fuego.html).
 
 - **Misma galería y misma técnica que la pistola**: encarar, alinear las miras, apuntar, respiración y cansancio. El 9 mm salta más y cada disparo desalinea más las miras.
 - **Dos fases** de series de 5 disparos: **precisión**, sobre la diana de precisión, con 240 s de frente por serie (tras «Atención», 7 s de canto); y **tiro rápido**, sobre la diana de tiro rápido (negra, anillos del 5 al 10), que gira: 7 s de canto y 3 s de frente, cinco veces, con un disparo por aparición.
@@ -206,7 +206,7 @@ Tiro dinámico con puntuación **IPSC** en la galería de la pistola. Se abre de
 
 ```
 index.html        UI y HUD de la pistola
-fuego.html        UI y HUD de la modalidad fuego central
+fuego-central.html UI y HUD de la modalidad fuego central
 reglamento-*.html reglamento básico de cada disciplina, por separado (pistola, fuego, ipsc, prs; páginas estáticas)
 prs.html          UI y HUD de la modalidad PRS
 ipsc.html         UI y HUD de la modalidad IPSC

@@ -1,4 +1,4 @@
-// Fuego central (fuego.html) — competición simulada de pistola de fuego central del 9 mm a 25 m, según el
+// Fuego central (fuego-central.html) — competición simulada de pistola de fuego central del 9 mm a 25 m, según el
 // reglamento ISSF (25 m pistola de fuego central), con algunos tiempos acortados (ver «Cómo se desarrolla»).
 //
 // Reglas de las Reglas de Pistola ISSF, edición 2025 (en vigor el 1 de enero de 2026), citadas entre paréntesis.

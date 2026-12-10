@@ -7,7 +7,7 @@ Guía para agentes de código (y personas) que trabajen en este repositorio. Rec
 Simulador web de tiro con cuatro modalidades: tres de práctica libre (PRS tiene una cuenta atrás opcional e IPSC un temporizador de tiro) y una competición simulada (fuego central). Interfaz y comentarios en **español**. Cada una tiene su **reglamento básico** por separado (`reglamento-pistola.html`, `reglamento-fuego.html`, `reglamento-ipsc.html`, `reglamento-prs.html`), que acompaña a las guías.
 
 - **Pistola 25 m** (`index.html`): pistola de precisión en una galería cerrada, contra la **diana olímpica ISSF de 25 m**. Requisitos en «Requisitos funcionales».
-- **Fuego central 9 mm** (`fuego.html`): competición ISSF de pistola de fuego central a 25 m, en la galería de la pistola, con fase de precisión y de tiro rápido (blanco que gira), según las Reglas de Pistola ISSF de 2025 (en vigor desde el 1-1-2026). Requisitos en «Modalidad fuego central».
+- **Fuego central 9 mm** (`fuego-central.html`): competición ISSF de pistola de fuego central a 25 m, en la galería de la pistola, con fase de precisión y de tiro rápido (blanco que gira), según las Reglas de Pistola ISSF de 2025 (en vigor desde el 1-1-2026). Requisitos en «Modalidad fuego central».
 - **PRS .22** (`prs.html`): carabina de cerrojo con visor, tendido, en mesa o de pie con trípode, en un campo exterior, sobre **acero de 25 a 200 m** con caída de la bala y viento. Requisitos en «Modalidad PRS».
 - **IPSC** (`ipsc.html`): tiro dinámico en la misma galería que la pistola, con tarjetas IPSC, no-shoots, metales y un blanco móvil, pistola o mini rifle con miras abiertas o punto rojo, temporizador y Hit Factor. Requisitos en «Modalidad IPSC».
 
@@ -47,7 +47,7 @@ Las cuatro comparten `js/common.js`, `js/tutorial-engine.js`, `js/audio.js`, `cs
 12. **Guía con imágenes** (`tutorial.html`): página estática con el mismo contenido que el tutorial, en texto y capturas, más las tablas de controles. Enlaza de vuelta a `index.html`.
 13. **Escritorio**: botonera vertical de iconos a la izquierda, cada botón con su tecla, y leyenda de ratón y teclado abajo.
 14. **Móvil y tablet**: misma botonera a la izquierda (sin teclas) y, abajo a la derecha, **solo** el botón de disparo. Gestos por orden de apoyo de los dedos: 1.º arrastra = mueve el arma; 2.º arrastra = alinea las miras; 3.º toque corto = dispara.
-15. **Aplicación instalable y sin conexión** (PWA): manifiesto (con accesos directos a las cuatro modalidades), iconos y service worker. Tras una primera visita con red debe funcionar entera sin conexión, también `tutorial.html`, `fuego.html`, los cuatro `reglamento-*.html`, `prs.html`, `prs-guia.html`, `ipsc.html` e `ipsc-guia.html`.
+15. **Aplicación instalable y sin conexión** (PWA): manifiesto (con accesos directos a las cuatro modalidades), iconos y service worker. Tras una primera visita con red debe funcionar entera sin conexión, también `tutorial.html`, `fuego-central.html`, los cuatro `reglamento-*.html`, `prs.html`, `prs-guia.html`, `ipsc.html` e `ipsc-guia.html`.
 16. Las opciones se guardan en `localStorage` (`precision.settings`: `{ distance, hold, voice }`).
 
 ## Controles (pistola)
@@ -208,7 +208,7 @@ Panel oscuro con cabecera ámbar («TUTORIAL · PASO 3 DE 10», en mayúsculas p
 - Valores (caída en mil): 25 m −0,4 · 50 m 0 · 75 m 1,1 · 100 m 2,3 · 150 m 5,2 · 200 m 8,5. Velocidad a 100 m ≈ 278 m/s; deriva a 100 m ≈ 0,3 mil por m/s.
 - **Disparo**: la trayectoria se recorre en tramos de 2 m. La caída se separa en `caída = gravedad − cañón`, con `cañón(x) = ángulo de cero − altura del visor / x` (`boreMil` y `gravityMil`). Punto a distancia x = origen + x·adelante + arribaV·x·(arriba₀ + cañón(x)/1000) + derechaV·x·derecha₀ − arribaN·x·gravedad(x)/1000 + derechaN·x·deriva(x, viento)/1000, donde los ejes N están a nivel, los V son los del visor girados con la inclinación del arma, y arriba₀ y derecha₀ incluyen torretas y dispersión. Sin inclinación queda arriba₀ − caída(x). Con 5° de inclinación y la elevación de 200 m marcada, el impacto se va 1 mil hacia el lado inclinado (0,26 mil si se corrige con la retícula). Se lanza un rayo por cada tramo contra acero, carteles y suelo; así el *holdover* (cruz alta y bala que cae) da en el blanco correcto. El impacto se aplica pasado el tiempo de vuelo.
 
-## Modalidad fuego central (`fuego.html`)
+## Modalidad fuego central (`fuego-central.html`)
 
 Competición simulada de **pistola de fuego central ISSF a 25 m** con una pistola del **9 mm**, en la galería de la pistola. Es la única modalidad que es una competición completa, no práctica libre. Código en `js/fuego/main.js` (`FuegoApp` y `FuegoShooter`) y `js/fuego/steps.js` (tutorial); estilos en `css/fuego.css` (`body.fuego`).
 
@@ -331,7 +331,7 @@ Tiro dinámico con puntuación IPSC en la galería de la pistola (`buildRange`, 
 
 ```
 index.html        pistola: HUD (tablero, botonera, leyenda), menú y panel del tutorial
-fuego.html        fuego central: HUD (tablero de competición, orden en curso, casillero por series, órdenes, resultado), menú y tutorial
+fuego-central.html fuego central: HUD (tablero de competición, orden en curso, casillero por series, órdenes, resultado), menú y tutorial
 reglamento-*.html reglamento básico de cada disciplina por separado: pistola, fuego, ipsc, prs (estáticos, estilos de las guías)
 ipsc.html         IPSC: HUD (tablero con tiempo, fila de A/C/D/M/NS, casillero con tiempos, punto rojo, magnificador, resultado), menú y tutorial
 prs.html          PRS: HUD (tablero con crono, torretas, tabla de tiro, anemómetro, nivel, torreta inteligente, ruedas de las torretas), menú, tutorial y canvas del visor
@@ -425,7 +425,7 @@ Resultado apuntando con el guion al pie del negro (medido):
 - Táctil: se activa con `matchMedia('(pointer: coarse)')` o al primer `touchstart` (`body.touch`). Sensibilidad del primer dedo: 0,12 × la del ratón. Toque de disparo: menos de 350 ms y menos de 14 px de recorrido.
 
 ### Sin conexión (`sw.js`)
-- Al instalarse precarga la lista `ASSETS` en la caché (`CACHE`, ahora `precision-v10`).
+- Al instalarse precarga la lista `ASSETS` en la caché (`CACHE`, ahora `precision-v11`).
 - Cada petición GET del mismo origen va **primero a la red**, con `cache: 'no-cache'` para que el navegador revalide con el servidor en vez de usar su copia HTTP (así, con conexión, siempre se sirve lo último, también con `python3 -m http.server`), y actualiza la caché; si la red falla, responde desde la caché.
 - **Al añadir, quitar o renombrar un archivo que use la aplicación o la guía, actualizar `ASSETS`** y subir el nombre de `CACHE`. Las imágenes de `docs/` que solo usa el README no van en la lista.
 - El service worker solo se registra en HTTPS o en `localhost`. Los PNG del icono se generan a partir de `icons/icon.svg`.
