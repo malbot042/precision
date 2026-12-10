@@ -57,6 +57,10 @@ function breathCurve(t) {
 }
 const AIM_YAW = 0.2, AIM_PITCH = 0.1; // límites de la puntería (rad)
 const CANT_MAX = 20, CANT_RATE = 8;   // inclinación del arma: límite (grados) y velocidad con Mayús + flechas (grados/s)
+// el arma apoyada (suelo, mesa o trípode) no queda a nivel: al empezar y en cada recarga toma una inclinación al azar
+// entre −CANT_RAND y +CANT_RAND grados, que hay que corregir con el nivel
+const CANT_RAND = 5;
+const randomCant = () => (Math.random() * 2 - 1) * CANT_RAND;
 // Polvo del impacto en tierra: núcleo denso de color tierra, para que destaque sobre la hierba y el talud
 const DUST_TEX = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -82,7 +86,7 @@ export class Rifle {
     this.kick = 0;
     this.zoom = 8;                  // aumentos del visor
     this.elev = 0; this.wind = 0;   // torretas (mil): elevación (+ sube el impacto) y deriva (+ lo lleva a la derecha)
-    this.cant = 0;                  // inclinación del arma sobre el eje del cañón (grados, + = arriba hacia la derecha)
+    this.cant = randomCant();       // inclinación del arma sobre el eje del cañón (grados, + = arriba hacia la derecha); al azar al empezar
     this.aimDist = 100; this.aimDistT = 0; // distancia a lo que hay bajo la cruz (m), medida cada 0,15 s
     this.pos = POSITIONS.prone;     // posición de tiro (setPosition)
     this.demo = false;              // tutorial: sin temblor ni dispersión
@@ -142,6 +146,8 @@ export class Rifle {
   }
   // Inclina el arma (grados)
   cantBy(deg) { this.cant = THREE.MathUtils.clamp(this.cant + deg, -CANT_MAX, CANT_MAX); }
+  // Apoya el arma de nuevo: inclinación al azar (±CANT_RAND°)
+  randomCant() { this.cant = randomCant(); }
   aimBy(dyaw, dpitch) {
     this.yaw = THREE.MathUtils.clamp(this.yaw + dyaw, -AIM_YAW, AIM_YAW);
     this.pitch = THREE.MathUtils.clamp(this.pitch + dpitch, -AIM_PITCH, AIM_PITCH);
@@ -171,13 +177,15 @@ export class Rifle {
 
   // Recargar: se aparta el ojo del visor y, al manipular el arma, la puntería se desvía (de 1,7° a 3,4° a un lado
   // y algo arriba o abajo), repartido a lo largo de la recarga: hay que volver a encarar y buscar el blanco.
+  // Al volver a apoyarla queda inclinada al azar (±CANT_RAND°), también repartido a lo largo de la recarga.
   // Con el clic derecho mantenido hay que soltarlo y volver a pulsarlo. Sin desvío en las demostraciones.
   startReload() {
     if (this.reloading || this.rounds >= this.weapon.capacity) return;
     this.ads = false; this.adsHold = false;
-    const off = this.demo ? { yaw: 0, pitch: 0 } : {
+    const off = this.demo ? { yaw: 0, pitch: 0, cant: 0 } : {
       yaw: (Math.random() < 0.5 ? -1 : 1) * (0.03 + Math.random() * 0.03),
       pitch: -0.012 + Math.random() * 0.032,
+      cant: randomCant() - this.cant, // de la inclinación que llevaba a una nueva al azar
     };
     this.reloading = { t: 0, dur: this.weapon.reload, off, k: 0 };
     this.app.syncTouch?.();
@@ -318,6 +326,7 @@ export class Rifle {
       // desvío de la puntería: suave, como quien baja el arma, mete el cargador y la vuelve a apoyar
       const x = Math.min(1, r.t / r.dur), k = x * x * (3 - 2 * x);
       this.aimBy(r.off.yaw * (k - r.k), r.off.pitch * (k - r.k));
+      this.cantBy(r.off.cant * (k - r.k));
       r.k = k;
       if (this.reloading.t >= this.reloading.dur) { this.rounds = w.capacity; this.reloading = null; Audio.reloadSound(1); this.updateHUD(); }
     }

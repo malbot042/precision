@@ -101,13 +101,13 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 - **Visor** de 4 a 16 aumentos con **retícula en mil** de primer plano focal (cruz graduada y árbol de puntos para corregir caída y viento sin tocar las torretas).
 - **Torretas** de elevación y deriva en clics de 0,1 mil; siempre a la vista, con visor o sin él (en móvil, tablet y escritorio), como dos ruedas con su escala graduada y el valor marcado encima: la de la elevación arriba, bajo la torreta inteligente, y la de la deriva, vertical, arriba a la derecha, a la misma altura.
 - **Viento** (opciones): sin viento, suave o variable, con banderas en el campo que lo muestran y un **anemómetro** opcional y compacto (V) con la velocidad, la dirección y el viento cruzado.
-- **Inclinación del arma** (Mayús + ← →, o dos dedos girando en móvil) con un **nivel** opcional (N), una luz verde con el arma a nivel y roja si está inclinada: si el arma no está a nivel, la elevación marcada lleva el impacto hacia ese lado.
+- **Inclinación del arma** (Mayús + ← →, o dos dedos girando en móvil) con un **nivel** opcional (N), una luz verde con el arma a nivel y roja si está inclinada: si el arma no está a nivel, la elevación marcada lleva el impacto hacia ese lado. El arma apoyada no queda a nivel: al empezar y en cada recarga se inclina al azar hasta ±5°.
 - **Temblor y respiración**: sin cansancio. Un leve temblor y la respiración mueven la cruz más cuanto más lejos está el blanco y más aumentos se llevan; cerca y con pocos aumentos la cruz está quieta. Con trípode, además, el cuerpo se balancea; **cerrojo** entre disparos y cargador de 10.
 - **Cuenta atrás** programable (de 1 a 300 s, en el menú; el tablero la cuenta en segundos). Al arrancarla con X empieza una **etapa**: blancos nuevos al azar (de 1 a 3 placas a 25, 50, 75, 100, 150 y 200 m), tantos disparos como placas y un punto por placa, como en PRS Rimfire. Pitidos al final.
 - Con la voz activada, cada acierto se canta en voz alta: «Impacto».
 - **Distancias al azar** (opción): los blancos se colocan entre 25 y 200 m, sin cartel.
 - **Torreta inteligente** opcional (B): con visor, mide la distancia al blanco de la cruz, dice cuánto marcar en elevación y deriva y muestra el viento: dirección, velocidad y hora de la que viene.
-- **Tablero** de una sola fila: distancia del último disparo, disparos, impactos, puntos, crono y cartuchos que quedan. Los aumentos del visor, en una pastilla de la botonera entre los botones de la lupa. **Tutorial** de 10 pasos con voz.
+- **Tablero** de una sola fila: distancia del último disparo, disparos, impactos, puntos, crono y cartuchos que quedan. Los aumentos del visor, en una pastilla justo debajo de la rueda de la deriva. **Tutorial** de 10 pasos con voz.
 
 | Tecla / ratón | Móvil | Acción |
 |---|---|---|

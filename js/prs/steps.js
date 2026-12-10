@@ -91,7 +91,7 @@ export class PrsTutorial extends TutorialEngine {
     s.zoom = 8; s.drawScope();
     app.clearStage();
     s.elev = s.wind = 0;
-    s.yaw = s.pitch = 0; s.cant = 0;
+    s.yaw = s.pitch = 0; s.randomCant(); // fuera del tutorial el arma no queda a nivel (cada paso la pone a 0)
     s.breathDemo = false;
     s.rounds = s.weapon.capacity; s.reloading = null;
     app.windOverride = null;

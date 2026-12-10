@@ -86,9 +86,10 @@
 #board .stats .crono.low b { color: var(--red); text-shadow: 0 0 10px rgba(230,70,70,0.5); }
 #board .stats .crono.end b { color: var(--red); animation: crono-end 0.5s steps(2) 6; }
 @keyframes crono-end { 50% { opacity: 0.15; } }
-/* aumentos del visor: pastilla pequeña en la botonera, entre menos y más aumentos */
-#touch .tzoom { display: grid; place-items: center; min-width: 40px; height: 22px; padding: 0 6px; border-radius: 11px; background: #050607;
-  border: 1px solid #3a3f45; font: 700 12px/1 "JetBrains Mono", Consolas, monospace; color: var(--accent); }
+/* aumentos del visor: pastilla pequeña fuera de la botonera (que en móvil se partía en dos columnas), justo debajo de
+   la rueda de la deriva, a su mismo ancho; no recibe toques */
+#touch .tzoom { display: grid; place-items: center; width: 46px; height: 22px; border-radius: 11px; background: #050607; pointer-events: none;
+  border: 1px solid #3a3f45; box-shadow: 0 3px 10px rgba(0,0,0,0.5); font: 700 12px/1 "JetBrains Mono", Consolas, monospace; color: var(--accent); }
 #touch.crono .tcrono { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
 /* campo del tiempo en el menú */
 .timer-in { display: flex; align-items: center; gap: 6px; color: var(--muted); }
@@ -102,7 +103,7 @@
    encima, una sombra de cilindro */
 /* la de la deriva, arriba a la derecha, con su borde de arriba a la altura del de la rueda de la elevación
    (js/prs/main.js le pone el mismo `top`) */
-#wheels { display: flex; position: absolute; right: calc(18px + env(safe-area-inset-right)); top: 130px; align-items: flex-start; gap: 14px; }
+#wheels { display: flex; flex-direction: column; position: absolute; right: calc(18px + env(safe-area-inset-right)); top: 130px; align-items: center; gap: 8px; }
 #wheel-top { position: absolute; left: 50%; top: 130px; transform: translateX(-50%); }
 .wheel .wl kbd { font: 600 9px/1 "JetBrains Mono", Consolas, monospace; padding: 1px 3px; border-radius: 3px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.25); color: #ddd; }
 .wheel { position: relative; pointer-events: auto; touch-action: none; border-radius: 9px; border: 1px solid #000; background: #2b2e32;

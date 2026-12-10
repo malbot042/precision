@@ -644,12 +644,14 @@ class PrsApp {
     // anemómetro: centrado justo debajo de la rueda de la elevación (solo se ve sin visor)
     const er = $('wh-elev').getBoundingClientRect(), an = $('anemo');
     if (er.width) { an.style.top = `${Math.round(er.bottom + 8)}px`; an.style.left = `${Math.round((er.left + er.right) / 2)}px`; }
-    // nivel abierto (en móvil, arriba a la derecha): si lo tapara la torreta inteligente o una rueda (con su
-    // etiqueta, 22 px por encima), baja hasta quedar por debajo, sin moverse de lado
+    // nivel abierto (en móvil, arriba a la derecha): si lo tapara la torreta inteligente, una rueda (con su
+    // etiqueta, 22 px por encima) o la pastilla de aumentos (bajo la rueda de la deriva), baja hasta quedar por
+    // debajo, sin moverse de lado
     const lv = $('level');
     lv.style.top = '';
     if (!lv.classList.contains('hidden')) {
       const obstacles = [$('wh-elev'), $('wh-wind')].map(e => e.getBoundingClientRect()).map(b => ({ left: b.left, right: b.right, top: b.top - 22, bottom: b.bottom }));
+      obstacles.push($('t-zoom').getBoundingClientRect());
       if (on) obstacles.unshift(sm.getBoundingClientRect());
       for (const o of obstacles) {
         const b = lv.getBoundingClientRect();
