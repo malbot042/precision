@@ -224,13 +224,13 @@ class PrsApp {
       <p>Marca la elevación en la torreta, o súbete esos mil con la retícula. El viento empuja la bala hacia donde sopla: corrige hacia el otro lado. El viento lo mide el anemómetro.</p>`;
   }
   // Anemómetro (V): opcional, se guarda con las opciones; solo se ve sin mirar por el visor (css/prs.css)
-  // Tabla de tiro, anemómetro y medidor de ángulo ocupan el mismo sitio: abrir uno cierra los otros
+  // Tabla de tiro, anemómetro y nivel ocupan el mismo sitio: abrir uno cierra los otros
   closePanels(except) {
     if (except !== 'dope' && this.dopeOpen) this.toggleDope(false);
     if (except !== 'anemo' && this.settings.anemo) this.toggleAnemo(false);
     if (except !== 'level' && this.levelOpen) this.toggleLevel(false);
   }
-  // Medidor de ángulo (N): inclinación del arma y ángulo vertical; oculto al empezar (lo mueve rifle.js)
+  // Nivel (N): luz verde o roja según la inclinación del arma; oculto al empezar (lo enciende rifle.js)
   toggleLevel(on = !this.levelOpen) {
     if (on) this.closePanels('level');
     this.levelOpen = on;
@@ -414,6 +414,7 @@ class PrsApp {
     $('hud').classList.remove('hidden');
     if (!this.touch) this.renderer.domElement.requestPointerLock?.()?.catch?.(() => {});
     this.syncTouch();
+    this.syncWheels(); // las ruedas se midieron con el HUD oculto: escala en su sitio desde el primer momento
   }
   pause() {
     this.paused = true;
@@ -617,6 +618,7 @@ class PrsApp {
     for (const key of ['elev', 'wind']) {
       const w = this.wheels[key], k = Math.round(this.shooter[key] * 10);
       const size = w.vertical ? w.el.clientHeight : w.el.clientWidth;
+      if (!size) continue; // con el HUD oculto (menú) no se puede medir: se colocan al mostrarse
       const pos = (w.vertical ? k - w.k0 : w.k1 - k) * w.step;
       const off = size / 2 - pos + (w.vertical ? -w.acc : w.acc);
       w.scale.style.transform = w.vertical ? `translateY(${off}px)` : `translateX(${off}px)`;
@@ -628,6 +630,13 @@ class PrsApp {
   // va a la derecha de la torreta inteligente, a su altura.
   placeTopWheel() {
     const sm = $('smart'), on = !!sm.offsetParent, el = $('wheel-top');
+    // el nivel (arriba a la derecha) baja justo por debajo de la torreta inteligente si esta lo tapara (móvil vertical)
+    const lv = $('level');
+    lv.style.top = '';
+    if (on && !lv.classList.contains('hidden')) {
+      const a = sm.getBoundingClientRect(), b = lv.getBoundingClientRect();
+      if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) lv.style.top = `${Math.round(a.bottom + 6)}px`;
+    }
     const r = (on ? sm : $('board')).getBoundingClientRect();
     const h = $('wh-elev').offsetHeight || 46, w = $('wh-elev').offsetWidth || 150;
     if (on && r.bottom + 22 + h > innerHeight / 2 - 12) {
@@ -637,7 +646,7 @@ class PrsApp {
       el.style.top = `${Math.round(r.bottom + 22)}px`;
       el.style.left = '';
     }
-    // Sin visor puede estar abierto el anemómetro o el medidor de ángulo (arriba a la derecha): en pantallas
+    // Sin visor puede estar abierto el anemómetro o el nivel (arriba a la derecha): en pantallas
     // estrechas (o con visor en apaisado) la rueda quedaría debajo, así que baja hasta pasar el panel, sin moverse de lado
     const wr = $('wh-elev').getBoundingClientRect();
     for (const p of document.querySelectorAll('#hud .panel-r:not(.hidden)')) {
@@ -664,7 +673,7 @@ class PrsApp {
     this.field.update(this.shooter.time, this.windX, this.windZ);
     if (this.settings.anemo && (this.anemoT = (this.anemoT || 0) + dt) > 0.25) { this.anemoT = 0; this.renderAnemo(); }
     if (this.settings.smart && this.shooter.scoped() && (this.smartT = (this.smartT || 0) + dt) > 0.1) { this.smartT = 0; this.renderSmart(); }
-    if ((this.wheelT = (this.wheelT || 0) + dt) > 0.25) { this.wheelT = 0; this.placeTopWheel(); }
+    if ((this.wheelT = (this.wheelT || 0) + dt) > 0.25) { this.wheelT = 0; this.syncWheels(); } // también la escala: el HUD pudo estar oculto
     if (!this.paused) this.updateCrono(dt);
     if (this.tutorial.active) this.tutorial.update(dt);
     this.shooter.update(dt, this.paused ? new Set() : this.keys);

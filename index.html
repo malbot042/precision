@@ -62,19 +62,24 @@
 
   <!-- Menú: inicio y pausa (Esc lo abre y lo cierra) -->
   <div id="menu" class="overlay">
-    <div class="panel">
-      <h1>PRECISIÓN <span>.22 LR · galería olímpica</span></h1>
-      <p class="muted">Práctica libre de tiro de precisión. <span class="esc-note"><kbd>Esc</kbd> abre y cierra este menú.</span></p>
-      <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
-      <h3>Opciones</h3>
-      <div class="optrow"><span>Centrado del arma</span><div id="opt-hold" class="opts"></div></div>
-      <p id="hold-note" class="muted small"></p>
-      <div class="optrow"><span>Distancia de la tarjeta</span><div id="opt-dist" class="opts"></div></div>
-      <div class="optrow"><span>Voz del tutorial</span><div id="opt-voice" class="opts"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
-      <!-- Aviso: antes de practicar conviene ver el tutorial; enlaza también la guía con imágenes -->
-      <p class="warn" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.6v.4"/></svg><span>¿Primera vez? Sigue antes el <a href="#" id="warn-tutorial">tutorial</a> o mira la <a href="tutorial.html">guía con imágenes</a>.</span></p>
-      <!-- Otras modalidades: IPSC (ipsc.html) y PRS .22 con carabina y visor (prs.html) -->
-      <p class="mode-link"><a href="ipsc.html">IPSC →</a> · <a href="prs.html">PRS .22: carabina con visor →</a></p>
+    <div class="panel menu-panel">
+      <!-- en móvil el menú es una pantalla propia, sin scroll: en apaisado, «m-main» a la izquierda y las opciones a la derecha (css/style.css) -->
+      <div class="m-main">
+        <h1>PRECISIÓN <span>.22 LR · galería olímpica</span></h1>
+        <p class="muted">Práctica libre de tiro de precisión. <span class="esc-note"><kbd>Esc</kbd> abre y cierra este menú.</span></p>
+        <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
+        <!-- Aviso: antes de practicar conviene ver el tutorial; enlaza también la guía con imágenes -->
+        <p class="warn" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.6v.4"/></svg><span>¿Primera vez? Sigue antes el <a href="#" id="warn-tutorial">tutorial</a> o mira la <a href="tutorial.html">guía con imágenes</a>.</span></p>
+        <!-- Otras modalidades: IPSC (ipsc.html) y PRS .22 con carabina y visor (prs.html) -->
+        <p class="mode-link"><a href="ipsc.html">IPSC →</a> · <a href="prs.html">PRS .22: carabina con visor →</a></p>
+      </div>
+      <div class="m-opts">
+        <h3>Opciones</h3>
+        <div class="optrow"><span>Centrado del arma</span><div id="opt-hold" class="opts"></div></div>
+        <p id="hold-note" class="muted small"></p>
+        <div class="optrow"><span>Distancia de la tarjeta</span><div id="opt-dist" class="opts"></div></div>
+        <div class="optrow"><span>Voz del tutorial</span><div id="opt-voice" class="opts"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+      </div>
     </div>
   </div>
 

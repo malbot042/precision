@@ -30,29 +30,19 @@
         <div><small>Impactos</small><b id="b-hits">0</b></div>
         <div class="total"><small>Puntos</small><b id="b-total">0</b></div>
         <div class="crono"><small>Crono</small><b id="b-timer">2:00</b></div>
+        <!-- cartuchos: rótulo con calibre y aumentos (en móvil, solo los aumentos) -->
+        <div class="ammo"><small><span class="cal">.22 LR · </span><span id="b-zoom">8×</span></small><b id="b-ammo">10</b></div>
       </div>
       <div id="tally" title="Casillero: puntos de cada disparo (✕ = fallo), en filas de 10 con su suma"></div>
     </div>
-    <!-- Calibre y aumentos y cartuchos (lo marcado en las torretas lo dicen sus ruedas) -->
-    <div id="weaponbox">
-      <div id="wname"></div><div id="ammo"></div>
+    <!-- Anemómetro (V), compacto: esfera con la flecha hacia donde sopla; velocidad, de qué hora viene y viento cruzado; solo sin mirar por el visor -->
+    <div id="anemo" class="panel-r hidden" aria-label="Anemómetro" title="Anemómetro">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" class="an-ring"/><path d="M32 3v6M61 32h-6M32 61v-6M3 32h6" class="an-ticks"/><path d="M28 1.5h8l-4 5z" class="an-front"/><g id="an-arrow"><path d="M32 50V17" class="an-shaft"/><path d="M24 24l8-10 8 10z" class="an-head"/></g></svg>
+      <div class="an-read"><b id="an-speed">0,0</b><span>m/s</span><em id="an-from"></em><em>Cruz. <b id="an-cross">0,0</b></em></div>
     </div>
-    <!-- Anemómetro (V): velocidad, de dónde viene y viento cruzado; solo sin mirar por el visor -->
-    <div id="anemo" class="panel-r hidden" aria-label="Anemómetro">
-      <small>Anemómetro</small>
-      <div class="an-body">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" class="an-ring"/><path d="M32 3v6M61 32h-6M32 61v-6M3 32h6" class="an-ticks"/><path d="M28 1.5h8l-4 5z" class="an-front"/><g id="an-arrow"><path d="M32 50V17" class="an-shaft"/><path d="M24 24l8-10 8 10z" class="an-head"/></g></svg>
-        <div class="an-read"><b id="an-speed">0,0</b><span>m/s</span><em id="an-from"></em></div>
-      </div>
-      <div class="an-cross">Cruzado <b id="an-cross">0,0</b> m/s</div>
-    </div>
-    <!-- Medidor de ángulo (N): inclinación del arma (Mayús + ← →, o dos dedos girando) y ángulo vertical -->
-    <div id="level" class="panel-r hidden" aria-label="Medidor de ángulo">
-      <small>Ángulo del arma</small>
-      <div class="lv-body">
-        <div class="lv-h"><div class="tube"><i class="mark"></i><i id="cant-bubble"></i></div><span>Inclinación <b id="cant-v">0,0°</b></span></div>
-        <div class="lv-v"><div class="vtube"><i class="zero"></i><i id="pitch-mark"></i></div><span>Vertical<br><b id="pitch-v">0,0°</b></span></div>
-      </div>
+    <!-- Nivel (N): luz verde con el arma a nivel (menos de 0,5° de inclinación), roja si está inclinada -->
+    <div id="level" class="panel-r hidden" aria-label="Nivel del arma" title="Nivel del arma">
+      <i id="lv-light"></i><span>Nivel</span>
     </div>
     <!-- Torreta inteligente (B): telémetro, correcciones para las torretas y viento; solo mirando por el visor -->
     <div id="smart" aria-label="Torreta inteligente">
@@ -70,7 +60,7 @@
       <span><kbd>Clic der.</kbd><kbd>Z</kbd> Visor</span>
       <span><kbd>Ratón</kbd><kbd>← ↑ ↓ →</kbd> Apuntar</span>
       <span><kbd>Mayús</kbd><kbd>← →</kbd> Inclinar</span>
-      <span><kbd>N</kbd> Ángulo</span>
+      <span><kbd>N</kbd> Nivel</span>
       <span><kbd>B</kbd> Torreta int.</span>
       <span><kbd>Rueda</kbd><kbd>Q</kbd><kbd>E</kbd> Aumentos</span>
       <span><kbd>W</kbd><kbd>S</kbd> Elevación</span>
@@ -85,7 +75,7 @@
         <button data-act="KeyT" aria-label="Blancos limpios y casillero a cero" title="Blancos limpios y casillero a cero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v5h-5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><kbd>T</kbd></button>
         <button data-act="KeyC" class="tdope" aria-label="Tabla de tiro" title="Tabla de tiro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><kbd>C</kbd></button>
         <button data-act="KeyV" class="tanemo" aria-label="Anemómetro" title="Anemómetro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h6"/></svg><kbd>V</kbd></button>
-        <button data-act="KeyN" class="tlevel" aria-label="Medidor de ángulo" title="Medidor de ángulo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="6" rx="3"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M9 9v6M15 9v6"/></svg><kbd>N</kbd></button>
+        <button data-act="KeyN" class="tlevel" aria-label="Nivel" title="Nivel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="6" rx="3"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M9 9v6M15 9v6"/></svg><kbd>N</kbd></button>
         <button data-act="KeyB" class="tsmart" aria-label="Torreta inteligente" title="Torreta inteligente: distancia y correcciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><path d="M10 9.5h3a1.5 1.5 0 0 1 0 3h-3v-3zM10 12.5h3.5a1.5 1.5 0 0 1 0 3H10z"/></svg><kbd>B</kbd></button>
         <button data-act="KeyX" class="tcrono" aria-label="Cuenta atrás: arrancar o parar" title="Cuenta atrás: arrancar o parar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg><kbd>X</kbd></button>
         <span class="tsep"></span>
@@ -113,22 +103,27 @@
 
   <!-- Menú: inicio y pausa (Esc lo abre y lo cierra) -->
   <div id="menu" class="overlay">
-    <div class="panel">
-      <h1>PRS .22 <span>carabina con visor · campo exterior</span></h1>
-      <p class="muted">Práctica libre sobre acero de 25 a 200 m, con caída de la bala y viento. <span class="esc-note"><kbd>Esc</kbd> abre y cierra este menú.</span></p>
-      <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
-      <h3>Opciones</h3>
-      <div class="optrow"><span>Posición</span><div id="opt-pos" class="opts"></div></div>
-      <p id="pos-note" class="muted small"></p>
-      <div class="optrow"><span>Distancias</span><div id="opt-dist" class="opts"></div></div>
-      <p id="dist-note" class="muted small"></p>
-      <div class="optrow"><span>Viento</span><div id="opt-wind" class="opts"></div></div>
-      <p id="wind-note" class="muted small"></p>
-      <div class="optrow"><span>Cuenta atrás</span><div class="opts"><label class="timer-in"><input id="opt-timer" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="Segundos de la cuenta atrás"> s</label></div></div>
-      <p class="muted small">De 1 a 999 segundos. Al arrancarla (<span class="key-only"><kbd>X</kbd> o </span>botón del cronómetro) empieza una etapa: blancos nuevos al azar y un disparo por placa; cada placa vale un punto.</p>
-      <div class="optrow"><span>Voz (tutorial e «Impacto»)</span><div id="opt-voice" class="opts"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
-      <p class="warn" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.6v.4"/></svg><span>¿Primera vez? Sigue antes el <a href="#" id="warn-tutorial">tutorial</a> o mira la <a href="prs-guia.html">guía con imágenes</a>.</span></p>
-      <p class="mode-link"><a href="index.html">← Pistola 25 m (galería)</a> · <a href="ipsc.html">IPSC →</a></p>
+    <div class="panel menu-panel">
+      <!-- en móvil el menú es una pantalla propia, sin scroll: en apaisado, «m-main» a la izquierda y las opciones a la derecha (css/style.css) -->
+      <div class="m-main">
+        <h1>PRS .22 <span>carabina con visor · campo exterior</span></h1>
+        <p class="muted">Práctica libre sobre acero de 25 a 200 m, con caída de la bala y viento. <span class="esc-note"><kbd>Esc</kbd> abre y cierra este menú.</span></p>
+        <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
+        <p class="warn" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.6v.4"/></svg><span>¿Primera vez? Sigue antes el <a href="#" id="warn-tutorial">tutorial</a> o mira la <a href="prs-guia.html">guía con imágenes</a>.</span></p>
+        <p class="mode-link"><a href="index.html">← Pistola 25 m (galería)</a> · <a href="ipsc.html">IPSC →</a></p>
+      </div>
+      <div class="m-opts">
+        <h3>Opciones</h3>
+        <div class="optrow"><span>Posición</span><div id="opt-pos" class="opts"></div></div>
+        <p id="pos-note" class="muted small"></p>
+        <div class="optrow"><span>Distancias</span><div id="opt-dist" class="opts"></div></div>
+        <p id="dist-note" class="muted small"></p>
+        <div class="optrow"><span>Viento</span><div id="opt-wind" class="opts"></div></div>
+        <p id="wind-note" class="muted small"></p>
+        <div class="optrow"><span>Cuenta atrás</span><div class="opts"><label class="timer-in"><input id="opt-timer" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="Segundos de la cuenta atrás"> s</label></div></div>
+        <p class="muted small">De 1 a 999 segundos. Al arrancarla (<span class="key-only"><kbd>X</kbd> o </span>botón del cronómetro) empieza una etapa: blancos nuevos al azar y un disparo por placa; cada placa vale un punto.</p>
+        <div class="optrow"><span>Voz (tutorial e «Impacto»)</span><div id="opt-voice" class="opts"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+      </div>
     </div>
   </div>
 

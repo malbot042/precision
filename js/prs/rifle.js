@@ -169,10 +169,18 @@ export class Rifle {
     this.app.syncWheels?.(); // la escala de las ruedas sigue también a las teclas y al tutorial
   }
 
+  // Recargar: se aparta el ojo del visor y, al manipular el arma, la puntería se desvía (de 1,7° a 3,4° a un lado
+  // y algo arriba o abajo), repartido a lo largo de la recarga: hay que volver a encarar y buscar el blanco.
+  // Con el clic derecho mantenido hay que soltarlo y volver a pulsarlo. Sin desvío en las demostraciones.
   startReload() {
     if (this.reloading || this.rounds >= this.weapon.capacity) return;
-    this.ads = false;
-    this.reloading = { t: 0, dur: this.weapon.reload };
+    this.ads = false; this.adsHold = false;
+    const off = this.demo ? { yaw: 0, pitch: 0 } : {
+      yaw: (Math.random() < 0.5 ? -1 : 1) * (0.03 + Math.random() * 0.03),
+      pitch: -0.012 + Math.random() * 0.032,
+    };
+    this.reloading = { t: 0, dur: this.weapon.reload, off, k: 0 };
+    this.app.syncTouch?.();
     Audio.reloadSound(0);
     this.updateHUD();
   }
@@ -305,7 +313,12 @@ export class Rifle {
       if (before < 0.75 && this.boltT >= 0.75) Audio.boltSound(1);
     }
     if (this.reloading) {
-      this.reloading.t += dt;
+      const r = this.reloading;
+      r.t += dt;
+      // desvío de la puntería: suave, como quien baja el arma, mete el cargador y la vuelve a apoyar
+      const x = Math.min(1, r.t / r.dur), k = x * x * (3 - 2 * x);
+      this.aimBy(r.off.yaw * (k - r.k), r.off.pitch * (k - r.k));
+      r.k = k;
       if (this.reloading.t >= this.reloading.dur) { this.rounds = w.capacity; this.reloading = null; Audio.reloadSound(1); this.updateHUD(); }
     }
 
@@ -359,19 +372,9 @@ export class Rifle {
     }
     this.updateViewModel();
 
-    // medidor de ángulo (N): inclinación del arma con nivel de burbuja (la burbuja se va al lado contrario) y
-    // ángulo vertical de la puntería (+ hacia arriba), en grados
-    const deg = v => (v < -0.05 ? '−' : v > 0.05 ? '+' : '') + Math.abs(v).toFixed(1).replace('.', ',') + '°';
-    const pitchDeg = THREE.MathUtils.radToDeg(this.pitch);
-    const levelTxt = deg(this.cant) + deg(pitchDeg);
-    if (levelTxt !== this.levelTxt) {
-      this.levelTxt = levelTxt;
-      $('cant-v').textContent = deg(this.cant).replace('+', '');
-      $('cant-bubble').style.transform = `translateX(${(-THREE.MathUtils.clamp(this.cant / 10, -1, 1) * 40).toFixed(1)}px)`;
-      $('cant-v').classList.toggle('off', Math.abs(this.cant) >= 0.5);
-      $('pitch-v').textContent = deg(pitchDeg);
-      $('pitch-mark').style.transform = `translateY(${(-THREE.MathUtils.clamp(pitchDeg / 6, -1, 1) * 22).toFixed(1)}px)`;
-    }
+    // nivel (N): luz verde con el arma a nivel, roja desde 0,5° de inclinación
+    const off = Math.abs(this.cant) >= 0.5;
+    if (off !== this.levelOff) { this.levelOff = off; $('level').classList.toggle('off', off); }
 
   }
 
@@ -456,11 +459,12 @@ export class Rifle {
     ctx.restore();
   }
 
-  // Cartuchos, aumentos y torretas; refresca el tablero
+  // Cartuchos y aumentos (en el tablero) y valores de las ruedas de las torretas; refresca el tablero
   updateHUD() {
     const w = this.weapon;
-    $('ammo').innerHTML = `<b>${this.rounds}</b> / ${w.capacity}${this.reloading ? ' <span class="rl">recargando…</span>' : ''}`;
-    $('wname').textContent = `${w.caliber} · ${this.zoom}×`;
+    $('b-ammo').innerHTML = this.reloading ? '<span class="rl">…</span>' : `${this.rounds}<small>/${w.capacity}</small>`;
+    $('b-ammo').parentElement.classList.toggle('empty', !this.reloading && this.rounds === 0);
+    $('b-zoom').textContent = `${this.zoom}×`;
     const f = v => Math.abs(v).toFixed(1).replace('.', ',');
     $('wh-elev-v').textContent = (this.elev < 0 ? '−' : '') + f(this.elev);
     $('wh-wind-v').textContent = f(this.wind) + (this.wind > 0 ? ' D' : this.wind < 0 ? ' I' : '');
