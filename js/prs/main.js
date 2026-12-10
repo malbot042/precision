@@ -263,7 +263,8 @@ class PrsApp {
   // ---------------- Torreta inteligente ----------------
   // B: opcional, se guarda con las opciones; solo se ve mirando por el visor (css/prs.css). Mide con un rayo la
   // distancia a lo que hay bajo la cruz y, con la tabla balística y el viento cruzado del momento, da la elevación
-  // y la deriva que hay que marcar en las torretas, y cuánto falta desde lo que llevan marcado.
+  // y la deriva que hay que marcar en las torretas, y cuánto falta desde lo que llevan marcado. Muestra también el
+  // viento: flecha hacia donde sopla, velocidad y hora de la que viene (como el anemómetro).
   toggleSmart(on = !this.settings.smart) {
     this.settings.smart = on;
     save(SETTINGS_KEY, this.settings);
@@ -272,12 +273,24 @@ class PrsApp {
     this.placeTopWheel();
     this.syncTouch();
   }
+  renderSmartWind() {
+    const wx = this.windX, wz = this.windZ, speed = Math.hypot(wx, wz);
+    $('sm-v').textContent = speed.toFixed(1).replace('.', ',') + ' m/s';
+    const arrow = $('sm-arrow');
+    arrow.style.visibility = speed < 0.05 ? 'hidden' : 'visible';
+    arrow.style.transform = `rotate(${THREE.MathUtils.radToDeg(Math.atan2(wx, -wz)).toFixed(0)}deg)`;
+    if (speed < 0.05) { $('sm-from').textContent = 'en calma'; return; }
+    const from = Math.atan2(-wx, wz);
+    const h = ((Math.round(from / (Math.PI / 6)) % 12) + 12) % 12 || 12;
+    $('sm-from').textContent = `de las ${h}`;
+  }
   renderSmart() {
     const rc = this.smartRay;
     this.camera.updateMatrixWorld();
     rc.setFromCamera(CENTER, this.camera);
     const h = rc.intersectObjects(this.shootables, false)[0];
     const sm = $('smart');
+    this.renderSmartWind();
     sm.style.top = `${Math.round($('board').getBoundingClientRect().bottom + 6)}px`; // justo debajo del tablero
     sm.classList.toggle('steel', h?.object.userData.hit?.kind === 'steel');
     if (!h) { $('sm-d').textContent = '—'; $('sm-e').textContent = $('sm-w').textContent = '—'; $('sm-de').textContent = $('sm-dw').textContent = ''; return; }

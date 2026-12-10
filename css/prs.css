@@ -68,6 +68,9 @@
 #smart em { display: block; font: normal 10.5px/1.2 system-ui, sans-serif; color: #ff8c3a; white-space: nowrap; }
 #smart em.ok { color: var(--green); }
 #smart.steel #sm-d { color: var(--green); }
+#smart .sm-wind b { color: #9fd3ff; }
+#smart .sm-wind em { color: var(--muted); }
+#sm-arrow { display: inline-block; font-style: normal; margin-right: 4px; transition: transform 0.2s; }
 #touch.smart .tsmart { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
 @media (max-width: 600px) { #smart > div { min-width: 0; padding: 3px 6px 4px; } #smart b { font-size: 15px; } }
 

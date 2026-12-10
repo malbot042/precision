@@ -55,11 +55,13 @@
         <div class="lv-v"><div class="vtube"><i class="zero"></i><i id="pitch-mark"></i></div><span>Vertical<br><b id="pitch-v">0,0°</b></span></div>
       </div>
     </div>
-    <!-- Torreta inteligente (B): telémetro y correcciones para las torretas; solo mirando por el visor -->
+    <!-- Torreta inteligente (B): telémetro, correcciones para las torretas y viento; solo mirando por el visor -->
     <div id="smart" aria-label="Torreta inteligente">
       <div><small>Distancia</small><b id="sm-d">—</b></div>
       <div><small>Elevación</small><b id="sm-e">—</b><em id="sm-de"></em></div>
       <div><small>Deriva</small><b id="sm-w">—</b><em id="sm-dw"></em></div>
+      <!-- viento del momento: flecha hacia donde sopla vista desde arriba (arriba = hacia los blancos), velocidad y hora de la que viene -->
+      <div class="sm-wind"><small>Viento</small><b><i id="sm-arrow" aria-hidden="true">↑</i><span id="sm-v">—</span></b><em id="sm-from"></em></div>
     </div>
     <!-- Tabla de tiro (C) -->
     <div id="dope" class="hidden"></div>
