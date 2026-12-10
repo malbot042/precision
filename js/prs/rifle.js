@@ -265,7 +265,7 @@ export class Rifle {
     this.effects.push({ s, t: 0, life: 1.4, size }); // el polvo queda flotando un momento: da tiempo a verlo por el visor
   }
 
-  // Blancos limpios y casillero a cero
+  // Blancos limpios y marcador a cero
   resetTarget() {
     this.app.clearStage();
     this.app.resetBase();
@@ -463,7 +463,7 @@ export class Rifle {
   updateHUD() {
     $('b-ammo').innerHTML = this.reloading ? '<span class="rl">…</span>' : String(this.rounds); // solo los que quedan: 10, 9, 8…
     $('b-ammo').parentElement.classList.toggle('empty', !this.reloading && this.rounds === 0);
-    $('b-zoom').textContent = `${this.zoom}×`;
+    $('t-zoom').textContent = `${this.zoom}×`;
     const f = v => Math.abs(v).toFixed(1).replace('.', ',');
     $('wh-elev-v').textContent = (this.elev < 0 ? '−' : '') + f(this.elev);
     $('wh-wind-v').textContent = f(this.wind) + (this.wind > 0 ? ' D' : this.wind < 0 ? ' I' : '');

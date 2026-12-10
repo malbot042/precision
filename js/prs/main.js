@@ -28,15 +28,16 @@ const WINDS = {
   gusty: { label: 'Variable', base: [2, 4], gust: 1.6, veer: 0.45, note: 'Viento racheado que cambia de fuerza y algo de dirección. Dispara cuando las banderas se calmen.' },
 };
 
-// Segundos de la cuenta atrás: entero de 1 a 999 (tres cifras)
-const clampTimer = v => Math.min(999, Math.max(1, Math.round(Number(v)) || 120));
+// Segundos de la cuenta atrás: entero de 1 a 300 (los guardados de antes por encima de 300 se ajustan a 300)
+const TIMER_MAX = 300;
+const clampTimer = v => Math.min(TIMER_MAX, Math.max(1, Math.round(Number(v)) || 120));
 
 class PrsApp {
   constructor() {
     this.keys = new Set();
     this.locked = false;
     this.last = null;   // último disparo: { hit, d, pts }
-    this.shots = [];    // casillero
+    this.shots = [];    // disparos resueltos (para el tablero)
     this.dopeOpen = false;
     this.settings = Object.assign({ wind: 'light', voice: true, pos: 'prone', anemo: true, timer: 120, dist: 'fixed', smart: false }, load(SETTINGS_KEY, {}));
     if (!WINDS[this.settings.wind]) this.settings.wind = 'light';
@@ -137,7 +138,7 @@ class PrsApp {
     $('opt-dist').innerHTML = Object.entries(DISTS).map(([k, v]) => `<button data-d="${k}">${v.label}</button>`).join('');
     document.querySelectorAll('#opt-dist button').forEach(b => b.onclick = () => this.setDist(b.dataset.d));
     document.querySelectorAll('#opt-voice button').forEach(b => b.onclick = () => this.setVoice(b.dataset.v === '1'));
-    // cuenta atrás: solo cifras, tres como mucho; al confirmar se ajusta a 1–999 y se pone el crono a ese tiempo
+    // cuenta atrás: solo cifras, tres como mucho; al confirmar se ajusta a 1–300 y se pone el crono a ese tiempo
     const ti = $('opt-timer');
     ti.value = this.settings.timer;
     ti.addEventListener('input', () => { const v = ti.value.replace(/\D/g, '').slice(0, 3); if (v !== ti.value) ti.value = v; });
@@ -193,7 +194,7 @@ class PrsApp {
     if (st && st === this.stage && !st.done && st.resolved >= st.max) this.endStage('shots');
   }
 
-  // Tablero y casillero: cada casilla son los puntos del disparo (✕ = fallo), en filas de 10 con su suma
+  // Tablero: una fila con el último disparo, disparos, impactos y puntos (más crono y munición); sin casillero
   updateScore() {
     const shots = this.shots;
     const pts = a => a.reduce((s, r) => s + (r.hit ? r.pts : 0), 0);
@@ -203,16 +204,6 @@ class PrsApp {
     const last = $('b-last');
     last.innerHTML = this.last ? `${this.last.d ?? '–'}<small> m</small>` : '–';
     last.className = this.last ? (this.last.hit ? 'zA' : 'zM') : '';
-    const cur = Math.max(0, Math.ceil(shots.length / 10) - 1);
-    const row = (r, prev) => {
-      const part = shots.slice(r * 10, r * 10 + 10);
-      const cells = Array.from({ length: 10 }, (_, i) => {
-        const s = part[i];
-        return s ? `<span class="${s.hit ? 'zA' : 'zM'}" title="${s.d ?? '–'} m">${s.hit ? s.pts : '✕'}</span>` : '<span></span>';
-      }).join('');
-      return `<div class="row${prev ? ' prev' : ''}"><i>${r + 1}</i>${cells}<b>${part.length ? pts(part) : ''}</b></div>`;
-    };
-    $('tally').innerHTML = (cur > 0 ? row(cur - 1, true) : '') + row(cur, false);
   }
 
   // Tabla de tiro: elevación para cada distancia con el cero a 50 m, y deriva por cada m/s de viento cruzado
@@ -224,10 +215,9 @@ class PrsApp {
       <p>Marca la elevación en la torreta, o súbete esos mil con la retícula. El viento empuja la bala hacia donde sopla: corrige hacia el otro lado. El viento lo mide el anemómetro.</p>`;
   }
   // Anemómetro (V): opcional, se guarda con las opciones; solo se ve sin mirar por el visor (css/prs.css)
-  // Tabla de tiro, anemómetro y nivel ocupan el mismo sitio: abrir uno cierra los otros
+  // Tabla de tiro y nivel: abrir uno cierra el otro. El anemómetro va aparte (bajo la rueda de la elevación)
   closePanels(except) {
     if (except !== 'dope' && this.dopeOpen) this.toggleDope(false);
-    if (except !== 'anemo' && this.settings.anemo) this.toggleAnemo(false);
     if (except !== 'level' && this.levelOpen) this.toggleLevel(false);
   }
   // Nivel (N): luz verde o roja según la inclinación del arma; oculto al empezar (lo enciende rifle.js)
@@ -239,7 +229,6 @@ class PrsApp {
     this.syncTouch();
   }
   toggleAnemo(on = !this.settings.anemo) {
-    if (on) this.closePanels('anemo');
     this.settings.anemo = on;
     save(SETTINGS_KEY, this.settings);
     $('anemo').classList.toggle('hidden', !on);
@@ -271,6 +260,7 @@ class PrsApp {
     this.settings.smart = on;
     save(SETTINGS_KEY, this.settings);
     $('smart').classList.toggle('on', on);
+    document.body.classList.toggle('smart-on', on); // con la torreta inteligente el viento va en su tira: sin anemómetro
     if (on) this.renderSmart();
     this.placeTopWheel();
     this.syncTouch();
@@ -329,7 +319,7 @@ class PrsApp {
 
   // ---------------- Etapa ----------------
   // Cada cuenta atrás es una etapa: blancos nuevos al azar (1 a 3 placas a cada distancia), cargador lleno,
-  // casillero a cero y tantos disparos como placas (de 6 a 18; con más de 10 hay que recargar). Termina con la última bala, al acabarse el tiempo
+  // marcador a cero y tantos disparos como placas (de 6 a 18; con más de 10 hay que recargar). Termina con la última bala, al acabarse el tiempo
   // (las balas ya en el aire cuentan) o pulsando X. El montaje se queda para seguir tirando libre hasta T.
   startStage() {
     const random = this.settings.dist === 'random';
@@ -392,8 +382,8 @@ class PrsApp {
   }
   renderCrono() {
     const c = this.crono, s = Math.ceil(c.left - 1e-6);
-    const txt = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    if (txt !== this.cronoTxt) { this.cronoTxt = txt; $('b-timer').textContent = txt; }
+    const txt = String(s); // en segundos: 90, 89… (como mucho 300)
+    if (txt !== this.cronoTxt) { this.cronoTxt = txt; $('b-timer').innerHTML = `${txt}<small> s</small>`; }
     const cell = $('b-timer').parentElement;
     cell.classList.toggle('run', c.running);
     cell.classList.toggle('low', c.running && s <= 10);
@@ -490,7 +480,7 @@ class PrsApp {
       case 'KeyN': this.toggleLevel(); break;
       case 'KeyB': this.toggleSmart(); break;
       case 'KeyX': this.toggleCrono(); break;
-      case 'KeyT': sh.resetTarget(); this.toast('Blancos fijos y limpios: casillero a cero'); break;
+      case 'KeyT': sh.resetTarget(); this.toast('Blancos fijos y limpios: marcador a cero'); break;
     }
     this.syncTouch();
   }
@@ -628,10 +618,10 @@ class PrsApp {
   }
 
   // La rueda de la elevación, centrada justo debajo de la torreta inteligente si se ve, o del tablero (que crece con
-  // el casillero); deja sitio a su etiqueta, que va encima. Si así tapara el centro de la retícula (móvil apaisado),
+  // el tablero); deja sitio a su etiqueta, que va encima. Si así tapara el centro de la retícula (móvil apaisado),
   // va a la derecha de la torreta inteligente, a su altura. La de la deriva va arriba a la derecha, con el mismo `top`.
-  // Las ruedas mandan: los paneles pequeños de arriba a la derecha (anemómetro y nivel) se apartan de ellas y de la
-  // torreta inteligente, nunca al revés.
+  // El anemómetro va centrado justo debajo de la de la elevación. Las ruedas mandan: el nivel (arriba a la derecha)
+  // se aparta de ellas y de la torreta inteligente, nunca al revés.
   placeTopWheel() {
     const sm = $('smart'), on = !!sm.offsetParent, el = $('wheel-top');
     const r = (on ? sm : $('board')).getBoundingClientRect();
@@ -651,16 +641,19 @@ class PrsApp {
       const b = $('wh-wind').getBoundingClientRect();
       if (r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top - 22) wh.style.top = `${Math.round(r.bottom + 22)}px`;
     }
-    // anemómetro o nivel abiertos (en móvil, arriba a la derecha): si los tapara la torreta inteligente o la rueda
-    // (con su etiqueta, 22 px por encima), bajan hasta quedar por debajo, sin moverse de lado
-    const obstacles = [$('wh-elev'), $('wh-wind')].map(e => e.getBoundingClientRect()).map(b => ({ left: b.left, right: b.right, top: b.top - 22, bottom: b.bottom }));
-    if (on) obstacles.unshift(sm.getBoundingClientRect());
-    for (const p of document.querySelectorAll('#hud .panel-r')) {
-      p.style.top = '';
-      if (p.classList.contains('hidden')) continue;
+    // anemómetro: centrado justo debajo de la rueda de la elevación (solo se ve sin visor)
+    const er = $('wh-elev').getBoundingClientRect(), an = $('anemo');
+    if (er.width) { an.style.top = `${Math.round(er.bottom + 8)}px`; an.style.left = `${Math.round((er.left + er.right) / 2)}px`; }
+    // nivel abierto (en móvil, arriba a la derecha): si lo tapara la torreta inteligente o una rueda (con su
+    // etiqueta, 22 px por encima), baja hasta quedar por debajo, sin moverse de lado
+    const lv = $('level');
+    lv.style.top = '';
+    if (!lv.classList.contains('hidden')) {
+      const obstacles = [$('wh-elev'), $('wh-wind')].map(e => e.getBoundingClientRect()).map(b => ({ left: b.left, right: b.right, top: b.top - 22, bottom: b.bottom }));
+      if (on) obstacles.unshift(sm.getBoundingClientRect());
       for (const o of obstacles) {
-        const b = p.getBoundingClientRect();
-        if (b.width && o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top) p.style.top = `${Math.round(o.bottom + 6)}px`;
+        const b = lv.getBoundingClientRect();
+        if (b.width && o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top) lv.style.top = `${Math.round(o.bottom + 6)}px`;
       }
     }
   }

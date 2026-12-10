@@ -5,13 +5,15 @@
 //   y actualiza la caché con la respuesta; si la red falla, responde desde la caché.
 // - Al añadir o quitar archivos de la aplicación hay que actualizar ASSETS y subir CACHE,
 //   para que la instalación nueva sustituya a la anterior.
-const CACHE = 'precision-v8';
+const CACHE = 'precision-v9';
 const ASSETS = [
-  './', 'index.html', 'tutorial.html', 'prs.html', 'prs-guia.html', 'ipsc.html', 'ipsc-guia.html', 'manifest.webmanifest',
-  'css/style.css', 'css/prs.css', 'css/ipsc.css',
+  './', 'index.html', 'tutorial.html', 'prs.html', 'prs-guia.html', 'ipsc.html', 'ipsc-guia.html', 'fuego.html', 'reglamento.html', 'manifest.webmanifest',
+  'css/style.css', 'css/prs.css', 'css/ipsc.css', 'css/fuego.css',
   'js/main.js', 'js/shooter.js', 'js/tutorial.js', 'js/tutorial-engine.js', 'js/common.js', 'js/weapon.js', 'js/target.js', 'js/range.js', 'js/audio.js',
   // modalidad PRS
   'js/prs/main.js', 'js/prs/rifle.js', 'js/prs/ballistics.js', 'js/prs/field.js', 'js/prs/steel.js', 'js/prs/model.js', 'js/prs/steps.js',
+  // modalidad fuego central
+  'js/fuego/main.js', 'js/fuego/steps.js',
   // modalidad IPSC
   'js/ipsc/main.js', 'js/ipsc/shooter.js', 'js/ipsc/targets.js', 'js/ipsc/weapons.js', 'js/ipsc/steps.js',
   'vendor/three.module.js', 'vendor/three.core.js',

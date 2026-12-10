@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Fuego central 9 mm — Galería de precisión</title>
+  <!-- Aplicación web instalable: manifiesto, iconos y color de la barra del sistema -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="theme-color" content="#15171a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Precisión">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/fuego.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }</script>
+</head>
+<body class="fuego">
+  <div id="game"></div>
+
+  <!-- HUD: tablero de la competición, cartuchos, leyenda, botonera, órdenes y resultado. Visible en la competición y el tutorial -->
+  <div id="hud" class="hidden">
+    <!-- Tablero: fase y serie, tiempo, último, serie, total; debajo la orden en curso y el casillero (una fila por serie) -->
+    <div id="board">
+      <div class="stats">
+        <div class="phase"><small id="b-phase">Precisión</small><b id="b-series">–</b></div>
+        <div class="clock"><small id="b-clock-l">Tiempo</small><b id="b-clock">–</b></div>
+        <div><small>Último</small><b id="b-last">–</b></div>
+        <div><small>Serie</small><b id="b-sum">0</b></div>
+        <div class="total"><small id="b-total-l">Total</small><b id="b-total">0</b></div>
+      </div>
+      <p id="f-note"></p>
+      <div id="tally" title="Casillero: una fila por serie, con sus cinco disparos y la suma"></div>
+    </div>
+    <!-- Calibre, cartuchos y la barra de aguante y cansancio (como en la pistola) -->
+    <div id="weaponbox"><div id="wname"></div><div id="ammo"></div><div class="fatigue" title="Aguante y cansancio"><i id="fatigue"></i></div></div>
+    <!-- Leyenda de ratón y teclado (solo escritorio ancho) -->
+    <div id="keys">
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><kbd>Clic izq.</kbd><kbd>F</kbd> Disparar</span>
+      <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3.2" fill="currentColor" stroke="none"/><path d="M3 21V12h5.5v5h7v-5H21v9z" fill="currentColor" stroke="none"/><rect x="10.9" y="9.5" width="2.2" height="7.5" fill="currentColor" stroke="none"/></svg><kbd>Clic der.</kbd><kbd>Z</kbd> Encarar</span>
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Alinear miras</span>
+      <span><kbd>Ratón</kbd><kbd>← ↑ ↓ →</kbd> Apuntar</span>
+      <span><kbd>X</kbd> Carguen (empezar la serie)</span>
+    </div>
+    <div id="hitpop"></div><!-- valor del disparo, junto a las miras -->
+    <div id="call"></div><!-- orden del árbitro: «Carguen», «¡Fuego!», «Atención», «Alto» -->
+    <!-- Resultado de la competición: series, fases y total -->
+    <div id="result" class="hidden"></div>
+    <!-- Botonera: cada botón lanza FuegoApp.act(data-act) -->
+    <div id="touch">
+      <div class="tbar">
+        <button data-act="Escape" aria-label="Menú" title="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg><kbd>Esc</kbd></button>
+        <button data-act="KeyT" aria-label="Competición nueva" title="Competición nueva"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v5h-5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><kbd>T</kbd></button>
+        <button data-act="KeyV" class="tview" aria-label="Ver la diana de cerca" title="Ver la diana de cerca"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><kbd>V</kbd></button>
+        <span class="tsep"></span>
+        <button data-act="KeyX" class="tseries" aria-label="Carguen: empezar la serie" title="Carguen: empezar la serie"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.5 6.5l1.5-1.5"/></svg><kbd>X</kbd></button>
+        <button data-act="KeyR" aria-label="Recargar" title="Recargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9h7v10.5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/><path d="M8.5 13h7M8.5 16.5h7M12 6.5V2M9.5 4.5L12 2l2.5 2.5"/></svg><kbd>R</kbd></button>
+        <button data-act="KeyZ" class="tads" aria-label="Encarar las miras" title="Encarar las miras"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3.2" fill="currentColor" stroke="none"/><path d="M3 21V12h5.5v5h7v-5H21v9z" fill="currentColor" stroke="none"/><rect x="10.9" y="9.5" width="2.2" height="7.5" fill="currentColor" stroke="none"/></svg><kbd>Z</kbd></button>
+      </div>
+      <button data-act="KeyF" class="tfire" aria-label="Disparar" title="Disparar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg><kbd>F</kbd></button>
+    </div>
+  </div>
+  <div id="toast"></div>
+
+  <!-- Menú: inicio y pausa (Esc lo abre y lo cierra) -->
+  <div id="menu" class="overlay">
+    <div class="panel menu-panel">
+      <div class="m-main">
+        <h1>FUEGO CENTRAL <span>9 mm · 25 m · competición</span></h1>
+        <p class="muted">Competición simulada de pistola de fuego central: una fase de precisión y otra de tiro rápido, con las órdenes del árbitro. <span class="esc-note"><kbd>Esc</kbd> abre y cierra este menú.</span></p>
+        <div class="btnrow start"><button id="btn-play" class="primary">1. Competir</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
+        <p class="warn" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.6v.4"/></svg><span>¿Primera vez? Sigue antes el <a href="#" id="warn-tutorial">tutorial</a> y lee el <a href="reglamento.html#fuego">reglamento</a>.</span></p>
+        <p class="mode-link"><a href="index.html">← Pistola 25 m</a> · <a href="ipsc.html">IPSC</a> · <a href="prs.html">PRS .22 →</a></p>
+      </div>
+      <div class="m-opts">
+        <h3>Opciones</h3>
+        <div class="optrow"><span>Competición</span><div id="opt-series" class="opts"></div></div>
+        <p id="series-note" class="muted small"></p>
+        <div class="optrow"><span>Series de ensayo</span><div id="opt-sight" class="opts"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+        <div class="optrow"><span>Centrado en precisión</span><div id="opt-hold" class="opts"></div></div>
+        <p id="hold-note" class="muted small"></p>
+        <div class="optrow"><span>Voz (órdenes y tutorial)</span><div id="opt-voice" class="opts"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tutorial: panel de texto; el contenido lo pone js/fuego/steps.js -->
+  <div id="tutorial" class="hidden">
+    <div class="thead">
+      <span id="tut-step"></span>
+      <label class="chk"><input type="checkbox" id="tut-audio"> Voz</label>
+      <button id="tut-exit">Salir</button>
+    </div>
+    <h2 id="tut-title"></h2>
+    <p id="tut-text"></p>
+    <div class="btnrow"><button id="tut-prev">← Anterior</button><button id="tut-next" class="primary">Siguiente →</button></div>
+  </div>
+
+  <script type="module" src="js/fuego/main.js"></script>
+</body>
+</html>

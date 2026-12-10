@@ -31,10 +31,11 @@ const DUST_TEX = makeSpriteTex('rgba(200,180,140,0.9)', 'rgba(200,180,140,0)');
 const FLASH_TEX = makeSpriteTex('rgba(255,250,210,1)', 'rgba(255,150,30,0)');
 
 export class Shooter {
-  constructor(app) {
+  // weapon: datos del arma (PISTOL por defecto; fuego central usa su pistola del 9 mm)
+  constructor(app, weapon = PISTOL) {
     this.app = app;
     this.camera = app.camera;
-    this.weapon = PISTOL;
+    this.weapon = weapon;
     this.yaw = 0; this.pitch = 0;
     this.recoilPitch = 0; this.recoilYaw = 0;
     this.ads = false; this.adsHold = false; this.adsT = 0; // encare: conmutado (Z/botón), mantenido (clic der.) y transición 0-1
@@ -48,7 +49,7 @@ export class Shooter {
     this.reloading = null;          // { t, dur } mientras se recarga
     this.lastShot = -1;             // instante del último disparo (cadencia)
     this.time = 0;
-    this.mag = PISTOL.capacity;     // cartuchos en el cargador
+    this.mag = weapon.capacity;     // cartuchos en el cargador
     this.effects = [];              // sprites de polvo en curso
     this.raycaster = new THREE.Raycaster();
     this.raycaster.far = 450;
@@ -62,7 +63,7 @@ export class Shooter {
     this.vmScene.add(d);
     this.holder = new THREE.Group();
     this.vmScene.add(this.holder);
-    this.model = buildPistol(PISTOL);
+    this.model = buildPistol(weapon);
     this.holder.add(this.model);
     this.flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: FLASH_TEX, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
     this.flash.scale.setScalar(0.12);
@@ -195,8 +196,9 @@ export class Shooter {
     this.recoilYaw += dy;
     // desplazamiento residual leve: la mira no vuelve exactamente al mismo punto
     this.aimBy(dy * 0.2, dp * 0.2);
-    // el salto del cañón desalinea las miras, más cuanto más cansado; y cada disparo sin bajar el arma cansa
-    this.misalign((0.0003 + Math.random() * 0.0003) * (1 + 1.5 * this.fatigue));
+    // el salto del cañón desalinea las miras, más cuanto más cansado (y cuanto más potente el arma: w.jump);
+    // y cada disparo sin bajar el arma cansa
+    this.misalign((0.0003 + Math.random() * 0.0003) * (1 + 1.5 * this.fatigue) * (w.jump ?? 1));
     if (!this.demo) this.fatigue = Math.min(1, this.fatigue + 0.2);
     this.kick = 1;
     this.flash.visible = true;

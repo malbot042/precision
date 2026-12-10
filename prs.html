@@ -22,18 +22,17 @@
 
   <!-- HUD: tablero, carabina y torretas, leyenda de teclas, botonera y avisos -->
   <div id="hud" class="hidden">
-    <!-- Tablero: último blanco, disparos, impactos, puntos y cuenta atrás; debajo el casillero en filas de 10 -->
+    <!-- Tablero: una sola fila: último disparo, disparos, impactos, puntos, cuenta atrás y munición (sin casillero) -->
     <div id="board">
       <div class="stats">
         <div><small>Último</small><b id="b-last">–</b></div>
         <div><small>Disparos</small><b id="b-shots">0</b></div>
         <div><small>Impactos</small><b id="b-hits">0</b></div>
         <div class="total"><small>Puntos</small><b id="b-total">0</b></div>
-        <div class="crono"><small>Crono</small><b id="b-timer">2:00</b></div>
-        <!-- cartuchos: rótulo con calibre y aumentos (en móvil, solo los aumentos) -->
-        <div class="ammo"><small><span class="cal">.22 LR · </span><span id="b-zoom">8×</span></small><b id="b-ammo">10</b></div>
+        <div class="crono"><small>Crono</small><b id="b-timer">120<small> s</small></b></div>
+        <!-- cartuchos que quedan -->
+        <div class="ammo"><small>Munición</small><b id="b-ammo">10</b></div>
       </div>
-      <div id="tally" title="Casillero: puntos de cada disparo (✕ = fallo), en filas de 10 con su suma"></div>
     </div>
     <!-- Anemómetro (V), compacto: esfera con la flecha hacia donde sopla; velocidad, de qué hora viene y viento cruzado; solo sin mirar por el visor -->
     <div id="anemo" class="panel-r hidden" aria-label="Anemómetro" title="Anemómetro">
@@ -72,7 +71,7 @@
     <div id="touch">
       <div class="tbar">
         <button data-act="Escape" aria-label="Menú" title="Menú"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/></svg><kbd>Esc</kbd></button>
-        <button data-act="KeyT" aria-label="Blancos limpios y casillero a cero" title="Blancos limpios y casillero a cero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v5h-5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><kbd>T</kbd></button>
+        <button data-act="KeyT" aria-label="Blancos limpios y marcador a cero" title="Blancos limpios y marcador a cero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3.5v5h-5"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/></svg><kbd>T</kbd></button>
         <button data-act="KeyC" class="tdope" aria-label="Tabla de tiro" title="Tabla de tiro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><kbd>C</kbd></button>
         <button data-act="KeyV" class="tanemo" aria-label="Anemómetro" title="Anemómetro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h6"/></svg><kbd>V</kbd></button>
         <button data-act="KeyN" class="tlevel" aria-label="Nivel" title="Nivel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="9" width="19" height="6" rx="3"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M9 9v6M15 9v6"/></svg><kbd>N</kbd></button>
@@ -80,6 +79,8 @@
         <button data-act="KeyX" class="tcrono" aria-label="Cuenta atrás: arrancar o parar" title="Cuenta atrás: arrancar o parar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6.5l1.5-1.5"/></svg><kbd>X</kbd></button>
         <span class="tsep"></span>
         <button data-act="KeyQ" aria-label="Menos aumentos" title="Menos aumentos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg><kbd>Q</kbd></button>
+        <!-- aumentos del visor: mini indicador entre los botones de menos y más aumentos -->
+        <span class="tzoom" id="t-zoom" title="Aumentos del visor" aria-label="Aumentos del visor">8×</span>
         <button data-act="KeyE" aria-label="Más aumentos" title="Más aumentos"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6M10.5 7.5v6"/></svg><kbd>E</kbd></button>
         <span class="tsep"></span>
         <button data-act="KeyR" aria-label="Recargar" title="Recargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9h7v10.5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1z"/><path d="M8.5 13h7M8.5 16.5h7M12 6.5V2M9.5 4.5L12 2l2.5 2.5"/></svg><kbd>R</kbd></button>
@@ -109,8 +110,8 @@
         <h1>PRS .22 <span>carabina con visor · campo exterior</span></h1>
         <p class="muted">Práctica libre sobre acero de 25 a 200 m, con caída de la bala y viento. <span class="esc-note"><kbd>Esc</kbd> abre y cierra este menú.</span></p>
         <div class="btnrow start"><button id="btn-play" class="primary">1. Practicar</button><button id="btn-tutorial">2. Ver el tutorial</button></div>
-        <p class="warn" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.6v.4"/></svg><span>¿Primera vez? Sigue antes el <a href="#" id="warn-tutorial">tutorial</a> o mira la <a href="prs-guia.html">guía con imágenes</a>.</span></p>
-        <p class="mode-link"><a href="index.html">← Pistola 25 m (galería)</a> · <a href="ipsc.html">IPSC →</a></p>
+        <p class="warn" role="note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 22 20.5H2z"/><path d="M12 10v5M12 17.6v.4"/></svg><span>¿Primera vez? Sigue antes el <a href="#" id="warn-tutorial">tutorial</a> o mira la <a href="prs-guia.html">guía con imágenes</a> y el <a href="reglamento.html#prs">reglamento</a>.</span></p>
+        <p class="mode-link"><a href="index.html">← Pistola 25 m</a> · <a href="fuego.html">Fuego central</a> · <a href="ipsc.html">IPSC →</a></p>
       </div>
       <div class="m-opts">
         <h3>Opciones</h3>
@@ -121,7 +122,7 @@
         <div class="optrow"><span>Viento</span><div id="opt-wind" class="opts"></div></div>
         <p id="wind-note" class="muted small"></p>
         <div class="optrow"><span>Cuenta atrás</span><div class="opts"><label class="timer-in"><input id="opt-timer" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" aria-label="Segundos de la cuenta atrás"> s</label></div></div>
-        <p class="muted small">De 1 a 999 segundos. Al arrancarla (<span class="key-only"><kbd>X</kbd> o </span>botón del cronómetro) empieza una etapa: blancos nuevos al azar y un disparo por placa; cada placa vale un punto.</p>
+        <p class="muted small">De 1 a 300 segundos. Al arrancarla (<span class="key-only"><kbd>X</kbd> o </span>botón del cronómetro) empieza una etapa: blancos nuevos al azar y un disparo por placa; cada placa vale un punto.</p>
         <div class="optrow"><span>Voz (tutorial e «Impacto»)</span><div id="opt-voice" class="opts"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
       </div>
     </div>

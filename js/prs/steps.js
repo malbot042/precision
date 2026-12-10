@@ -60,7 +60,7 @@ const STEPS = [
   },
   {
     title: 'El viento',
-    text: app => `El viento empuja la bala hacia donde sopla, y cuanto más lejos, más. Las banderas te lo dicen: cuanto más tendido está el paño, más fuerte sopla. El anemómetro, ${app.touch ? 'con el botón del viento' : 'con V'}, lo mide donde estás: velocidad, de qué hora viene y cuánto es cruzado; solo se ve sin mirar por el visor. Ahora sopla hacia la derecha a unos tres metros por segundo y, con la elevación bien marcada para 150 metros, el disparo se va a la derecha del gong. Corrige con la torreta de deriva, con la rueda vertical de arriba a la derecha, ${app.touch ? 'arrastrándola hacia arriba para llevar el impacto a la derecha o hacia abajo para llevarlo a la izquierda' : 'A hacia la izquierda y D hacia la derecha'}, o apuntando hacia el lado del que viene el viento. La tabla de tiro te da cuántos mil por cada metro por segundo.`,
+    text: app => `El viento empuja la bala hacia donde sopla, y cuanto más lejos, más. Las banderas te lo dicen: cuanto más tendido está el paño, más fuerte sopla. El anemómetro, ${app.touch ? 'con el botón del viento' : 'con V'}, lo mide donde estás: velocidad, de qué hora viene y cuánto es cruzado; aparece bajo la rueda de la elevación, solo sin mirar por el visor y con la torreta inteligente apagada, que ya lleva el viento. Ahora sopla hacia la derecha a unos tres metros por segundo y, con la elevación bien marcada para 150 metros, el disparo se va a la derecha del gong. Corrige con la torreta de deriva, con la rueda vertical de arriba a la derecha, ${app.touch ? 'arrastrándola hacia arriba para llevar el impacto a la derecha o hacia abajo para llevarlo a la izquierda' : 'A hacia la izquierda y D hacia la derecha'}, o apuntando hacia el lado del que viene el viento. La tabla de tiro te da cuántos mil por cada metro por segundo.`,
     scope: true, zoom: 10, aim: ['g150', 0], elev: 'table', wind: { speed: 3, dir: 0 }, fire: 3, hl: ['KeyA', 'KeyD', 'KeyV'],
   },
   {
@@ -69,8 +69,8 @@ const STEPS = [
     scope: true, zoom: 10, aim: ['g75', 0], elev: 'table', breath: true, fire: 4, hl: ['KeyF', 'KeyR', 'KeyN'],
   },
   {
-    title: 'Placas KYL y casillero',
-    text: app => `Las baterías KYL, «conoce tus límites», tienen cuatro placas de dos, uno y medio, uno y medio mil. Como en el reglamento de PRS, cada placa vale un punto, sea grande o pequeña: el reto es saber hasta dónde llegas. En el tablero ves la distancia del último disparo, los impactos y los puntos, y en el casillero los puntos de cada disparo, con una equis en los fallos. ${app.touch ? 'El botón de la flecha circular' : 'T'} limpia los blancos y deja el casillero a cero. Para tirar contra reloj, fija una cuenta atrás en el menú y arráncala ${app.touch ? 'con el botón del cronómetro' : 'con X'}: cada vez se monta una etapa nueva, con uno a tres blancos a cada distancia y tantos disparos como blancos, y cada placa vale un punto, como en las competiciones. Ya puedes practicar.`,
+    title: 'Placas KYL y tablero',
+    text: app => `Las baterías KYL, «conoce tus límites», tienen cuatro placas de dos, uno y medio, uno y medio mil. Como en el reglamento de PRS, cada placa vale un punto, sea grande o pequeña: el reto es saber hasta dónde llegas. En el tablero ves la distancia del último disparo, en verde si acertó y en rojo si falló, los disparos, los impactos, los puntos, la cuenta atrás y los cartuchos que te quedan. ${app.touch ? 'El botón de la flecha circular' : 'T'} limpia los blancos y pone el marcador a cero. Para tirar contra reloj, fija una cuenta atrás en el menú y arráncala ${app.touch ? 'con el botón del cronómetro' : 'con X'}: cada vez se monta una etapa nueva, con uno a tres blancos a cada distancia y tantos disparos como blancos, y cada placa vale un punto, como en las competiciones. Ya puedes practicar.`,
     scope: true, zoom: 16, aim: ['k100', 2], elev: 'table', fire: 3, hl: ['KeyT', 'KeyX'],
   },
 ];

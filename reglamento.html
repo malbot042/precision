@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reglamento básico — Galería de precisión</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#15171a">
+  <!-- Reglamento básico de las cuatro modalidades: lo esencial de cada una, la normativa resumida y lo que
+       simplifica el simulador. Página estática, sin JavaScript, con los estilos de las guías (tutorial.html). -->
+  <style>
+    :root { --bg: #121416; --panel: #1b1e21; --line: #33383d; --text: #e8e6e1; --muted: #9aa0a6; --accent: #f2b31d; --green: #4cc76a; --red: #e5483b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Inter", "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 860px; margin: 0 auto; padding: 28px 20px 60px; }
+    header { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 8px; }
+    h1 { margin: 0; font-size: 34px; letter-spacing: 0.06em; }
+    h1 span { display: block; font-size: 14px; font-weight: 400; letter-spacing: 0.28em; color: var(--accent); }
+    h2 { margin: 44px 0 10px; font-size: 23px; scroll-margin-top: 12px; }
+    h2 small { color: var(--accent); font-weight: 600; margin-right: 8px; }
+    p { margin: 10px 0; max-width: 68ch; }
+    a { color: var(--accent); }
+    b { color: #fff; }
+    .lead { color: var(--muted); }
+    .btn { display: inline-block; margin-top: 12px; padding: 10px 20px; border-radius: 6px; background: var(--accent); color: #1a1408; font-weight: 600; text-decoration: none; }
+    nav { margin: 18px 0 0; font-size: 15px; }
+    nav ol { margin: 6px 0 0; padding-left: 22px; columns: 2; column-gap: 30px; }
+    figure { margin: 16px 0; }
+    img { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+    figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); }
+    .par { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .par figure { margin: 0; }
+    .ok figcaption b { color: var(--green); } .mal figcaption b { color: var(--red); }
+    .movil { max-width: 300px; }
+    table { border-collapse: collapse; margin: 14px 0; width: 100%; font-size: 15px; }
+    th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; }
+    td:first-child { color: var(--accent); white-space: nowrap; }
+    kbd { font: 600 12px/1 "JetBrains Mono", Consolas, monospace; background: #2a2f34; border: 1px solid #4a5058; border-bottom-width: 2px; border-radius: 4px; padding: 3px 6px; color: var(--text); }
+    .nota { border-left: 4px solid var(--accent); background: rgba(242,179,29,0.08); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+    footer { margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line); }
+    /* recuadro de lo esencial de cada disciplina */
+    .clave { border: 1px solid rgba(242,179,29,0.45); background: rgba(242,179,29,0.07); border-radius: 10px; padding: 12px 18px 12px 16px; margin: 16px 0; }
+    .clave h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+    .clave ol { margin: 0; padding-left: 22px; } .clave li { margin: 5px 0; }
+    .seg { border-color: rgba(229,72,59,0.55); background: rgba(229,72,59,0.08); } .seg h3 { color: #ff7b6e; }
+    h3 { margin: 26px 0 6px; font-size: 17px; }
+    .sim { color: var(--muted); font-size: 15px; } .sim b { color: var(--text); }
+    @media (max-width: 600px) { body { font-size: 16px; } h1 { font-size: 26px; } .par { grid-template-columns: 1fr; } nav ol { columns: 1; } td:first-child { white-space: normal; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>REGLAMENTO <span>básico de las cuatro disciplinas</span></h1>
+    <p class="lead">Lo que necesita saber el tirador antes de competir: primero la seguridad, común a todas, y luego, para cada disciplina, lo esencial en un recuadro, la normativa resumida y en qué se simplifica en el simulador.</p>
+    <p class="lead">Es un resumen para practicar, no el reglamento oficial: en competición mandan el de la ISSF (pistola de 25 m y fuego central), el de la IPSC y el de PRS Rimfire, en su versión vigente, y las instrucciones del árbitro y de cada ejercicio.</p>
+    <nav aria-label="Contenido">
+      <ol>
+        <li><a href="#seguridad">Seguridad, en todas</a></li>
+        <li><a href="#pistola">Pistola 25 m (.22, precisión)</a></li>
+        <li><a href="#fuego">Fuego central (9 mm)</a></li>
+        <li><a href="#ipsc">IPSC</a></li>
+        <li><a href="#prs">PRS .22</a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <h2 id="seguridad"><small>1</small>Seguridad, en todas las disciplinas</h2>
+  <div class="clave seg">
+    <h3>Lo esencial</h3>
+    <ol>
+      <li><b>Toda arma se trata como si estuviera cargada.</b> Fuera del puesto, descargada, sin cargador y abierta (o con bandera de recámara).</li>
+      <li><b>La boca, siempre hacia los blancos</b> o hacia el talud. Nunca hacia nadie, ni hacia uno mismo, ni por encima del parabalas.</li>
+      <li><b>El dedo fuera del guardamonte</b> hasta que las miras están sobre el blanco y se ha decidido disparar.</li>
+      <li><b>Se carga y se dispara solo con la orden del árbitro</b>, y a la voz de <b>«Alto»</b> se deja de tirar al momento, aunque quede un disparo.</li>
+      <li><b>Protección de oídos y de ojos</b> en la galería, también para quien mira.</li>
+      <li><b>Ante un fallo de tiro</b>: el arma hacia los blancos, el dedo fuera y la mano libre arriba para llamar al árbitro. No se da la vuelta con el arma en la mano.</li>
+    </ol>
+  </div>
+  <p>Lo que cambia entre disciplinas es <b>cómo se castiga</b> una falta de seguridad: en las pruebas ISSF el árbitro puede parar al tirador, quitarle puntos o descalificarlo; en IPSC y en PRS la falta de seguridad se paga con la <b>descalificación de toda la competición</b>, sin puntos intermedios.</p>
+
+  <h2 id="pistola"><small>2</small>Pistola 25 m (.22 LR, precisión)</h2>
+  <p>Es la parte de precisión de las pruebas ISSF de pistola a 25 m (la pistola de 25 m y la pistola deportiva): pistola del .22 a una mano, de pie, sobre la diana de precisión.</p>
+  <div class="clave">
+    <h3>Lo esencial</h3>
+    <ol>
+      <li><b>Una mano, de pie y sin apoyo</b>: el brazo libre no ayuda al que tira.</li>
+      <li><b>Series de 5 disparos en 5 minutos</b>, con cargadores de 5 como mucho.</li>
+      <li><b>Miras abiertas</b>: alza y guion. Ni visores ni puntos rojos.</li>
+      <li><b>Si el agujero toca la línea, vale el anillo de más valor.</b> Se juzga con el calibre de puntuación, no a ojo.</li>
+      <li><b>Los disparos de más o fuera de tiempo no suman</b>: se anulan los de más valor de la serie, y el árbitro puede penalizar.</li>
+    </ol>
+  </div>
+  <table>
+    <tr><th>Punto</th><th>Norma</th></tr>
+    <tr><td>Arma</td><td>Pistola del .22 LR con miras abiertas, peso del disparador de 1000 g como mínimo y medidas que caben en la caja de control de la ISSF.</td></tr>
+    <tr><td>Distancia</td><td>25 m.</td></tr>
+    <tr><td>Diana</td><td>Diana de precisión de 25 m: anillos del 1 al 10; el 10 mide 5 cm y el negro (del 7 al 10), 20 cm; el 1 mide 50 cm. El 10 interior (2,5 cm) sirve para desempatar.</td></tr>
+    <tr><td>Serie</td><td>5 disparos en 5 minutos. Antes de la fase, una serie de ensayo.</td></tr>
+    <tr><td>Órdenes</td><td>«Carguen» (un minuto para cargar), «Fuego» (empieza el tiempo), «Alto» (se acaba: arma descargada y abierta).</td></tr>
+    <tr><td>Puntuación</td><td>Suma de los anillos; 600 como máximo en una prueba completa de 60 disparos.</td></tr>
+  </table>
+  <p class="sim"><b>En el simulador</b> (<a href="index.html">Pistola 25 m</a>) es práctica libre: no hay tiempos ni series, la tarjeta se puede acercar de 1 a 25 m y el casillero agrupa los disparos de diez en diez. Cada vez que se encara, las miras suben desalineadas, como en la realidad: hay que centrarlas antes de cada disparo.</p>
+
+  <h2 id="fuego"><small>3</small>Fuego central (9 mm)</h2>
+  <p>Prueba ISSF de pistola de fuego central a 25 m: 60 disparos en dos fases de 30, primero <b>precisión</b> y después <b>tiro rápido</b> (o «duelo»), con un blanco que gira. No es olímpica, pero se tira en los campeonatos de la ISSF y en los de España.</p>
+  <div class="clave">
+    <h3>Lo esencial</h3>
+    <ol>
+      <li><b>Dos fases de 6 series de 5</b>: precisión (5 minutos por serie) y tiro rápido (un disparo en cada aparición del blanco). Antes de cada fase, una serie de ensayo.</li>
+      <li><b>Tiro rápido: 3 segundos de frente y 7 de canto</b>, cinco veces por serie. El disparo que sale con el blanco de canto, o el segundo en la misma aparición, no puntúa.</li>
+      <li><b>Posición de preparado</b>: entre apariciones el brazo va bajado, a 45° como mucho de la vertical, y no se sube hasta que el blanco empieza a girar. Subirlo antes se avisa la primera vez y después se penaliza.</li>
+      <li><b>Dos dianas</b>: la de precisión en la primera fase y la de tiro rápido (negra entera, anillos del 5 al 10) en la segunda.</li>
+      <li><b>Un disparo que no sale cuenta cero.</b> En tiro rápido no hay tiempo para recuperar un disparo perdido: se sigue con el siguiente.</li>
+    </ol>
+  </div>
+  <table>
+    <tr><th>Punto</th><th>Norma</th></tr>
+    <tr><td>Arma</td><td>Pistola de fuego central de calibre 7,62 a 9,65 mm (del .30 al .38; el 9 mm cabe), miras abiertas, disparador de 1360 g como mínimo, cargador de 5 y medidas de la caja de control.</td></tr>
+    <tr><td>Precisión</td><td>Diana de precisión (la misma que la del .22). 6 series de 5 disparos en 5 minutos cada una.</td></tr>
+    <tr><td>Tiro rápido</td><td>Diana de tiro rápido: anillos del 5 al 10, todo negro; el 10 mide 10 cm y el 5, 50 cm. 6 series de 5 disparos; en cada una el blanco se presenta 5 veces durante 3 s, con 7 s de canto entre apariciones.</td></tr>
+    <tr><td>Órdenes</td><td>«Carguen» (un minuto) · en precisión, «Fuego» · en tiro rápido, «Atención», y a los 7 s el blanco gira · «Alto».</td></tr>
+    <tr><td>Puntuación</td><td>Suma de las dos fases, 600 como máximo. Los empates se deshacen con los dieces interiores.</td></tr>
+    <tr><td>Averías</td><td>Las averías del arma o de la munición que no son culpa del tirador tienen su procedimiento: se avisa al árbitro sin mover el arma, y él decide si la serie se repite o se completa.</td></tr>
+  </table>
+  <p class="sim"><b>En el simulador</b> (<a href="fuego.html">Fuego central</a>) la competición sigue este orden, con las órdenes en pantalla y en voz alta. Para no esperar, «Carguen» dura 3 s en lugar de un minuto. Se puede elegir completa (6 + 6 series), media (3 + 3) o corta (2 + 2), con o sin ensayo. En tiro rápido se apunta siempre al centro y, si el arma está encarada cuando el blanco gira, la primera vez hay un aviso y las siguientes cuestan 2 puntos en esa serie. Durante una serie no se puede recargar: el cargador de 5 se llena con «Carguen».</p>
+
+  <h2 id="ipsc"><small>4</small>IPSC</h2>
+  <p>Tiro práctico: el tirador resuelve un ejercicio con varios blancos, moviéndose por la galería y contra reloj. Gana quien mejor combina precisión, potencia y velocidad: el <b>Hit Factor</b>.</p>
+  <div class="clave">
+    <h3>Lo esencial</h3>
+    <ol>
+      <li><b>Regla de los 180°</b>: la boca del arma nunca apunta hacia atrás de la línea que forman los blancos con el tirador. Romperla es descalificación.</li>
+      <li><b>El dedo fuera del guardamonte</b> al cargar, al descargar, al moverse y al arreglar un fallo, salvo mientras se apunta a un blanco.</li>
+      <li><b>Hit Factor = puntos ÷ tiempo.</b> El tiempo es el del último disparo. Ir deprisa no sirve si se pierden zonas A, y al revés.</li>
+      <li><b>Cada tarjeta, dos impactos</b> (cuentan los dos mejores); <b>los metales, abatidos.</b> Cada impacto que falta es un Mike: −10.</li>
+      <li><b>No-shoot (blanco blanco): −10 por impacto</b>. Las faltas de procedimiento del ejercicio, −10 cada una.</li>
+      <li><b>El ejercicio se lee antes</b>: su descripción manda (posición de salida, estado del arma, orden de los blancos).</li>
+    </ol>
+  </div>
+  <table>
+    <tr><th>Punto</th><th>Norma</th></tr>
+    <tr><td>Órdenes</td><td>«Make ready» (carga y prepárate) · «Are you ready?» · «Standby» · pitido · «If you are finished, unload and show clear» · «If clear, hammer down, holster» · «Range is clear».</td></tr>
+    <tr><td>Zonas (factor menor)</td><td>A: 5 · C: 3 · D: 1. Con factor mayor, C vale 4 y D, 2. Si el agujero toca la línea, la zona mejor.</td></tr>
+    <tr><td>Metales</td><td>5 puntos si caen; si no caen, no puntúan y cuentan como Mike.</td></tr>
+    <tr><td>Penalizaciones</td><td>Mike (impacto que falta): −10 · no-shoot: −10 (como mucho dos impactos penalizados por cada uno) · procedimiento: −10. El ejercicio no baja de cero puntos.</td></tr>
+    <tr><td>Factor de potencia</td><td>Peso de la bala por su velocidad: decide si se puntúa con factor menor o mayor. El mínimo de factor menor es 125; el de mayor depende de la división.</td></tr>
+    <tr><td>Descalificación</td><td>Disparo accidental (por encima del talud, contra el suelo a menos de 3 m o al cargar, descargar o moverse), romper los 180°, apuntar a alguien (barrido), dejar caer un arma cargada y conducta antideportiva.</td></tr>
+    <tr><td>Divisiones</td><td>El arma decide la división (Production, Production Optics, Standard, Open, Classic, Revolver…), y en cada una se compite aparte. Mini rifle: carabina del .22 con sus propias reglas.</td></tr>
+  </table>
+  <p class="sim"><b>En el simulador</b> (<a href="ipsc.html">IPSC</a>) la pistola del 9 mm y el mini rifle puntúan con factor menor. El ejercicio siempre tiene los mismos blancos (dos tarjetas, una con no-shoot, una batería, placa, popper y móvil), y con el temporizador se reparten al azar. La regla de los 180° está en la puntería misma: no se puede girar más de 90° a cada lado.</p>
+
+  <h2 id="prs"><small>5</small>PRS .22 (Rimfire)</h2>
+  <p>Precision Rifle Series en .22 LR: carabina de cerrojo con visor contra placas de acero a distintas distancias, desde posiciones y apoyos distintos en cada ejercicio, con tiempo limitado.</p>
+  <div class="clave">
+    <h3>Lo esencial</h3>
+    <ol>
+      <li><b>Cada impacto vale un punto</b>, sea la placa grande o pequeña y esté cerca o lejos.</li>
+      <li><b>El tiempo es corto</b> (suele ser de uno a dos minutos) y los disparos después de la señal de tiempo no cuentan.</li>
+      <li><b>El cerrojo abierto y la bandera de recámara puesta</b> fuera de la posición de tiro. Se carga cuando el árbitro lo dice.</li>
+      <li><b>El árbitro canta «Impacto»</b>: sin su voz no hay punto. Lo que no se oye o no se ve no cuenta.</li>
+      <li><b>Orden y número de disparos según el ejercicio</b>: atacar un blanco fuera de orden o hacer más disparos de los previstos no suma.</li>
+      <li><b>La boca, siempre hacia los blancos</b>, también al cambiar de posición o de apoyo con el cerrojo abierto.</li>
+    </ol>
+  </div>
+  <table>
+    <tr><th>Punto</th><th>Norma</th></tr>
+    <tr><td>Arma</td><td>Carabina del .22 LR (de percusión anular) con visor. Las categorías se separan por el equipo y por el tirador.</td></tr>
+    <tr><td>Blancos</td><td>Placas de acero de varios tamaños; las baterías KYL («conoce tus límites») van de mayor a menor, y también valen un punto cada placa.</td></tr>
+    <tr><td>Ejercicio</td><td>Una descripción escrita con la posición o el apoyo (tendido, mesa, barricada, trípode…), los blancos, su orden, el número de disparos y el tiempo.</td></tr>
+    <tr><td>Puntuación</td><td>Un punto por impacto. La clasificación es la suma de puntos de todos los ejercicios.</td></tr>
+    <tr><td>Seguridad</td><td>Fuera de la posición de tiro, cerrojo abierto y bandera de recámara. Un disparo accidental o apuntar fuera de la zona segura es descalificación.</td></tr>
+  </table>
+  <p class="sim"><b>En el simulador</b> (<a href="prs.html">PRS .22</a>) se tira tendido, en mesa o con trípode, sobre acero de 25 a 200 m (en metros), con caída de la bala y viento. La cuenta atrás (de 1 a 300 s) monta una etapa al azar con un disparo por placa; cada impacto vale un punto, solo la primera vez que se da a cada placa, y con la voz activada se canta «Impacto».</p>
+
+  <footer>
+    <a class="btn" href="index.html">Pistola 25 m</a> <a class="btn" href="fuego.html">Fuego central</a> <a class="btn" href="ipsc.html">IPSC</a> <a class="btn" href="prs.html">PRS .22</a>
+  </footer>
+</main>
+</body>
+</html>

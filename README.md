@@ -2,13 +2,14 @@
 
 🎯 **Jugar online:** https://malbot042.github.io/precision/
 
-Simulador web de tiro del .22 LR con tres modalidades, en escritorio y en móvil:
+Simulador web de tiro con cuatro modalidades, en escritorio y en móvil:
 
 - **Pistola 25 m** (`index.html`): una galería cerrada, la diana olímpica **ISSF de 25 m** y una pistola de precisión del **.22 LR**.
+- **Fuego central 9 mm** (`fuego.html`): competición simulada de pistola de fuego central ISSF a 25 m, con fase de precisión y fase de tiro rápido con el blanco que gira. [Ver más abajo](#modalidad-fuego-central).
 - **PRS .22** (`prs.html`): carabina de cerrojo del .22 LR con **visor**, tendido, en mesa o de pie con trípode, en un campo exterior, sobre **acero** de 25 a 200 m con caída de la bala y viento. [Ver más abajo](#modalidad-prs-22).
 - **IPSC** (`ipsc.html`): tiro dinámico en la misma galería, con tarjetas IPSC, no-shoots, metales y un blanco móvil, pistola o mini rifle con miras abiertas o punto rojo, temporizador y Hit Factor. [Ver más abajo](#modalidad-ipsc-22).
 
-Las tres son práctica libre; PRS tiene una cuenta atrás opcional e IPSC un temporizador de tiro.
+Pistola, PRS e IPSC son práctica libre (PRS tiene una cuenta atrás opcional e IPSC un temporizador de tiro); fuego central es una competición completa. El **[reglamento básico](reglamento.html)** resume las normas de cada disciplina y destaca lo esencial para el tirador.
 
 ![Puesto de tiro en escritorio: arma encarada, botonera a la izquierda y tablero con el casillero arriba](docs/escritorio-tiro.jpg)
 
@@ -96,17 +97,17 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 
 - **Campo exterior** con cielo, hierba, taludes de tierra y árboles; en los taludes del fondo y de los lados, los logotipos de Sports Center Gavarres y CIFE Group, alternados. El tirador elige en el menú la **posición**: tendido con bípode, sentado ante una mesa de tiro o de pie con la carabina en un trípode, como en las barricadas de PRS.
 - **Blancos de acero**: un gong de 2 mil a 25, 50, 75, 100, 150 y 200 m, con su cartel de distancia (o, si se elige, a distancias al azar y sin cartel), y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil. Como en el reglamento de PRS Rimfire, cada placa vale 1 punto. Al acertar, el acero suena (con el retraso del vuelo de la bala y del sonido de vuelta) y se balancea; un fallo levanta polvo donde cae la bala.
-- **Balística real del .22 LR** (40 gr, 330 m/s, cero a 50 m): la bala cae unos 2,3 mil a 100 m y 8,5 mil a 200 m, y el viento la desvía. La **tabla de tiro** (C) da la elevación y la deriva para cada distancia. Tabla de tiro, anemómetro y nivel comparten sitio: se abre uno cada vez.
+- **Balística real del .22 LR** (40 gr, 330 m/s, cero a 50 m): la bala cae unos 2,3 mil a 100 m y 8,5 mil a 200 m, y el viento la desvía. La **tabla de tiro** (C) da la elevación y la deriva para cada distancia. Tabla de tiro y nivel no se abren a la vez; el anemómetro va bajo la rueda de la elevación y se oculta con la torreta inteligente.
 - **Visor** de 4 a 16 aumentos con **retícula en mil** de primer plano focal (cruz graduada y árbol de puntos para corregir caída y viento sin tocar las torretas).
 - **Torretas** de elevación y deriva en clics de 0,1 mil; siempre a la vista, con visor o sin él (en móvil, tablet y escritorio), como dos ruedas con su escala graduada y el valor marcado encima: la de la elevación arriba, bajo la torreta inteligente, y la de la deriva, vertical, arriba a la derecha, a la misma altura.
 - **Viento** (opciones): sin viento, suave o variable, con banderas en el campo que lo muestran y un **anemómetro** opcional y compacto (V) con la velocidad, la dirección y el viento cruzado.
 - **Inclinación del arma** (Mayús + ← →, o dos dedos girando en móvil) con un **nivel** opcional (N), una luz verde con el arma a nivel y roja si está inclinada: si el arma no está a nivel, la elevación marcada lleva el impacto hacia ese lado.
 - **Temblor y respiración**: sin cansancio. Un leve temblor y la respiración mueven la cruz más cuanto más lejos está el blanco y más aumentos se llevan; cerca y con pocos aumentos la cruz está quieta. Con trípode, además, el cuerpo se balancea; **cerrojo** entre disparos y cargador de 10.
-- **Cuenta atrás** programable (de 1 a 999 s, en el menú). Al arrancarla con X empieza una **etapa**: blancos nuevos al azar (de 1 a 3 placas a 25, 50, 75, 100, 150 y 200 m), tantos disparos como placas y un punto por placa, como en PRS Rimfire. Pitidos al final.
+- **Cuenta atrás** programable (de 1 a 300 s, en el menú; el tablero la cuenta en segundos). Al arrancarla con X empieza una **etapa**: blancos nuevos al azar (de 1 a 3 placas a 25, 50, 75, 100, 150 y 200 m), tantos disparos como placas y un punto por placa, como en PRS Rimfire. Pitidos al final.
 - Con la voz activada, cada acierto se canta en voz alta: «Impacto».
 - **Distancias al azar** (opción): los blancos se colocan entre 25 y 200 m, sin cartel.
 - **Torreta inteligente** opcional (B): con visor, mide la distancia al blanco de la cruz, dice cuánto marcar en elevación y deriva y muestra el viento: dirección, velocidad y hora de la que viene.
-- **Tablero** con la distancia del último disparo, disparos, impactos, puntos, crono y cartuchos (con calibre y aumentos), y el casillero de puntos por disparo. **Tutorial** de 10 pasos con voz.
+- **Tablero** de una sola fila: distancia del último disparo, disparos, impactos, puntos, crono y cartuchos que quedan. Los aumentos del visor, en una pastilla de la botonera entre los botones de la lupa. **Tutorial** de 10 pasos con voz.
 
 | Tecla / ratón | Móvil | Acción |
 |---|---|---|
@@ -127,6 +128,28 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 | El campo | Corregir con la retícula | Móvil |
 |---|---|---|
 | ![PRS: el puesto de tiro con la carabina sobre el bípode y los blancos al fondo](docs/prs-campo.jpg) | ![PRS: el gong de 100 m sobre la marca de 2,3 mil de la retícula](docs/prs-holdover.jpg) | ![PRS en móvil: visor, botonera, torretas y botón de disparo](docs/prs-movil.jpg) |
+
+## Modalidad fuego central
+
+Competición simulada de **pistola de fuego central** (ISSF, 25 m) con una pistola del **9 mm**. Se abre desde el pie del menú de las otras modalidades o directamente en [`fuego.html`](fuego.html); sus normas están en el [reglamento](reglamento.html#fuego).
+
+- **Misma galería y misma técnica que la pistola**: encarar, alinear las miras, apuntar, respiración y cansancio. El 9 mm salta más y cada disparo desalinea más las miras.
+- **Dos fases** de series de 5 disparos: **precisión**, sobre la diana de precisión, con 5 minutos por serie; y **tiro rápido**, sobre la diana de tiro rápido (negra, anillos del 5 al 10), que gira: 7 s de canto y 3 s de frente, cinco veces, con un disparo por aparición.
+- **Competición** (opciones): completa (6 + 6 series, 60 disparos), media (3 + 3) o corta (2 + 2), con o sin **serie de ensayo** antes de cada fase.
+- **Órdenes del árbitro**, en pantalla y en voz alta: «Carguen» (X; 3 s para cargar el cargador de 5), «¡Fuego!» en precisión, «Atención» en tiro rápido y «Alto».
+- **Posición de preparado**: si el arma está encarada cuando el blanco gira, la primera vez hay un aviso y las siguientes cuestan 2 puntos en esa serie. Un segundo disparo en la misma aparición cuenta 0; los disparos que no salen, también.
+- **Tablero**: fase y serie, tiempo (cuenta atrás de la serie o, en tiro rápido, de frente / de canto), último disparo, puntos de la serie y total; debajo, qué toca hacer y el casillero con la serie en curso y la anterior. **Resultado** al terminar: series de cada fase, total sobre el máximo, dieces y mejor marca.
+- **Tutorial** de 6 pasos con demostraciones (el blanco gira y el arma sube y dispara en cada aparición).
+
+| Tecla / ratón | Móvil | Acción |
+|---|---|---|
+| X | botón del cronómetro | «Carguen»: empieza la serie que toca (al terminar, otra competición) |
+| Clic der. (mantener) / Z | botón de encarar | Encarar |
+| Ratón / flechas | un dedo | Apuntar (encarado) |
+| W A S D | segundo dedo | Alinear las miras |
+| Clic izq. / F | botón rojo · toque de un 3.er dedo | Disparar (solo con la serie en marcha) |
+| V | botón del ojo | Ver la diana de cerca (no durante una serie de tiro rápido) |
+| T · Esc | botones | Competición nueva (a media competición, dos pulsaciones) · menú |
 
 ## Modalidad IPSC
 
@@ -183,6 +206,8 @@ Tiro dinámico con puntuación **IPSC** en la galería de la pistola. Se abre de
 
 ```
 index.html        UI y HUD de la pistola
+fuego.html        UI y HUD de la modalidad fuego central
+reglamento.html   reglamento básico de las cuatro disciplinas (página estática)
 prs.html          UI y HUD de la modalidad PRS
 ipsc.html         UI y HUD de la modalidad IPSC
 manifest.webmanifest  datos de la aplicación instalable (nombre, iconos, pantalla completa)
@@ -193,19 +218,21 @@ prs-guia.html     guía estática con texto e imágenes (PRS)
 ipsc-guia.html    guía estática con texto e imágenes (IPSC)
 css/style.css     estilos comunes
 css/prs.css       estilos propios de PRS (visor, torretas y ruedas, paneles, torreta inteligente, crono)
+css/fuego.css     estilos propios de fuego central (tablero, órdenes, casillero por series, resultado)
 css/ipsc.css      estilos propios de IPSC (tablero, casillero con tiempos, punto rojo, magnificador, resultado)
 js/common.js      utilidades compartidas (renderer, opciones, avisos, service worker)
-js/tutorial-engine.js  motor del tutorial (pasos, voz, navegación) que usan las tres modalidades
+js/tutorial-engine.js  motor del tutorial (pasos, voz, navegación) que usan las cuatro modalidades
 js/main.js        app, render, entrada, tablero y casillero
 js/shooter.js     tirador: puntería, disparo, retroceso y recarga
 js/tutorial.js    tutorial guiado (pasos, voz y posturas de demostración)
-js/weapon.js      datos de la pistola y su modelo 3D
-js/target.js      diana de precisión: textura, anillos e impactos
+js/weapon.js      datos de las pistolas (.22 y 9 mm) y su modelo 3D
+js/target.js      dianas de precisión y de tiro rápido: textura, anillos e impactos
 js/range.js       galería de tiro
 js/audio.js       sonido sintetizado (WebAudio)
 js/prs/           modalidad PRS: main (app, paneles, cuenta atrás y etapas), rifle (posiciones, visor, torretas,
                   inclinación, disparo, respiración), ballistics (tabla de tiro), field (campo, mesa y banderas),
                   steel (blancos fijos, al azar y de etapa), model (carabina, bípode y trípode), steps (tutorial)
+js/fuego/         modalidad fuego central: main (app, tirador con las reglas, competición, tablero y resultado), steps (tutorial)
 js/ipsc/          modalidad IPSC: main (app, tablero, temporizador y resultado), shooter (puntería, miras, disparo),
                   targets (tarjetas, no-shoots, metales, bidón y móvil; puntuación), weapons (pistola y mini rifle), steps (tutorial)
 docs/             capturas de pantalla del README y de la guía

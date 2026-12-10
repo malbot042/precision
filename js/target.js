@@ -1,27 +1,31 @@
-// Diana de precisión olímpica 25 m (ISSF): tarjeta de 55 x 55 cm con anillos 1-10 (el 1 mide 50 cm y deja 2,5 cm de margen).
+// Dianas ISSF de 25 m, en tarjetas de 55 x 55 cm:
+//  - CARD, la de precisión (pistola .22 y fase de precisión de fuego central): anillos 1-10 de 2,5 cm (el 10
+//    tiene 2,5 cm de radio y el 1 mide 50 cm, con 2,5 cm de margen); negro hasta el 7 (20 cm).
+//  - RAPID, la de tiro rápido (fase de tiro rápido de fuego central): solo anillos 5-10; el 10 mide 10 cm de
+//    diámetro y cada anillo 4 cm más de radio, hasta el 5, de 50 cm; todo es negro, con las líneas en blanco.
 import * as THREE from 'three';
 
-// step: ancho de cada anillo (m). blackTo: el negro llega hasta el anillo 7.
-export const CARD = { w: 0.55, h: 0.55, rings: 10, step: 0.025, blackTo: 7, card: '#f2eee6' };
+// r10: radio del 10 (m) · step: ancho de cada anillo (m) · minRing: anillo más bajo · blackTo: el negro llega hasta ese anillo
+export const CARD = { w: 0.55, h: 0.55, r10: 0.025, step: 0.025, minRing: 1, blackTo: 7, card: '#f2eee6' };
+export const RAPID = { w: 0.55, h: 0.55, r10: 0.05, step: 0.04, minRing: 5, blackTo: 5, card: '#f2eee6' };
 
-function ringToRadius(ring) { return (11 - ring) * CARD.step; } // anillo 10 => 1 paso, anillo 1 => 10 pasos
-export const BLACK_RADIUS = ringToRadius(CARD.blackTo); // radio del círculo negro (m)
+function ringToRadius(ring, spec = CARD) { return spec.r10 + (10 - ring) * spec.step; } // anillo 10 => r10
+export const BLACK_RADIUS = ringToRadius(CARD.blackTo); // radio del círculo negro de la diana de precisión (m)
 
 // Puntuación de un impacto en coordenadas locales de la tarjeta (origen: borde inferior central).
-// Devuelve null (fuera de la tarjeta), 0 (en la cartulina, fuera de los anillos) o el anillo 1-10.
+// Devuelve null (fuera de la tarjeta), 0 (en la cartulina, fuera de los anillos) o el anillo (1-10, o 5-10).
 // El agujero puntúa el anillo superior si toca su línea.
-export function ringAt(x, y, holeR = 0.0045) {
-  if (Math.abs(x) > CARD.w / 2 || y < 0 || y > CARD.h) return null;
-  const dist = Math.hypot(x, y - CARD.h / 2);
-  for (let ring = 10; ring >= 1; ring--) {
-    if (dist - holeR <= ringToRadius(ring)) return ring;
+export function ringAt(x, y, holeR = 0.0045, spec = CARD) {
+  if (Math.abs(x) > spec.w / 2 || y < 0 || y > spec.h) return null;
+  const dist = Math.hypot(x, y - spec.h / 2);
+  for (let ring = 10; ring >= spec.minRing; ring--) {
+    if (dist - holeR <= ringToRadius(ring, spec)) return ring;
   }
   return 0;
 }
 
 // Rectángulo de la tarjeta con origen en el centro del borde inferior y UV de 0 a 1
-function cardGeometry() {
-  const p = CARD;
+function cardGeometry(p = CARD) {
   const shape = new THREE.Shape();
   shape.moveTo(-p.w / 2, 0);
   shape.lineTo(p.w / 2, 0);
@@ -66,8 +70,7 @@ function drawLogos(ctx, cw, ch, tex) {
 }
 
 // Textura de la diana dibujada en un canvas: cartulina, círculo negro, anillos, números y logotipos en las esquinas
-function cardTexture() {
-  const p = CARD;
+function cardTexture(p = CARD) {
   const cw = 1024, px = cw / 512, ch = Math.round(cw * (p.h / p.w));
   const c = document.createElement('canvas');
   c.width = cw; c.height = ch;
@@ -81,31 +84,28 @@ function cardTexture() {
     ctx.fillRect(Math.random() * cw, Math.random() * ch, 2 * px, 2 * px);
   }
   const cx = tx(0), cy = ty(p.h / 2);
-  const rpx = ring => (ringToRadius(ring) / p.w) * cw;
+  const rpx = ring => (ringToRadius(ring, p) / p.w) * cw;
   // zona negra
   ctx.fillStyle = '#111';
   ctx.beginPath(); ctx.arc(cx, cy, rpx(p.blackTo), 0, Math.PI * 2); ctx.fill();
   // anillos
-  for (let ring = 1; ring <= p.rings; ring++) {
+  for (let ring = p.minRing; ring <= 10; ring++) {
     ctx.beginPath(); ctx.arc(cx, cy, rpx(ring), 0, Math.PI * 2);
-    ctx.strokeStyle = ring > p.blackTo ? '#f2eee6' : '#222'; // claras dentro del negro (8-10), oscuras sobre el blanco
+    ctx.strokeStyle = ring > p.blackTo ? '#f2eee6' : '#222'; // claras dentro del negro, oscuras sobre el blanco
     ctx.lineWidth = (ring === 10 ? 1.5 : 2) * px;
     ctx.stroke();
   }
-  // números
+  // números: en la franja de cada anillo, arriba, abajo y a los lados (el 9, más pequeño; el 10 en el centro)
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let ring = 1; ring <= 8; ring++) {
-    const rMid = (rpx(ring) + rpx(Math.min(10, ring + 1))) / 2;
-    ctx.fillStyle = ring <= 6 ? '#222' : '#f2eee6';
-    ctx.font = `bold ${Math.max(10, Math.round(cw * 0.03))}px sans-serif`;
+  for (let ring = p.minRing; ring <= 9; ring++) {
+    const rMid = (rpx(ring) + rpx(ring + 1)) / 2;
+    ctx.fillStyle = ring < p.blackTo ? '#222' : '#f2eee6';
+    ctx.font = `bold ${Math.max(9, Math.round(cw * (ring === 9 ? 0.024 : 0.03)))}px sans-serif`;
     for (const ang of [-Math.PI / 2, Math.PI / 2, 0, Math.PI]) {
       ctx.fillText(String(ring), cx + Math.cos(ang) * rMid, cy + Math.sin(ang) * rMid);
     }
   }
   ctx.fillStyle = '#f2eee6';
-  ctx.font = `bold ${Math.max(9, Math.round(cw * 0.024))}px sans-serif`;
-  const r9 = (rpx(9) + rpx(10)) / 2;
-  for (const ang of [-Math.PI / 2, Math.PI / 2, 0, Math.PI]) ctx.fillText('9', cx + Math.cos(ang) * r9, cy + Math.sin(ang) * r9);
   ctx.font = `bold ${Math.max(8, Math.round(cw * 0.02))}px sans-serif`;
   ctx.fillText('10', cx, cy);
   ctx.strokeStyle = '#999'; ctx.lineWidth = 2 * px;
@@ -125,12 +125,13 @@ function holeMat(color) {
   return holeMats[color];
 }
 
-// Crea la diana sobre su soporte de estacas. obj: { x, z, height } (height = borde inferior de la tarjeta).
-// Devuelve { group, state }; state guarda la tarjeta, sus mallas (para el trazado del disparo) y los agujeros.
-export function createTarget(obj) {
-  const p = CARD;
+// Crea la diana sobre su soporte de estacas. obj: { x, z, height } (height = borde inferior de la tarjeta);
+// spec: CARD (precisión) o RAPID (tiro rápido).
+// Devuelve { group, state }; state guarda la tarjeta, su tipo, sus mallas (para el trazado del disparo) y los agujeros.
+export function createTarget(obj, spec = CARD) {
+  const p = spec;
   const group = new THREE.Group();
-  const state = { obj, meshes: [], holes: [] };
+  const state = { obj, spec, meshes: [], holes: [] };
   const h = obj.height ?? 0.9;
 
   // estacas y base, enteras por detrás de la tarjeta (la tarjeta está en z = 0 y el tirador en +z)
@@ -144,7 +145,7 @@ export function createTarget(obj) {
   group.add(p1, p2, base);
   for (const m of [p1, p2, base]) { m.userData.hit = { kind: 'hard' }; state.meshes.push(m); }
 
-  const paper = new THREE.Mesh(cardGeometry(), new THREE.MeshStandardMaterial({ map: cardTexture(), side: THREE.DoubleSide, roughness: 0.95 }));
+  const paper = new THREE.Mesh(cardGeometry(p), new THREE.MeshStandardMaterial({ map: cardTexture(p), side: THREE.DoubleSide, roughness: 0.95 }));
   paper.position.y = h;
   paper.castShadow = true;
   paper.receiveShadow = true;
@@ -157,13 +158,13 @@ export function createTarget(obj) {
   return { group, state };
 }
 
-// Registra un impacto en la tarjeta (punto en coordenadas de mundo). Devuelve null | 0 | anillo 1-10.
+// Registra un impacto en la tarjeta (punto en coordenadas de mundo). Devuelve null | 0 | anillo.
 // Dibuja el agujero por las dos caras de la tarjeta.
 export function hitTarget(state, worldPoint, holeR = 0.0045) {
   const local = state.paper.worldToLocal(worldPoint.clone());
-  const ring = ringAt(local.x, local.y, holeR);
+  const ring = ringAt(local.x, local.y, holeR, state.spec);
   if (ring == null) return null;
-  const onBlack = ring >= CARD.blackTo;
+  const onBlack = ring >= state.spec.blackTo;
   for (const side of [1, -1]) {
     // en el negro el agujero se ve claro por delante; marrón por detrás
     const color = (side > 0 && onBlack) ? 0xf5f2ea : (side > 0 ? 0x1a120a : 0x3a2a18);

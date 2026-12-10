@@ -1,7 +1,7 @@
 /* Modalidad PRS: visor, torretas, tabla de tiro y enlaces entre modalidades. Se carga después de style.css.
    Clases de estado: body.scoped  mirando por el visor (se aparta la leyenda y se oculta el anemómetro; el tablero y la botonera siguen)
    #touch.dope / .anemo / .level  tabla de tiro / anemómetro / nivel a la vista (su botón en amarillo);
-   los tres ocupan el mismo sitio, arriba a la derecha, y solo se abre uno */
+   tabla de tiro y nivel no se abren a la vez; el anemómetro va aparte, bajo la rueda de la elevación */
 
 /* visor: lienzo a pantalla completa entre el juego y el HUD; su opacidad la lleva rifle.js */
 #scope { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; z-index: 1; }
@@ -11,12 +11,13 @@
 #keys { flex-wrap: wrap; justify-content: center; white-space: normal; gap: 6px 16px; width: max-content; max-width: calc(100vw - 2 * 250px); border-radius: 14px; }
 #keys span { white-space: nowrap; }
 
-/* casillas del casillero: puntos (verde) o fallo (rojo) */
+/* «Último»: la unidad « m» pequeña junto a la distancia (verde si acertó, rojo si falló) */
 #board .stats #b-last small { display: inline; font-size: 12px; text-transform: none; letter-spacing: 0; color: inherit; }
 
-/* anemómetro (V): compacto, arriba a la derecha; una ventanilla negra con la esfera (flecha hacia donde sopla,
-   marca verde = los blancos) y, a su lado, velocidad, de qué hora viene y viento cruzado; solo sin mirar por el visor */
-#anemo { position: absolute; right: calc(20px + env(safe-area-inset-right)); top: 12px; display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 8px;
+/* anemómetro (V): compacto, centrado justo debajo de la rueda de la elevación (js/prs/main.js pone su `top` y su
+   `left`); una ventanilla negra con la esfera (flecha hacia donde sopla, marca verde = los blancos) y, a su lado,
+   velocidad, de qué hora viene y viento cruzado; solo sin mirar por el visor */
+#anemo { position: absolute; left: 50%; top: 190px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 8px;
   background: #050607; border: 1px solid #3a3f45; box-shadow: 0 3px 10px rgba(0,0,0,0.5), inset 0 2px 4px rgba(0,0,0,0.9); }
 #anemo svg { width: 34px; height: 34px; flex: none; }
 #anemo .an-ring { fill: none; stroke: rgba(255,255,255,0.25); stroke-width: 2; }
@@ -30,9 +31,12 @@
 #anemo .an-read em { flex-basis: 100%; font: normal 9.5px/1.25 system-ui, sans-serif; color: var(--muted); white-space: nowrap; }
 #anemo .an-read em b { font: 700 9.5px "JetBrains Mono", Consolas, monospace; color: var(--accent); }
 .scoped #anemo { display: none; }
+/* con la torreta inteligente activada el viento ya va en su tira: el anemómetro no se muestra aunque esté elegido
+   (su botón sigue marcando la elección y vuelve a verse al apagar la torreta) */
+.smart-on #anemo { display: none; }
 #touch.anemo .tanemo { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
 
-/* nivel (N): pastilla con una luz verde (arma a nivel) o roja (inclinada 0,5° o más); mismo sitio que el anemómetro;
+/* nivel (N): pastilla con una luz verde (arma a nivel) o roja (inclinada 0,5° o más), arriba a la derecha;
    se ve también con visor */
 #level { position: absolute; right: calc(20px + env(safe-area-inset-right)); top: 12px; display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 7px; border-radius: 14px;
   background: #050607; border: 1px solid #3a3f45; box-shadow: 0 3px 10px rgba(0,0,0,0.5); font: 600 10px/1 system-ui, sans-serif; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
@@ -41,7 +45,7 @@
 #touch.level .tlevel { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
 
 /* torreta inteligente: tira de lecturas arriba, justo debajo del tablero (js/prs/main.js pone su `top` al medir dónde
-   acaba el tablero, que crece con las filas del casillero); solo con visor y activada (B) */
+   acaba el tablero); solo con visor y activada (B) */
 #smart { display: none; position: absolute; left: 50%; top: 110px; transform: translateX(-50%); gap: 4px; padding: 5px;
   border-radius: 8px; background: rgba(8,10,12,0.82); border: 1px solid rgba(255,255,255,0.12); }
 .scoped #smart.on { display: flex; }
@@ -71,16 +75,20 @@
 
 /* cuenta atrás: quinta ventanilla del tablero; roja en los últimos 10 s y parpadeando al llegar a cero */
 .prs #board .stats { grid-template-columns: repeat(6, 1fr); }
-/* cartuchos: sexta ventanilla; rótulo con calibre y aumentos y, en blanco, solo los cartuchos que quedan; «…» en ámbar
+/* cartuchos: sexta ventanilla, rótulo «Munición» y, en blanco, solo los cartuchos que quedan; «…» en ámbar
    mientras recarga y rojo con el cargador vacío */
 #board .stats .ammo b { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
 #board .stats .ammo .rl { color: var(--accent); animation: crono-end 0.6s steps(2) infinite; }
 #board .stats .ammo.empty b { color: var(--red); text-shadow: 0 0 10px rgba(230,70,70,0.5); }
+#board .stats .crono b small { display: inline; font-size: 12px; text-transform: none; letter-spacing: 0; color: inherit; }
 #board .stats .crono b { color: #9fd3ff; text-shadow: 0 0 10px rgba(120,190,255,0.4); font-variant-numeric: tabular-nums; }
 #board .stats .crono.run b { color: var(--accent); text-shadow: 0 0 10px rgba(242,179,29,0.45); }
 #board .stats .crono.low b { color: var(--red); text-shadow: 0 0 10px rgba(230,70,70,0.5); }
 #board .stats .crono.end b { color: var(--red); animation: crono-end 0.5s steps(2) 6; }
 @keyframes crono-end { 50% { opacity: 0.15; } }
+/* aumentos del visor: pastilla pequeña en la botonera, entre menos y más aumentos */
+#touch .tzoom { display: grid; place-items: center; min-width: 40px; height: 22px; padding: 0 6px; border-radius: 11px; background: #050607;
+  border: 1px solid #3a3f45; font: 700 12px/1 "JetBrains Mono", Consolas, monospace; color: var(--accent); }
 #touch.crono .tcrono { color: #1a1408; background: linear-gradient(180deg, #ffd15a, var(--accent)); border-color: #ffe08a; }
 /* campo del tiempo en el menú */
 .timer-in { display: flex; align-items: center; gap: 6px; color: var(--muted); }
@@ -143,14 +151,12 @@
 
 @media (max-width: 600px) {
   .prs #board .stats div:first-child { min-width: 0; }
-  #anemo, #level { top: calc(98px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); }
-  #board .stats .cal { display: none; }
+  #level { top: calc(98px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); }
   #dope { right: auto; left: 50%; top: auto; bottom: calc(150px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(300px, 92vw); }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   #dope { top: 54px; transform: none; max-height: calc(100vh - 70px); overflow: auto; }
-  #anemo, #level { top: 6px; right: calc(8px + env(safe-area-inset-right)); }
-  #board .stats .cal { display: none; }
+  #level { top: 6px; right: calc(8px + env(safe-area-inset-right)); }
   .prs #board .stats div:first-child { min-width: 0; } /* seis ventanillas: que el tablero no llegue al anemómetro */
 }
 

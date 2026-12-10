@@ -13,6 +13,15 @@ export const PISTOL = {
   look: { slide: 0x2a2c30, frame: 0x2a2c30, grips: 0x5a3a22, slideLen: 0.245 },
 };
 
+// Pistola de fuego central del 9 mm (modalidad fuego central): mismas miras y misma corredera (slideLen) que la
+// del .22, para que la desalineación de miras pese lo mismo, pero más retroceso y más salto de miras por disparo
+// (jump multiplica la desalineación que deja cada disparo), recuperación más lenta y más ruido.
+export const PISTOL_9 = {
+  caliber: '9 mm Luger',
+  capacity: 5, minInterval: 0.2, recoil: 0.014, recover: 0.8, spread: 0.4, reload: 2.0, zoom: 1.96, holeR: 0.0045, loud: 0.75, jump: 1.6,
+  look: { slide: 0x1c1e21, frame: 0x3a3d42, grips: 0x3b2517, slideLen: 0.245 },
+};
+
 // ---------------------------------------------------------------------------
 // Materiales (con metalness real: la escena lleva mapa de entorno para los reflejos)
 // ---------------------------------------------------------------------------
