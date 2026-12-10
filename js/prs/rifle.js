@@ -461,8 +461,7 @@ export class Rifle {
 
   // Cartuchos y aumentos (en el tablero) y valores de las ruedas de las torretas; refresca el tablero
   updateHUD() {
-    const w = this.weapon;
-    $('b-ammo').innerHTML = this.reloading ? '<span class="rl">…</span>' : `${this.rounds}<small>/${w.capacity}</small>`;
+    $('b-ammo').innerHTML = this.reloading ? '<span class="rl">…</span>' : String(this.rounds); // solo los que quedan: 10, 9, 8…
     $('b-ammo').parentElement.classList.toggle('empty', !this.reloading && this.rounds === 0);
     $('b-zoom').textContent = `${this.zoom}×`;
     const f = v => Math.abs(v).toFixed(1).replace('.', ',');

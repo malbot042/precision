@@ -98,7 +98,7 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 - **Blancos de acero**: un gong de 2 mil a 25, 50, 75, 100, 150 y 200 m, con su cartel de distancia (o, si se elige, a distancias al azar y sin cartel), y dos baterías **KYL** a 50 y 100 m con placas de 2, 1,5, 1 y 0,5 mil. Como en el reglamento de PRS Rimfire, cada placa vale 1 punto. Al acertar, el acero suena (con el retraso del vuelo de la bala y del sonido de vuelta) y se balancea; un fallo levanta polvo donde cae la bala.
 - **Balística real del .22 LR** (40 gr, 330 m/s, cero a 50 m): la bala cae unos 2,3 mil a 100 m y 8,5 mil a 200 m, y el viento la desvía. La **tabla de tiro** (C) da la elevación y la deriva para cada distancia. Tabla de tiro, anemómetro y nivel comparten sitio: se abre uno cada vez.
 - **Visor** de 4 a 16 aumentos con **retícula en mil** de primer plano focal (cruz graduada y árbol de puntos para corregir caída y viento sin tocar las torretas).
-- **Torretas** de elevación y deriva en clics de 0,1 mil; siempre a la vista, con visor o sin él (en móvil, tablet y escritorio), como dos ruedas con su escala graduada y el valor marcado encima: la de la elevación arriba, bajo la torreta inteligente, y la de la deriva, vertical, a la derecha.
+- **Torretas** de elevación y deriva en clics de 0,1 mil; siempre a la vista, con visor o sin él (en móvil, tablet y escritorio), como dos ruedas con su escala graduada y el valor marcado encima: la de la elevación arriba, bajo la torreta inteligente, y la de la deriva, vertical, arriba a la derecha, a la misma altura.
 - **Viento** (opciones): sin viento, suave o variable, con banderas en el campo que lo muestran y un **anemómetro** opcional y compacto (V) con la velocidad, la dirección y el viento cruzado.
 - **Inclinación del arma** (Mayús + ← →, o dos dedos girando en móvil) con un **nivel** opcional (N), una luz verde con el arma a nivel y roja si está inclinada: si el arma no está a nivel, la elevación marcada lleva el impacto hacia ese lado.
 - **Temblor y respiración**: sin cansancio. Un leve temblor y la respiración mueven la cruz más cuanto más lejos está el blanco y más aumentos se llevan; cerca y con pocos aumentos la cruz está quieta. Con trípode, además, el cuerpo se balancea; **cerrojo** entre disparos y cargador de 10.
@@ -115,7 +115,7 @@ Inspirada en el **PRS Rimfire** (Precision Rifle Series con .22 LR), en práctic
 | Clic izq. / F | botón rojo · toque corto de otro dedo | Disparar |
 | Rueda · Q / E | botones de la lupa | Aumentos |
 | W / S | rueda de arriba, arrastrar a la derecha / izquierda | Torreta de elevación |
-| A / D | rueda vertical de la derecha, arrastrar arriba (derecha) / abajo (izquierda) | Torreta de deriva |
+| A / D | rueda vertical de arriba a la derecha, arrastrar arriba (derecha) / abajo (izquierda) | Torreta de deriva |
 | C | botón de la libreta | Tabla de tiro |
 | V | botón del viento | Anemómetro |
 | N | botón del nivel | Nivel (luz verde / roja) |

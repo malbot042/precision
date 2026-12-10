@@ -58,8 +58,8 @@
 @media (max-width: 600px) { #smart > div { min-width: 0; padding: 3px 6px 4px; } #smart b { font-size: 15px; } }
 
 /* tabla de tiro */
-/* arriba a la derecha, por encima de la rueda de la deriva */
-#dope { position: absolute; right: 20px; top: 118px; pointer-events: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; width: 240px; z-index: 3; }
+/* arriba a la derecha, a la izquierda de la rueda de la deriva para no taparla */
+#dope { position: absolute; right: 76px; top: 118px; pointer-events: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 12px; width: 240px; z-index: 3; }
 #dope h4 { margin: 0 0 6px; color: var(--accent); font-size: 14px; }
 #dope table td, #dope table th { padding: 2px 6px; text-align: right; font-family: "JetBrains Mono", Consolas, monospace; }
 #dope table th { font: 600 11px system-ui, sans-serif; color: var(--muted); text-align: right; }
@@ -71,10 +71,9 @@
 
 /* cuenta atrás: quinta ventanilla del tablero; roja en los últimos 10 s y parpadeando al llegar a cero */
 .prs #board .stats { grid-template-columns: repeat(6, 1fr); }
-/* cartuchos: sexta ventanilla; rótulo con calibre y aumentos, cifra blanca con la capacidad pequeña; «…» en ámbar
+/* cartuchos: sexta ventanilla; rótulo con calibre y aumentos y, en blanco, solo los cartuchos que quedan; «…» en ámbar
    mientras recarga y rojo con el cargador vacío */
 #board .stats .ammo b { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.3); }
-#board .stats .ammo b small { display: inline; font-size: 13px; letter-spacing: 0; color: var(--muted); text-transform: none; }
 #board .stats .ammo .rl { color: var(--accent); animation: crono-end 0.6s steps(2) infinite; }
 #board .stats .ammo.empty b { color: var(--red); text-shadow: 0 0 10px rgba(230,70,70,0.5); }
 #board .stats .crono b { color: #9fd3ff; text-shadow: 0 0 10px rgba(120,190,255,0.4); font-variant-numeric: tabular-nums; }
@@ -93,8 +92,9 @@
    arriba, centrada bajo la torreta inteligente o el tablero (js/prs/main.js pone su `top`), y la de la deriva, vertical, a la derecha. Llevan su escala (muesca blanca por clic, más larga en el medio mil, roja
    con su número en cada mil) que js/prs/main.js mueve para dejar el valor marcado en la marca amarilla del centro;
    encima, una sombra de cilindro */
-#wheels { display: flex; position: absolute; right: calc(18px + env(safe-area-inset-right)); bottom: calc(60px + env(safe-area-inset-bottom)); align-items: flex-end; gap: 14px; }
-.touch #wheels { bottom: calc(140px + env(safe-area-inset-bottom)); } /* por encima del disparo */
+/* la de la deriva, arriba a la derecha, con su borde de arriba a la altura del de la rueda de la elevación
+   (js/prs/main.js le pone el mismo `top`) */
+#wheels { display: flex; position: absolute; right: calc(18px + env(safe-area-inset-right)); top: 130px; align-items: flex-start; gap: 14px; }
 #wheel-top { position: absolute; left: 50%; top: 130px; transform: translateX(-50%); }
 .wheel .wl kbd { font: 600 9px/1 "JetBrains Mono", Consolas, monospace; padding: 1px 3px; border-radius: 3px; background: rgba(0,0,0,0.6); border: 1px solid rgba(255,255,255,0.25); color: #ddd; }
 .wheel { position: relative; pointer-events: auto; touch-action: none; border-radius: 9px; border: 1px solid #000; background: #2b2e32;
@@ -131,13 +131,11 @@
 .in-tutorial .wheel { pointer-events: none; }
 .in-tutorial #wheels .wheel:not(.hl), .in-tutorial #wheel-top .wheel:not(.hl) { visibility: hidden; }
 @media (max-height: 520px) and (orientation: landscape) {
-  #wheels, .touch #wheels { bottom: calc(112px + env(safe-area-inset-bottom)); right: calc(14px + env(safe-area-inset-right)); gap: 10px; }
+  #wheels { right: calc(14px + env(safe-area-inset-right)); gap: 10px; }
   .wheel.h { width: 124px; height: 38px; } .wheel.v { width: 38px; height: 118px; }
   .wheel .n { font-size: 11px; } .wheel.h .n { top: 21px; } .wheel.v .n { left: 20px; }
-  .prs.in-tutorial #wheels { right: calc(118px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); }
-}
-@media (max-width: 700px) and (orientation: portrait) {
-  .prs.in-tutorial #wheels { bottom: calc(33vh + 10px + env(safe-area-inset-bottom)); }
+  /* el panel del tutorial va arriba a la derecha: la rueda de la deriva pasa a su izquierda, a la misma altura */
+  .prs.in-tutorial #wheels { right: calc(min(280px, 31vw) + 22px + env(safe-area-inset-right)); }
 }
 
 /* el tablero de PRS tiene una ventanilla «Último» con la distancia: algo más ancha */

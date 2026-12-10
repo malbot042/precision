@@ -235,6 +235,7 @@ class PrsApp {
     if (on) this.closePanels('level');
     this.levelOpen = on;
     $('level').classList.toggle('hidden', !on);
+    this.placeTopWheel(); // se aparta de la rueda de la elevación desde el primer momento
     this.syncTouch();
   }
   toggleAnemo(on = !this.settings.anemo) {
@@ -243,6 +244,7 @@ class PrsApp {
     save(SETTINGS_KEY, this.settings);
     $('anemo').classList.toggle('hidden', !on);
     if (on) this.renderAnemo();
+    this.placeTopWheel();
   }
   // Lectura del anemómetro: velocidad, de dónde viene el viento (en horas del reloj, 12 = desde los blancos)
   // y componente cruzada (la que cuenta en la tabla de tiro). La flecha va hacia donde sopla, vista desde arriba
@@ -558,7 +560,7 @@ class PrsApp {
     $('touch').addEventListener('contextmenu', e => e.preventDefault());
     this.bindWheels();
   }
-  // Ruedas de las torretas (siempre a la vista, con visor o sin él, en táctil y en escritorio; no hay cruceta de flechas): la de la elevación arriba, la de la deriva a la
+  // Ruedas de las torretas (siempre a la vista, con visor o sin él, en táctil y en escritorio; no hay cruceta de flechas): la de la elevación arriba, la de la deriva arriba a la
   // derecha, vertical, como se ven los tambores del visor desde detrás. Cada rueda lleva su escala, como el tambor de una torreta: una muesca
   // blanca por clic de 0,1 mil, más larga en el medio mil, y una roja con su número en cada mil entero; se lee en la
   // marca fija del centro. Arrastrar mueve la escala con el dedo y cada WHEEL_STEP píxeles es un clic (las teclas
@@ -627,16 +629,11 @@ class PrsApp {
 
   // La rueda de la elevación, centrada justo debajo de la torreta inteligente si se ve, o del tablero (que crece con
   // el casillero); deja sitio a su etiqueta, que va encima. Si así tapara el centro de la retícula (móvil apaisado),
-  // va a la derecha de la torreta inteligente, a su altura.
+  // va a la derecha de la torreta inteligente, a su altura. La de la deriva va arriba a la derecha, con el mismo `top`.
+  // Las ruedas mandan: los paneles pequeños de arriba a la derecha (anemómetro y nivel) se apartan de ellas y de la
+  // torreta inteligente, nunca al revés.
   placeTopWheel() {
     const sm = $('smart'), on = !!sm.offsetParent, el = $('wheel-top');
-    // el nivel (arriba a la derecha) baja justo por debajo de la torreta inteligente si esta lo tapara (móvil vertical)
-    const lv = $('level');
-    lv.style.top = '';
-    if (on && !lv.classList.contains('hidden')) {
-      const a = sm.getBoundingClientRect(), b = lv.getBoundingClientRect();
-      if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) lv.style.top = `${Math.round(a.bottom + 6)}px`;
-    }
     const r = (on ? sm : $('board')).getBoundingClientRect();
     const h = $('wh-elev').offsetHeight || 46, w = $('wh-elev').offsetWidth || 150;
     if (on && r.bottom + 22 + h > innerHeight / 2 - 12) {
@@ -646,13 +643,24 @@ class PrsApp {
       el.style.top = `${Math.round(r.bottom + 22)}px`;
       el.style.left = '';
     }
-    // Sin visor puede estar abierto el anemómetro o el nivel (arriba a la derecha): en pantallas
-    // estrechas (o con visor en apaisado) la rueda quedaría debajo, así que baja hasta pasar el panel, sin moverse de lado
-    const wr = $('wh-elev').getBoundingClientRect();
-    for (const p of document.querySelectorAll('#hud .panel-r:not(.hidden)')) {
-      const pr = p.getBoundingClientRect();
-      if (pr.width && pr.left < wr.right && pr.right > wr.left && pr.top < wr.bottom && pr.bottom > wr.top - 22) {
-        el.style.top = `${Math.round(pr.bottom + 22)}px`;
+    // la de la deriva, arriba a la derecha, alineada con la de la elevación; si así pisara la torreta inteligente
+    // (en el tutorial en apaisado se aparta a la izquierda del panel), baja por debajo de ella
+    const wh = $('wheels');
+    wh.style.top = el.style.top;
+    if (on) {
+      const b = $('wh-wind').getBoundingClientRect();
+      if (r.left < b.right && r.right > b.left && r.top < b.bottom && r.bottom > b.top - 22) wh.style.top = `${Math.round(r.bottom + 22)}px`;
+    }
+    // anemómetro o nivel abiertos (en móvil, arriba a la derecha): si los tapara la torreta inteligente o la rueda
+    // (con su etiqueta, 22 px por encima), bajan hasta quedar por debajo, sin moverse de lado
+    const obstacles = [$('wh-elev'), $('wh-wind')].map(e => e.getBoundingClientRect()).map(b => ({ left: b.left, right: b.right, top: b.top - 22, bottom: b.bottom }));
+    if (on) obstacles.unshift(sm.getBoundingClientRect());
+    for (const p of document.querySelectorAll('#hud .panel-r')) {
+      p.style.top = '';
+      if (p.classList.contains('hidden')) continue;
+      for (const o of obstacles) {
+        const b = p.getBoundingClientRect();
+        if (b.width && o.left < b.right && o.right > b.left && o.top < b.bottom && o.bottom > b.top) p.style.top = `${Math.round(o.bottom + 6)}px`;
       }
     }
   }
