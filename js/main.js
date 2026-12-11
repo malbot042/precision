@@ -63,7 +63,7 @@ class App {
     // Cámara para ver la diana de cerca
     this.viewCam = new THREE.PerspectiveCamera(40, 1, 0.03, 100);
 
-    this.shooter = new Shooter(this);
+    this.shooter = new Shooter(this, undefined, 9); // 9 s de aguante antes de cansarse
     this.shooter.vmScene.environment = this.envMap;
     this.shooter.vmScene.environmentIntensity = 0.9;
 

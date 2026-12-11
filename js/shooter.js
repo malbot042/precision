@@ -32,8 +32,10 @@ const FLASH_TEX = makeSpriteTex('rgba(255,250,210,1)', 'rgba(255,150,30,0)');
 
 export class Shooter {
   // weapon: datos del arma (PISTOL por defecto; fuego central usa su pistola del 9 mm)
-  constructor(app, weapon = PISTOL) {
+  // holdRest: segundos de encare antes de cansarse (la galería simple aguanta más)
+  constructor(app, weapon = PISTOL, holdRest = HOLD_REST) {
     this.app = app;
+    this.holdRest = holdRest;
     this.camera = app.camera;
     this.weapon = weapon;
     this.yaw = 0; this.pitch = 0;
@@ -263,7 +265,7 @@ export class Shooter {
       }
       if (aiming) {
         // pasado un tiempo de encare el brazo se cansa: las miras se van solas y el arma tiembla
-        if (this.aimTime > HOLD_REST) this.fatigue = Math.min(1, this.fatigue + dt / 10);
+        if (this.aimTime > this.holdRest) this.fatigue = Math.min(1, this.fatigue + dt / 10);
         this.driftAng += (Math.random() - 0.5) * dt * 4;
         const drift = 0.0003 * this.fatigue * dt;
         this.adjustSights(Math.cos(this.driftAng) * drift, Math.sin(this.driftAng) * drift);
@@ -331,10 +333,10 @@ export class Shooter {
     const vmFov = 55 + (this.model.userData.vmAds - 55) * this.adsT;
     if (Math.abs(this.vmCamera.fov - vmFov) > 0.01) { this.vmCamera.fov = vmFov; this.vmCamera.updateProjectionMatrix(); }
     // Indicador de aguante y cansancio, en una sola barra:
-    //  - sin cansancio: verde, llena al encarar, y se vacía hacia atrás durante los HOLD_REST segundos de aguante;
+    //  - sin cansancio: verde, llena al encarar, y se vacía hacia atrás durante los holdRest segundos de aguante;
     //  - con cansancio: naranja, se llena con el cansancio, y roja desde el 60 %.
     const tired = this.fatigue > 0;
-    const pct = Math.round((tired ? this.fatigue : 1 - Math.min(1, this.aimTime / HOLD_REST)) * 100);
+    const pct = Math.round((tired ? this.fatigue : 1 - Math.min(1, this.aimTime / this.holdRest)) * 100);
     const state = tired ? (pct >= 60 ? 'high' : 'tired') : '';
     if (pct !== this.barPct || state !== this.barState) {
       this.barPct = pct; this.barState = state;

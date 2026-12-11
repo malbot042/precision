@@ -44,7 +44,7 @@ const STEPS = [
   },
   {
     title: 'Respiración y cansancio',
-    text: () => 'Mientras mantienes el arma encarada, la respiración mueve las miras cada vez más. Y pasados unos seis segundos el brazo se cansa: el arma tiembla, como ves ahora, y las miras se desalinean solas. La barra bajo los cartuchos lo marca: primero es verde y se va vaciando mientras apuntas, que es el tiempo en que aún estás bien; cuando se acaba, pasa a naranja y se va llenando con el cansancio, y al final se pone roja. No te eternices apuntando: si el disparo no sale pronto, baja el arma, descansa y vuelve a encarar.',
+    text: () => 'Mientras mantienes el arma encarada, la respiración mueve las miras cada vez más. Y pasados unos nueve segundos el brazo se cansa: el arma tiembla, como ves ahora, y las miras se desalinean solas. La barra bajo los cartuchos lo marca: primero es verde y se va vaciando mientras apuntas, que es el tiempo en que aún estás bien; cuando se acaba, pasa a naranja y se va llenando con el cansancio, y al final se pone roja. No te eternices apuntando: si el disparo no sale pronto, baja el arma, descansa y vuelve a encarar.',
     ads: true, aim: 'hold', breath: true,
   },
   {
